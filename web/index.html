@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="KINU TABI 結合 AI 和服試穿、東京京都體驗方案與門市預約，陪你找到適合自己的日本旅程。" />
+    <title>KINU TABI｜穿上一段屬於你的日本旅程</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;1,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=20261008-88" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳至主要內容</a>
+    <header class="site-header" data-header>
+      <a class="brand" href="#top" aria-label="KINU TABI 首頁"><span>KINU</span><span>TABI</span></a>
+      <nav class="header-actions" aria-label="快捷導覽">
+        <a class="booking-link" href="#booking" data-zh="預約" data-en="Book">預約</a>
+        <button class="language-toggle" type="button" aria-label="切換語言" data-language><span class="is-active">中</span><span aria-hidden="true">／</span><span>EN</span></button>
+        <button class="menu-trigger" type="button" aria-controls="site-menu" aria-expanded="false" data-menu-open><span class="menu-label">MENU</span><span class="menu-icon" aria-hidden="true"><i></i><i></i></span></button>
+      </nav>
+    </header>
+
+    <aside class="menu-panel" id="site-menu" aria-hidden="true" data-menu>
+      <div class="menu-top"><span class="menu-brand">KINU TABI</span><button class="menu-close" type="button" aria-label="關閉選單" data-menu-close><span>CLOSE</span><i aria-hidden="true"></i></button></div>
+      <div class="menu-layout">
+        <nav class="menu-list" aria-label="主要導覽">
+          <a href="#experiences" data-menu-link><span class="menu-number">01</span><strong data-zh="體驗方案" data-en="Experiences">體驗方案</strong><small data-zh="探索適合你的和服體驗" data-en="Find the kimono experience for you">探索適合你的和服體驗</small></a>
+          <a href="#ai-tryon" data-menu-link><span class="menu-number">02</span><strong data-zh="AI 和服試穿" data-en="AI Try-on">AI 和服試穿</strong><small data-zh="預覽和服、腰帶與造型搭配" data-en="Preview kimono, obi and styling">預覽和服、腰帶與造型搭配</small></a>
+          <a href="#gallery" data-menu-link><span class="menu-number">03</span><strong data-zh="旅客實拍相簿" data-en="Traveler Gallery">旅客實拍相簿</strong><small data-zh="查看東京與京都的旅拍造型" data-en="Explore Tokyo and Kyoto looks">查看東京與京都的旅拍造型</small></a>
+          <a href="#journey" data-menu-link><span class="menu-number">04</span><strong data-zh="服務流程" data-en="How It Works">服務流程</strong><small data-zh="從線上預約到門市歸還" data-en="From online booking to return">從線上預約到門市歸還</small></a>
+        </nav>
+        <figure class="menu-visual"><img src="assets/kimono-umbrellas.jpg" alt="穿著和服、撐著和傘的旅客背影" /><figcaption>KYOTO · A MOMENT IN SILK</figcaption></figure>
+      </div>
+      <div class="menu-footer"><a href="#ai-tryon" data-menu-link data-zh="開始 AI 試穿" data-en="Start AI try-on">開始 AI 試穿</a><a href="#experiences" data-menu-link data-zh="探索體驗方案" data-en="Explore experiences">探索體驗方案</a></div>
+    </aside>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="paper-grain" aria-hidden="true"></div>
+        <div class="hero-note" aria-hidden="true"><span>WEAR</span><span>WANDER</span><span>REMEMBER</span></div>
+        <img class="sakura-art" src="assets/sakura-watercolor.png" alt="" aria-hidden="true" />
+        <figure class="hero-photo hero-photo-top"><picture><source media="(max-width: 720px)" srcset="assets/kimono-friends-brush-mobile.png" /><img src="assets/kimono-friends-brush-desktop.png" alt="兩位穿著和服的旅客走在綠意與朱紅欄杆之間" /></picture><figcaption>KYOTO · 35.0116° N</figcaption></figure>
+        <img class="temple-eave" src="assets/temple-eave-painted.png" alt="" aria-hidden="true" />
+        <div class="hero-city" aria-hidden="true"><b>浅草</b><span>ASAKUSA</span><i></i></div>
+        <div class="hero-center">
+          <div class="sun-disc" aria-hidden="true"></div>
+          <p class="eyebrow">KIMONO · TRAVEL · MEMORY</p>
+          <h1 id="hero-title"><img src="assets/kinu-tabi-brush-wordmark.png" alt="KINU TABI" /></h1>
+          <p class="hero-tagline" data-zh="穿上一段屬於你的日本旅程" data-en="Wear a journey that is uniquely yours">穿上一段屬於你的日本旅程</p>
+          <p class="hero-description" data-zh="東京・京都和服租借&nbsp;&nbsp;｜&nbsp;&nbsp;AI 造型預覽&nbsp;&nbsp;｜&nbsp;&nbsp;門市預約" data-en="Kimono rental, AI styling preview and store booking in Tokyo and Kyoto">東京・京都和服租借&nbsp;&nbsp;｜&nbsp;&nbsp;AI 造型預覽&nbsp;&nbsp;｜&nbsp;&nbsp;門市預約</p>
+          <div class="hero-actions"><a class="button button-primary" href="#experiences" data-zh="探索和服方案" data-en="Explore experiences">探索和服方案</a><a class="button button-ghost" href="#ai-tryon" data-zh="AI 預覽我的造型" data-en="Preview my AI look">AI 預覽我的造型</a></div>
+        </div>
+        <div class="hero-photo-pair" aria-label="旅客和服實拍">
+          <figure class="hero-photo hero-photo-bottom-left"><picture><source media="(max-width: 720px)" srcset="assets/kimono-couple-brush-mobile.png" /><img src="assets/kimono-couple.jpg" alt="一對穿著和服的旅客走在京都石板坡道上" /></picture><figcaption>TOGETHER IN KYOTO</figcaption></figure>
+          <figure class="hero-photo hero-photo-bottom-right"><picture><source media="(max-width: 720px)" srcset="assets/kimono-portrait-brush-mobile.png" /><img src="assets/kimono-portrait.jpg" alt="旅客穿著綠色花卉和服回眸" /></picture><figcaption>FIND YOUR COLORS</figcaption></figure>
+        </div>
+        <a class="scroll-cue" href="#experiences" aria-label="向下探索"><span>SCROLL TO EXPLORE</span><i aria-hidden="true"></i></a>
+      </section>
+
+      <section class="experience-section section-pad" id="experiences" aria-labelledby="experience-title">
+        <div class="section-index">01 — EXPERIENCE</div>
+        <div class="experience-intro"><div><p class="eyebrow">FIND YOUR JOURNEY</p><h2 id="experience-title" data-zh="不知道怎麼選？從你的旅程開始" data-en="Not sure what to choose? Start with your journey.">不知道怎麼選？<br />從你的旅程開始</h2></div><p data-zh="告訴我們地點、同行者與喜歡的風格，我們會從體驗方案中整理出最適合你的選擇。" data-en="Tell us your destination, companions and preferred style. We’ll narrow down the experiences that fit you best.">告訴我們地點、同行者與喜歡的風格，我們會從體驗方案中整理出最適合你的選擇。</p></div>
+        <div class="finder" data-finder>
+          <div class="finder-step"><span>01</span><p data-zh="這次想去哪裡？" data-en="Where are you going?">這次想去哪裡？</p><div class="choice-row"><button type="button" class="choice is-selected" data-choice data-zh="東京・淺草" data-en="Tokyo · Asakusa">東京・淺草</button><button type="button" class="choice" data-choice data-zh="京都・祇園" data-en="Kyoto · Gion">京都・祇園</button></div></div>
+          <div class="finder-step"><span>02</span><p data-zh="和誰一起體驗？" data-en="Who are you traveling with?">和誰一起體驗？</p><div class="choice-row"><button type="button" class="choice is-selected" data-choice data-zh="一個人" data-en="Solo">一個人</button><button type="button" class="choice" data-choice data-zh="情侶" data-en="Couple">情侶</button><button type="button" class="choice" data-choice data-zh="朋友／家人" data-en="Friends / Family">朋友／家人</button></div></div>
+          <div class="finder-result"><p data-zh="準備好看看推薦了嗎？" data-en="Ready for your recommendation?">準備好看看推薦了嗎？</p><button type="button" data-zh="快速找到適合我的方案 →" data-en="Find my experience →">快速找到適合我的方案 →</button></div>
+        </div>
+      </section>
+
+      <section class="ai-section" id="ai-tryon" aria-labelledby="ai-title">
+        <div class="ai-collage"><div class="ai-paper-note">YOUR PHOTO<br />YOUR COLORS<br />YOUR JOURNEY</div><figure class="ai-image ai-image-main"><img src="assets/kimono-red.jpg" alt="穿著紅色和服的旅客站在寺院前" /></figure><figure class="ai-image ai-image-detail"><img src="assets/kimono-umbrellas.jpg" alt="旅客穿著藍色和服與同伴撐著和傘" /></figure><div class="ai-stamp" aria-hidden="true">試<br />着</div></div>
+        <div class="ai-copy section-pad"><div class="section-index">02 — AI STYLING</div><p class="eyebrow">SEE IT BEFORE YOU WEAR IT</p><h2 id="ai-title" data-zh="先遇見，適合你的和服造型" data-en="Meet the kimono look that feels like you.">先遇見，<br />適合你的和服造型</h2><p data-zh="上傳一張正面全身照，預覽和服、腰帶與髮型的搭配。儲存喜歡的造型，再帶著它進入門市預約。" data-en="Upload a full-body photo to preview kimono, obi and hairstyle combinations. Save a favorite look, then bring it into your store booking.">上傳一張正面全身照，預覽和服、腰帶與髮型的搭配。儲存喜歡的造型，再帶著它進入門市預約。</p><a class="text-link" href="#booking" data-zh="開始 AI 和服試穿" data-en="Start AI kimono try-on">開始 AI 和服試穿</a><small data-zh="AI 圖像僅供款式與配色參考，實際效果以門市實品為準" data-en="AI images are for style and color reference only. Actual results may vary.">AI 圖像僅供款式與配色參考，實際效果以門市實品為準</small></div>
+      </section>
+
+      <section class="gallery-section section-pad" id="gallery" aria-labelledby="gallery-title">
+        <div class="section-index">03 — TRAVELER STORIES</div>
+        <header class="gallery-header"><div><p class="eyebrow">REAL MOMENTS, REAL JOURNEYS</p><h2 id="gallery-title" data-zh="旅客實拍相簿" data-en="Traveler Gallery">旅客實拍相簿</h2></div><p data-zh="從一張照片開始想像你的旅程。點選喜歡的風格，查看相似的和服體驗" data-en="Imagine your journey through a real moment. Choose a style to find a similar kimono experience.">從一張照片開始想像你的旅程。點選喜歡的風格，查看相似的和服體驗</p></header>
+        <div class="gallery-grid"><a class="gallery-card tall" href="#booking"><img src="assets/kimono-shrine.jpg" alt="情侶穿著和服走向朱紅鳥居" /><span><b>ASAKUSA COUPLE</b><small>東京 · 情侶體驗</small></span></a><a class="gallery-card wide" href="#booking"><img src="assets/kimono-couple.jpg" alt="一對旅客穿著和服漫步京都" /><span><b>GION WALK</b><small>京都 · 午後散策</small></span></a><a class="gallery-card portrait" href="#booking"><img src="assets/kimono-portrait.jpg" alt="穿著花卉和服的旅客肖像" /><span><b>SOFT BOTANICAL</b><small>京都 · 清新造型</small></span></a></div>
+      </section>
+
+      <section class="journey-section section-pad" id="journey" aria-labelledby="journey-title">
+        <div class="section-index">04 — YOUR KINU TABI</div><div class="journey-heading"><p class="eyebrow">SIMPLE FROM START TO FINISH</p><h2 id="journey-title" data-zh="第一次穿和服，也可以很從容" data-en="Your first kimono experience, made effortless.">第一次穿和服，<br />也可以很從容</h2></div>
+        <ol class="journey-list"><li><span>01</span><strong data-zh="探索方案" data-en="Explore">探索方案</strong><p data-zh="依地區、人數與風格找到合適選擇" data-en="Find an experience by location, group and style.">依地區、人數與風格找到合適選擇</p></li><li><span>02</span><strong data-zh="AI 預覽" data-en="AI Preview">AI 預覽</strong><p data-zh="試看和服、腰帶與髮型搭配" data-en="Preview kimono, obi and hairstyle combinations.">試看和服、腰帶與髮型搭配</p></li><li><span>03</span><strong data-zh="完成預約" data-en="Book">完成預約</strong><p data-zh="選擇門市、日期、時段與加購服務" data-en="Choose a store, date, time and add-ons.">選擇門市、日期、時段與加購服務</p></li><li><span>04</span><strong data-zh="到店體驗" data-en="Visit">到店體驗</strong><p data-zh="著裝完成後，開始你的日本散策" data-en="Get dressed and begin your journey through Japan.">著裝完成後，開始你的日本散策</p></li></ol>
+      </section>
+
+      <section class="booking-section" id="booking" aria-labelledby="booking-title"><div class="booking-sun" aria-hidden="true"></div><p class="eyebrow">TOKYO · KYOTO · YOUR STORY</p><h2 id="booking-title"><img src="assets/kinu-tabi-brush-wordmark.png" alt="KINU TABI" /></h2><p data-zh="準備好穿上你的日本旅程了嗎？" data-en="Ready to wear your journey through Japan?">準備好穿上你的日本旅程了嗎？</p><a class="button button-dark" href="#top" data-zh="開始規劃體驗" data-en="Plan my experience">開始規劃體驗</a></section>
+    </main>
+
+    <footer class="site-footer"><div><strong>KINU TABI</strong><span>絹と旅、その一日を記憶に</span></div><p>Concept prototype · Tokyo / Kyoto</p><details><summary data-zh="攝影素材來源" data-en="Photo credits">攝影素材來源</summary><p>Photos via <a href="https://unsplash.com" target="_blank" rel="noreferrer">Unsplash</a>. Prototype use only.</p></details></footer>
+  </body>
+</html>
