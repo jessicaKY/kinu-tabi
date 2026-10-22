@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "gender": "FEMALE",
+      "imagePath": "female-neutral-v1.png"
+    },
+    {
+      "gender": "MALE",
+      "imagePath": "male-neutral-v1.png"
+    }
+  ]
+}

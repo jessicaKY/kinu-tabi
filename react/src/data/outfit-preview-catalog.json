@@ -1,0 +1,76 @@
+{
+  "items": [
+    {
+      "proposedNewKimonoId": "kimono-male-202610-m1",
+      "role": "MALE",
+      "proposedDisplayName": "深藍素雅和服",
+      "outfitPreviewPath": "M1.png",
+      "illustratedBelt": {
+        "description": "深色波浪紋窄腰帶",
+        "classification": "INTEGRAL_MENS_OBI",
+        "selectableSkuId": null
+      },
+      "userApproved": true
+    },
+    {
+      "proposedNewKimonoId": "kimono-male-202610-m2",
+      "role": "MALE",
+      "proposedDisplayName": "黑底細點和服",
+      "outfitPreviewPath": "M2.png",
+      "illustratedBelt": {
+        "description": "棕黃織紋窄腰帶",
+        "classification": "INTEGRAL_MENS_OBI",
+        "selectableSkuId": null
+      },
+      "userApproved": true
+    },
+    {
+      "proposedNewKimonoId": "kimono-male-202610-m3",
+      "role": "MALE",
+      "proposedDisplayName": "灰粉細紋和服",
+      "outfitPreviewPath": "M3.png",
+      "illustratedBelt": {
+        "description": "深色橫紋窄腰帶",
+        "classification": "INTEGRAL_MENS_OBI",
+        "selectableSkuId": null
+      },
+      "userApproved": true
+    },
+    {
+      "proposedNewKimonoId": "kimono-female-202610-f1",
+      "role": "FEMALE",
+      "proposedDisplayName": "白底紅花和服",
+      "outfitPreviewPath": "F1.png",
+      "illustratedBelt": {
+        "description": "金韻白花腰帶",
+        "classification": "SELECTED_NEW_BELT_REFERENCE",
+        "selectableSkuId": "belt-olive-202610-f1"
+      },
+      "userApproved": true
+    },
+    {
+      "proposedNewKimonoId": "kimono-female-202610-f2",
+      "role": "FEMALE",
+      "proposedDisplayName": "白底紫玫瑰和服",
+      "outfitPreviewPath": "F2.png",
+      "illustratedBelt": {
+        "description": "淡藍紫粉飾腰帶",
+        "classification": "SELECTED_NEW_BELT_REFERENCE",
+        "selectableSkuId": "belt-lavender-blue-202610-f2"
+      },
+      "userApproved": true
+    },
+    {
+      "proposedNewKimonoId": "kimono-female-202610-f3",
+      "role": "FEMALE",
+      "proposedDisplayName": "暖橘花卉和服",
+      "outfitPreviewPath": "F3.png",
+      "illustratedBelt": {
+        "description": "粉灰紫織紋腰帶",
+        "classification": "SELECTED_NEW_BELT_REFERENCE",
+        "selectableSkuId": "belt-mauve-202610-f3"
+      },
+      "userApproved": true
+    }
+  ]
+}

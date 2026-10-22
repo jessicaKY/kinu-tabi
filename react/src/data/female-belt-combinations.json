@@ -1,0 +1,88 @@
+{
+  "combinations": [
+    {
+      "kimonoId": "kimono-female-202610-f1",
+      "beltId": null,
+      "beltName": "灰米色素面基本腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F1--basic.png",
+      "sha256": "9844dfd59052c06a74ec4598add293f788c132c24ee73eb072b86b52d751cd94"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f1",
+      "beltId": "belt-olive-202610-f1",
+      "beltName": "金韻白花腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F1--olive.png",
+      "sha256": "53a4a7e3c9327c0a2bb0332dd6d0fb1007e56bd056ccdf23bcaff2278cee842b"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f1",
+      "beltId": "belt-lavender-blue-202610-f2",
+      "beltName": "淡藍紫粉飾腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F1--lavender-blue.png",
+      "sha256": "54e1594d64f220a60364b25fd01c1df6318ef31c3df289e19f9dc994902b7d9a"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f1",
+      "beltId": "belt-mauve-202610-f3",
+      "beltName": "粉灰紫織紋腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F1--mauve.png",
+      "sha256": "4251116113f3fc4c0994532027805f9ab31b701cc1301e7c1658d4cea4f06679"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f2",
+      "beltId": null,
+      "beltName": "灰米色素面基本腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F2--basic.png",
+      "sha256": "187c8dd9c7baacbc201a8f867ac41c70f56032402d26ce7ae08ccbc842d765ed"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f2",
+      "beltId": "belt-olive-202610-f1",
+      "beltName": "金韻白花腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F2--olive.png",
+      "sha256": "98eb8f0782a055916b14a59a4403fefc9ac72d0ab5c3101acfdf7e46206763a2"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f2",
+      "beltId": "belt-lavender-blue-202610-f2",
+      "beltName": "淡藍紫粉飾腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F2--lavender-blue.png",
+      "sha256": "e707db673857d6de735de91511297f1f63b7d49ee701930911bcfd641d2a7258"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f2",
+      "beltId": "belt-mauve-202610-f3",
+      "beltName": "粉灰紫織紋腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F2--mauve.png",
+      "sha256": "e257cce445f9a9db545b57058f253b436271c1f2cdd548aa9130c04e7ced2e50"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f3",
+      "beltId": null,
+      "beltName": "灰米色素面基本腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F3--basic.png",
+      "sha256": "831e1bce1b1f3c2c2bdca2a9323823745389d2d6ce539e70c0f07c77e37d5631"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f3",
+      "beltId": "belt-olive-202610-f1",
+      "beltName": "金韻白花腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F3--olive.png",
+      "sha256": "eef3fae8bbb7ae78d49041b7f83ab7f75698c371c14e47f22290cd502461cc1f"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f3",
+      "beltId": "belt-lavender-blue-202610-f2",
+      "beltName": "淡藍紫粉飾腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F3--lavender-blue.png",
+      "sha256": "f9b6eb371986f2ec2651d59df0d8ded5b03a262e7938ee12b07c2b960bf01730"
+    },
+    {
+      "kimonoId": "kimono-female-202610-f3",
+      "beltId": "belt-mauve-202610-f3",
+      "beltName": "粉灰紫織紋腰帶",
+      "imageUrl": "/assets/female-belt-combinations-v1/outfits/F3--mauve.png",
+      "sha256": "e16d25174662a7542906023dcd99900c6cdc04bc5da41c9cc4ebefe36da5d9ab"
+    }
+  ]
+}

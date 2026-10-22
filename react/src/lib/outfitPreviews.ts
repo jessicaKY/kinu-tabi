@@ -1,6 +1,6 @@
-import manifest from '../../../material-previews/outfit-previews-v1/outfit-preview-manifest.json'
-import bases from '../../../material-previews/shop-model-bases-v1/shop-model-bases.json'
-import combinations from '../../../kinu-tabi-backend/data/catalog/female-belt-combinations-v1.json'
+import manifest from '../data/outfit-preview-catalog.json'
+import bases from '../data/shop-model-catalog.json'
+import combinations from '../data/female-belt-combinations.json'
 import type { GarmentRole, Kimono, OutfitVariant } from './domain'
 
 // These are new SKU IDs; never alias legacy catalogue IDs.
