@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env*
+!.env.example
+test-results/
+*.tsbuildinfo
+.DS_Store
+docs/firebase-*.png
+docs/register-ready.png

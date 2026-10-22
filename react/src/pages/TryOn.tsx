@@ -1,0 +1,124 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Camera, CheckCircle2, ImagePlus, LoaderCircle, Sparkles, Trash2 } from 'lucide-react'
+import { Button, ButtonLink, Check, Container, Empty, Field, Modal, Notice, PageHeading, Panel, Select, Loading } from '../components/ui'
+import { useAuth } from '../lib/auth'
+import { TryOnPhotoGuidance,tryOnLimitNotice } from '../components/TryOnPhotoGuidance'
+import { photoFileError } from '../lib/tryOnPhoto'
+import { savedGenerationId } from '../lib/savedLooks'
+import { actionKey, apiConfigured, request, unwrap } from '../lib/api'
+import { useBackend, usePrivateResource, useResource } from '../lib/hooks'
+import { reconcileSelection, selectedPlan, selectionFromQuery, selectionQuery, useBelts, useKimonos, usePlans } from '../lib/catalogApi'
+import { isJobDone, isJobFailed, planCities, updateParticipant, type Belt, type Job, type Participant, type Plan } from '../lib/domain'
+import { BookingReturn } from '../components/BookingReturn'
+import { useBookingJourney } from '../lib/useBookingJourney'
+import { sameSelection, saveJourney } from '../lib/bookingJourney'
+import { BeltSelection, GarmentSelection } from './Plans'
+
+type PhotoState = { file?: File; preview?: string; consent: boolean; sessionId?: string; photoId?: string; uploading:boolean; error:string; job?: Job }
+const initialPhoto = ():PhotoState => ({consent:false,uploading:false,error:''})
+type Usage = { website?:{remaining:number;used:number;reserved:number;limit:number}; websiteRemaining?:number }
+
+export function TryOn() {
+  const auth=useAuth();const[params,setParams]=useSearchParams();const plans=usePlans();const belts=useBelts();const kimonos=useKimonos();const backend=useBackend();const aiEnabled=backend.capabilities.aiGeneration
+  const navigate=useNavigate();const {journey,owner,returnTo,onward}=useBookingJourney()
+  const plan=selectedPlan(plans.data,params.get('plan'))
+  const tryOnGarments=useResource<import('../lib/domain').Kimono[]>('/api/try-on/garments',[],undefined,aiEnabled)
+  const garmentOptions=aiEnabled?tryOnGarments.data:kimonos.data
+  const [people,setPeople]=useState<Participant[]>(plan?selectionFromQuery(plan,params):[])
+  const [photos,setPhotos]=useState<Record<string,PhotoState>>({})
+  const photoRef=useRef(photos);photoRef.current=photos
+  const [message,setMessage]=useState('');const [confirm,setConfirm]=useState<{personId:string;kind:'TRY_ON'|'SCENE'}|null>(null)
+  const generationKeys=useRef(new Map<string,{body:string;key:string}>())
+  const [sceneId,setSceneId]=useState('');const [busy,setBusy]=useState(false)
+  const usage=usePrivateResource<Usage>('/api/account/generation-usage',{})
+  const scenes={data:[] as {id:string;name:string}[]}
+  const restored=usePrivateResource<{sessionId:string;participantId:string;role:string;photoId?:string;photoUrl?:string;job?:Job}[]>('/api/try-on/sessions?planId='+encodeURIComponent(plan?.id??''),[])
+  const urls=useRef(new Set<string>())
+  useEffect(()=>()=>{urls.current.forEach(url=>URL.revokeObjectURL(url))},[])
+  useEffect(()=>{
+    if(!plan)return
+    const next=selectionFromQuery(plan,params)
+    setPeople(journey?.draft.planId===plan.id?journey.draft.participants:next)
+    urls.current.forEach(url=>URL.revokeObjectURL(url));urls.current.clear();setPhotos({});setMessage('')
+  },[plan?.id,auth.user?.uid])
+  useEffect(()=>{if(plan&&!kimonos.loading&&!tryOnGarments.loading&&!belts.loading&&!kimonos.error&&!belts.error)setPeople(p=>{const next=reconcileSelection(p,plan,garmentOptions,belts.data);if(!aiEnabled)return next;let changed=false;const selected=next.map(person=>{if(person.kimonoId)return person;const first=garmentOptions.find(k=>k.gender===person.role);if(!first)return person;changed=true;return {...person,kimonoId:first.id}});return changed?selected:next})},[plan,kimonos.data,tryOnGarments.data,aiEnabled,belts.data,kimonos.loading,tryOnGarments.loading,belts.loading,people])
+  useEffect(()=>{
+    if(!aiEnabled||!restored.data.length)return
+    setPhotos(current=>{const next={...current};for(const person of people){const local=next[person.id];const saved=restored.data.find(s=>s.participantId===person.id&&s.role===person.role);if(saved&&local?.sessionId){if(saved.sessionId===local.sessionId){next[person.id]={...local,...(!local.file&&saved.photoId===local.photoId?{preview:saved.photoUrl}:{}),...(saved.job?.jobId===local.job?.jobId&&(saved.job?.imageUrl||isJobFailed(saved.job?.status??''))?{job:saved.job}:{})}}continue}if(saved)next[person.id]={...initialPhoto(),consent:!!saved.photoId,sessionId:saved.sessionId,photoId:saved.photoId,preview:saved.photoUrl,job:saved.job}}return next})
+  },[restored.data,people.map(p=>p.id+':'+p.role).join(','),aiEnabled])
+  useEffect(()=>{if(!aiEnabled||!auth.user?.emailVerified)return;const refresh=()=>{restored.reload();usage.reload()};const timer=setInterval(refresh,240000);window.addEventListener('focus',refresh);return()=>{clearInterval(timer);window.removeEventListener('focus',refresh)}},[aiEnabled,auth.user?.uid])
+  function setPhoto(id:string,patch:Partial<PhotoState>) {setPhotos(all=>({...all,[id]:{...(all[id]??initialPhoto()),...patch}}))}
+  function chooseFile(id:string,file?:File) {
+    if(!file)return
+    const error=photoFileError(file);if(error){setPhoto(id,{file:undefined,photoId:undefined,error});return}
+    const old=photos[id]?.preview;if(old){URL.revokeObjectURL(old);urls.current.delete(old)}
+    const preview=/\.hei[cf]$/i.test(file.name)?undefined:URL.createObjectURL(file);if(preview)urls.current.add(preview)
+    setPhoto(id,{file,preview,photoId:undefined,error:''})
+  }
+  async function upload(person:Participant) {
+    const photo=photos[person.id];if(!plan||!aiEnabled||!photo?.file||!photo.consent)return
+    setPhoto(person.id,{uploading:true,error:''})
+    try {
+      const token=await auth.token()
+      const session=photo.sessionId?{sessionId:photo.sessionId}:unwrap(await request<{sessionId:string}>('/api/try-on/sessions',{method:'POST',token,key:actionKey(),body:{planId:plan.id,participantId:person.id,consent:{accepted:true,version:'2026-10-22',role:person.role}}}))
+      setPhoto(person.id,{sessionId:session.sessionId})
+      const url=unwrap(await request<{uploadUrl:string;photoId:string;method?:string;headers?:Record<string,string>}>(`/api/try-on/sessions/${session.sessionId}/upload-url`,{method:'POST',token,body:{fileName:photo.file.name,contentType:photo.file.type,size:photo.file.size}}))
+      const response=await fetch(url.uploadUrl,{method:url.method??'PUT',headers:url.headers??{'Content-Type':photo.file.type},body:photo.file})
+      if(!response.ok){const value=await response.json().catch(()=>null);throw new Error(value?.error?.message??'照片上傳失敗，請重新嘗試。')}
+      const validation=unwrap(await request<{status:string;photoId:string;photoUrl?:string;issues?:string[]}>(`/api/try-on/sessions/${session.sessionId}/validate`,{method:'POST',token,body:{photoId:url.photoId}}))
+      if(!['VALID','VALIDATED','READY','valid'].includes(validation.status))throw new Error(validation.issues?.join('；')??'照片格式檢查未通過。')
+      setPhoto(person.id,{sessionId:session.sessionId,photoId:validation.photoId,preview:validation.photoUrl??photo.preview,file:undefined,uploading:false});restored.reload()
+    }catch(error){setPhoto(person.id,{uploading:false,error:(error as Error).message})}
+  }
+  async function deletePhoto(personId:string) {
+    const p=photos[personId]
+    try{if(p?.sessionId)await request(`/api/try-on/sessions/${p.sessionId}/photo`,{method:'DELETE',token:await auth.token()});if(p?.preview){URL.revokeObjectURL(p.preview);urls.current.delete(p.preview)};setPhotos(all=>({...all,[personId]:{...initialPhoto(),job:all[personId]?.job}}));restored.reload()}catch(error){setMessage((error as Error).message)}
+  }
+  async function generate() {
+    if(!aiEnabled||!confirm||!plan)return
+    const person=people.find(p=>p.id===confirm.personId)!;const photo=photos[person.id]??initialPhoto()
+    setBusy(true);setMessage('')
+    try {
+      if(!person.kimonoId)throw new Error('請先選擇這位旅客的和服。')
+      if(!garmentOptions.find(k=>k.id===person.kimonoId)?.imageUrl)throw new Error('所選商品圖片尚未補齊，暫時無法生成試穿圖。')
+      if(!photo.consent||!photo.photoId)throw new Error('請先同意、上傳並通過這位旅客的照片格式檢查。')
+      const token=await auth.token();const sessionId=photo.sessionId
+      const path=confirm.kind==='SCENE'?`/api/try-on/jobs/${photo.job?.jobId}/scene-generations`:`/api/try-on/sessions/${sessionId}/generations`
+      const body=confirm.kind==='SCENE'?{sceneId,confirmed:true}:{planId:plan.id,kimonoId:person.kimonoId,participantId:person.id,beltId:null,photoId:photo.photoId,confirmed:true}
+      const operationId=person.id+':'+confirm.kind;const signature=JSON.stringify(body);const previous=generationKeys.current.get(operationId);const key=previous?.body===signature?previous.key:actionKey();generationKeys.current.set(operationId,{body:signature,key})
+      const job=unwrap(await request<Job>(path,{method:'POST',token,key,body}));generationKeys.current.delete(operationId)
+      setPhoto(person.id,{job});setConfirm(null);usage.reload();restored.reload()
+    }catch(error){setMessage((error as Error).message)}finally{setBusy(false)}
+  }
+  const awaitingReview=Object.values(photos).some(p=>p.job?.status==='UNKNOWN')
+  const activeJobs=Object.entries(photos).filter(([,p])=>p.job&&!isJobDone(p.job.status)&&!isJobFailed(p.job.status)).map(([id,p])=>id+':'+p.job!.jobId).join(',')
+  useEffect(()=>{
+    if(!activeJobs)return
+    let stopped=false;let timer:ReturnType<typeof setTimeout>
+    const poll=async()=>{
+      try{const token=await auth.token();for(const item of activeJobs.split(',')){if(stopped)return;const[id,jobId]=item.split(':');const job=unwrap(await request<Job>('/api/try-on/jobs/'+jobId,{token}));if(!stopped){setPhoto(id,{job});if(isJobDone(job.status)||isJobFailed(job.status))usage.reload()}}}catch(error){if(!stopped)setMessage((error as Error).message)}
+      if(!stopped)timer=setTimeout(poll,3000)
+    };timer=setTimeout(poll,1500);return()=>{stopped=true;clearTimeout(timer)}
+  },[activeJobs,auth.user?.uid])
+  function carrySelection(){if(!plan||!auth.user?.emailVerified)return;try{sessionStorage.setItem('kinu:transfer:'+auth.user.uid,JSON.stringify({planId:plan.id,participants:people.map(person=>({...person,kimonoId:kimonos.data.some(k=>k.id===person.kimonoId)?person.kimonoId:'',photoId:photos[person.id]?.photoId,generationId:photos[person.id]?.job?.generationId}))}))}catch{}}
+  async function saveLook(){if(!plan||!backend.capabilities.looks)return;try{await request('/api/looks',{method:'POST',token:await auth.token(),key:actionKey(),body:{planId:plan.id,participants:people.map(person=>({...person,generationId:savedGenerationId(photos[person.id]?.job,person.kimonoId)}))}});setMessage('造型已保存。');navigate(onward('/looks'))}catch(error){setMessage((error as Error).message)}}
+  const selectionChanged=!!journey&&!sameSelection(journey.draft,{planId:plan?.id??'',participants:people})
+  function applyAndReturn(){
+    if(!journey||!plan||!returnTo)return
+    try{
+      saveJourney(owner,{...journey,selection:{planId:plan.id,participants:people.map(person=>({...person,kimonoId:kimonos.data.some(k=>k.id===person.kimonoId)?person.kimonoId:'',photoId:photos[person.id]?.photoId??person.photoId,generationId:photos[person.id]?.job?.generationId??person.generationId}))}})
+      const target=new URL(returnTo,window.location.origin);target.searchParams.set('plan',plan.id);target.searchParams.set('applyLook','1');navigate(target.pathname+target.search)
+    }catch{setMessage('無法保存搭配，請稍後再試。')}
+  }
+  if(plans.loading)return <Container><Loading/></Container>
+  if(plans.error)return <Container><Notice tone="error">{plans.error}</Notice><Button onClick={plans.reload}>重試</Button></Container>
+  if(!plan)return <Container><Empty>沒有可供試穿的方案，請先完成商品建檔。</Empty></Container>
+  const bookingPeople=people.map(p=>({...p,kimonoId:kimonos.data.some(k=>k.id===p.kimonoId)?p.kimonoId:'',beltId:aiEnabled?null:p.beltId}))
+  const previewReturnQuery=selectionQuery(plan,bookingPeople)
+  if(params.get('from')==='plan-detail')previewReturnQuery.set('from','plan-detail')
+  const city=params.get('city');if(city&&planCities(plan).includes(city))previewReturnQuery.set('city',city)
+  const bookingQuery=new URLSearchParams(previewReturnQuery);bookingQuery.set('from','tryon')
+  const generationsPath=journey?onward('/account/generations'):params.get('from')==='plan-detail'?'/account/generations?'+new URLSearchParams({tryOnReturn:previewReturnQuery.toString()}):'/account/generations'
+  return <Container><PageHeading eyebrow="AI STYLING · OPTIONAL" title="預覽，屬於你的造型" description="選擇和服並上傳照片，預覽自己的穿搭。情侶的兩張照片獨立管理；每次生成須另外確認。"/>{!auth.user&&<Notice>上傳或生成前請先 <Link className="underline" to={'/login?returnTo='+encodeURIComponent('/try-on?'+params.toString())}>登入會員</Link>。可先檢視表單，或略過 AI 直接預約。</Notice>}{auth.user&&!auth.user.emailVerified&&<Notice>請先 <Link className="underline" to={'/verify-email?returnTo='+encodeURIComponent('/try-on?'+params.toString())}>完成信箱驗證</Link>，再上傳照片、生成圖片或使用收藏。</Notice>}{!aiEnabled&&<Notice>方案、和服與腰帶已使用後端示範資料；AI 生成及照片上傳服務尚未啟用。可先挑選搭配。</Notice>}{aiEnabled&&<Notice>選擇六款和服素材並上傳本人照片；Google 可能調整姿勢或鞋子。試穿使用圖中的固定腰帶搭配，不另加價。預約仍會依門市、日期與實際庫存查核。</Notice>}{(kimonos.error||tryOnGarments.error||belts.error)&&<Notice tone="error">{kimonos.error||tryOnGarments.error||belts.error}</Notice>}<div className={people.length>1?'min-w-0':'mx-auto w-full min-w-0 max-w-[720px]'}><div className="mb-8 w-full max-w-[360px]"><Field label="試穿方案"><Select value={plan.id} onChange={e=>setParams(p=>{const next=new URLSearchParams(p);next.set('plan',e.target.value);return next})}>{plans.data.map(p=><option key={p.id} value={p.id}>{p.name}{p.kind==='COUPLE'?'（雙人）':''}</option>)}</Select></Field></div><div className={`grid min-w-0 gap-6 ${people.length>1?'lg:grid-cols-2':''}`}>{people.map(person=>{const photo=photos[person.id]??initialPhoto();const label=person.role==='FEMALE'?'女生':'男生';const image=photo.job?.imageUrl??photo.job?.resultUrl;return <Panel key={person.id} className="min-w-0"><div className="mb-6 flex items-center justify-between"><h2 className="font-serif text-2xl">{label}造型</h2><span className="text-[10px] tracking-wider text-muted">UNIFORM SIZE</span></div><div className={`tryon-photo-preview relative flex min-w-0 w-full items-center justify-center border border-dashed border-line bg-wash/40 ${photo.preview?'':'h-40 md:h-[200px]'}`}>{photo.preview?<img src={photo.preview} alt={label+'照片本機預覽'} className="block h-auto max-h-[280px] w-auto max-w-full object-contain md:max-h-[360px]"/>:<div className="min-w-0 max-w-full px-5 text-center text-muted [overflow-wrap:anywhere]"><Camera size={24} strokeWidth={1} className="mx-auto"/><p className="mt-3 font-serif">{photo.file?'HEIC 照片待後端轉換預覽':'上傳'+label+'照片'}</p></div>}</div><TryOnPhotoGuidance/><div className="mt-5 min-w-0 max-w-full [overflow-wrap:anywhere]"><Check checked={photo.consent} onChange={e=>setPhoto(person.id,{consent:e.target.checked})}>我已取得這位照片當事人同意，並同意將{label}照片傳至 Google Cloud 進行 AI 試穿。原圖保存至我刪除或替換，生成圖完成起保存 7 天。</Check><label className="mt-3 block text-sm">上傳{label}照片<input aria-label={'上傳'+label+'照片'} type="file" accept="image/jpeg,image/png,image/heic,image/heif,.heic" disabled={!photo.consent||!auth.user?.emailVerified||['PROCESSING','UNKNOWN'].includes(photo.job?.status??'')} className="mt-2 block min-w-0 w-full max-w-full text-xs file:mr-3 file:border file:border-line file:bg-paper file:px-4 file:py-3 file:text-ink disabled:opacity-40" onChange={e=>chooseFile(person.id,e.target.files?.[0])}/></label><div className="mt-4 flex flex-wrap gap-3"><Button disabled={!photo.file||!photo.consent||!auth.user?.emailVerified||!aiEnabled||photo.uploading} onClick={()=>upload(person)}>{photo.uploading?'格式檢查中…':photo.photoId?'照片格式檢查通過':'上傳並檢查格式'}</Button><Button disabled={(!photo.file&&!photo.photoId)||['PROCESSING','UNKNOWN'].includes(photo.job?.status??'')} onClick={()=>void deletePhoto(person.id)}><Trash2 size={14}/>刪除此人原圖</Button></div>{photo.file&&<p className="mt-2 break-all text-[10px] text-muted">{photo.file.name} · 替換或刪除只影響這位旅客；選取檔案不會自動生成。</p>}</div><div className="mt-6 w-full max-w-[400px] space-y-5"><GarmentSelection participant={person} kimonos={garmentOptions} roleLocked={plan.kind==='COUPLE'&&['female_1','male_1'].includes(person.id)} onChange={patch=>{if(patch.role&&patch.role!==person.role)setPhoto(person.id,{...initialPhoto(),file:undefined,preview:undefined,sessionId:undefined,photoId:undefined,job:undefined});const next=updateParticipant(people,person.id,patch);setPeople(next);const query=new URLSearchParams(params);for(const [key,value] of selectionQuery(plan,next))query.set(key,value);setParams(query,{replace:true})}}/>{aiEnabled?<div className="flex items-start gap-4">{person.kimonoId&&<img src={garmentOptions.find(k=>k.id===person.kimonoId)?.imageUrl?new URL(garmentOptions.find(k=>k.id===person.kimonoId)!.imageUrl!,import.meta.env.VITE_API_BASE_URL||location.origin).href:undefined} alt="本次試穿使用的和服參考素材" className="h-32 w-24 object-contain"/>}<p className="text-xs leading-6 text-muted">腰帶依和服素材圖的固定搭配生成；獨立換帶尚未開放。</p></div>:<BeltSelection participant={person} plan={plan} belts={belts.data} onChange={beltId=>setPeople(all=>updateParticipant(all,person.id,{beltId}))}/>}</div>{photo.error&&<Notice tone="error">{photo.error}</Notice>}<Button variant="primary" className="mt-6 max-w-full" disabled={!aiEnabled||!auth.user?.emailVerified||!!activeJobs||awaitingReview||!garmentOptions.find(k=>k.id===person.kimonoId)?.imageUrl||!photo.photoId||!photo.consent} onClick={()=>setConfirm({personId:person.id,kind:'TRY_ON'})}><Sparkles size={16}/>確認生成{label}試穿圖</Button>{photo.job&&<div className="mt-6 border-t border-line pt-6" role="status">{isJobDone(photo.job.status)&&image?<><img src={image} alt={label+'真實 AI 試穿結果'} className="max-h-96 w-full object-contain"/><p className="mt-3 flex items-center gap-2 text-xs text-forest"><CheckCircle2 size={14}/>生成完成 · 圖片保存期限以後端為準</p></>:isJobFailed(photo.job.status)?<Notice tone="error">{photo.job.message??'生成未成功，請先查看原因。'}</Notice>:<p className="flex items-center gap-3 text-sm"><LoaderCircle className="animate-spin" size={16}/>{photo.job.status==='QUEUED'?'任務已排入佇列，等待生成。':'生成處理中，請勿重複提交。'}</p>}{photo.job.quotaState==='RELEASED'&&<p className="mt-2 text-xs text-muted">本次未扣生成次數，暫占額度已釋放。</p>}{photo.job.quotaState==='RESERVED'&&<p className="mt-2 text-xs text-muted">暫占 1 次額度，結果確認後才結算；請勿重複提交。</p>}{isJobDone(photo.job.status)&&scenes.data.length>0&&<div className="mt-5 w-full max-w-[400px] space-y-4"><Field label="選用外拍場景"><Select value={sceneId} onChange={e=>setSceneId(e.target.value)}><option value="">選擇場景</option>{scenes.data.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field><Button disabled={!sceneId||!!activeJobs} onClick={()=>setConfirm({personId:person.id,kind:'SCENE'})}>確認場景生成（另計 1 次）</Button></div>}</div>}</Panel>})}</div>{message&&<Notice>{message}</Notice>}<div className="mt-8 flex max-w-full flex-wrap gap-3 sm:relative sm:left-1/2 sm:w-max sm:max-w-[calc(100vw-40px)] sm:-translate-x-1/2 sm:flex-nowrap sm:gap-2 md:max-w-[calc(100vw-80px)] lg:gap-3 [&>a]:max-w-full [&>button]:max-w-full sm:[&>a]:shrink-0 sm:[&>a]:whitespace-nowrap sm:[&>a]:px-3 sm:[&>a]:text-xs sm:[&>button]:shrink-0 sm:[&>button]:whitespace-nowrap sm:[&>button]:px-3 sm:[&>button]:text-xs lg:[&>a]:px-6 lg:[&>a]:text-sm lg:[&>button]:px-6 lg:[&>button]:text-sm">{journey?<><BookingReturn to={returnTo}/>{selectionChanged&&<Button style={{borderRadius:0}} variant="primary" disabled={people.some(p=>!p.kimonoId)} onClick={applyAndReturn}>套用搭配並返回預約</Button>}</>:<>{params.get('from')==='plan-detail'&&<ButtonLink className="flex-row-reverse [&>svg]:rotate-180" to={'/plans/'+plan.id+'?'+new URLSearchParams([...selectionQuery(plan,people),['from','catalog'],...(params.get('city')?[['city',params.get('city')!] as [string,string]]:[])])}>返回方案詳情</ButtonLink>}<ButtonLink primary state={{freshBooking:true}} onClick={carrySelection} to={'/booking?'+bookingQuery}>跳過或帶入搭配，直接預約</ButtonLink></>}<Button disabled={people.some(p=>!p.kimonoId)||!auth.user?.emailVerified||!backend.capabilities.looks} onClick={saveLook}>加入造型收藏</Button><ButtonLink to={generationsPath}>我的生成圖</ButtonLink></div><p className="mt-5 text-xs leading-7 text-muted">每位會員每天可在網站生成 5 次 AI 圖片，於日本午夜重設。{backend.capabilities.mcp?'MCP 另有每日 3 次額度，圖片於當天日本午夜到期。':'MCP 試穿尚未開放。'}場景生成尚未開放。上傳與格式檢查不扣次數；確認生成先暫占 1 次，成功保存才扣次，確認失敗則釋放。結果不明維持暫占，查明後再結算，不自動重送。網站生成圖完成起保存 7 天。原始照片、生成圖與收藏可分別刪除，互不影響。</p><Modal title="確認本次生成" open={!!confirm} onClose={()=>!busy&&setConfirm(null)}><p className="text-sm leading-8">將為{people.find(p=>p.id===confirm?.personId)?.role==='FEMALE'?'女生':'男生'}建立一個{confirm?.kind==='SCENE'?'場景':'試穿'}任務，先暫占 1 次網站額度，成功保存圖片後才正式扣次；確認失敗會釋放，結果不明則維持暫占。</p><p className="mt-3 text-sm leading-7 text-muted">{tryOnLimitNotice}</p><p className="mt-3 text-sm text-muted">本次暫占：1 次 · 剩餘可用額度：{usage.data.website?.remaining??usage.data.websiteRemaining??'由後端查核'}</p>{usage.data.website&&<p className="mt-2 text-xs text-muted">今日已扣 {usage.data.website.used} 次 · 暫占 {usage.data.website.reserved} 次 · 上限 {usage.data.website.limit} 次</p>}<Button variant="primary" className="mt-6" disabled={busy||usage.loading||!!usage.error} onClick={generate}>{busy?'提交中…':'同意並開始生成'}</Button></Modal></div></Container>
+}
