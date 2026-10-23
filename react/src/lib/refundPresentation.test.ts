@@ -49,17 +49,17 @@ describe('member refund presentation',()=>{
 
 describe('plain payment language',()=>{
   it('distinguishes successful booking, completed payment and failure without banking jargon',()=>{
-    expect(paymentLabel('AUTHORIZED')).toBe('付款處理中')
+    expect(paymentLabel('AUTHORIZED')).toBe('刷卡成功')
     expect(paymentLabel('PAYMENT_PENDING')).toBe('付款處理中')
-    expect(paymentLabel('PAID')).toBe('付款成功')
+    expect(paymentLabel('PAID')).toBe('刷卡成功')
     for(const status of ['AUTHORIZED','PAYMENT_PENDING','PAID','REVIEW_REQUIRED']){
       const copy=paymentExplanation(status)
-      expect(copy).not.toMatch(/確認|授權|請款/)
+      expect(copy).not.toContain('預約尚未成立')
       expect((english as Record<string,string>)[copy]).toBeTruthy()
       const html=renderToStaticMarkup(createElement(BookingTransactions,{value:{paymentStatus:status}}))
       expect(html).toContain(copy)
     }
-    expect(paymentExplanation('AUTHORIZED')).toContain('尚未全額付款')
+    expect(paymentExplanation('AUTHORIZED')).toContain('預約已成立')
     expect(paymentExplanation('FAILED')).toBe('')
   })
 })

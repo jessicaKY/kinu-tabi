@@ -1342,5 +1342,17 @@
   "攝影：": "Photography: ",
   "加購室外拍攝": "Outdoor photography add-on",
   "前往 TapPay 完成付款驗證": "Continue to TapPay payment verification",
-  "尚未全額付款，預約尚未成立。全額付款成功後才會成立預約並提供票券。": "Full payment has not been completed. Your booking will only be confirmed and tickets issued after full payment succeeds."
+  "尚未全額付款，預約尚未成立。全額付款成功後才會成立預約並提供票券。": "Full payment has not been completed. Your booking will only be confirmed and tickets issued after full payment succeeds.",
+  "刷卡成功": "Card payment approved",
+  "銀行授權已確認，預約已成立，可使用票券；請款與撥款進度另行追蹤。": "Bank authorization is verified. Your booking is confirmed and your ticket is available. Capture and settlement are tracked separately.",
+  "銀行請款已完成；商家撥款入帳另行追蹤。": "Payment capture is complete. Merchant settlement is tracked separately.",
+  "請款進度：": "Capture status: ",
+  "待請款": "Awaiting capture",
+  "已取消請款": "Capture cancelled",
+  "已請款金額：": "Captured amount: ",
+  "商家撥款：尚未接入銀行對帳資料，入帳狀態待確認。": "Merchant settlement: bank reconciliation is not connected; receipt of funds is unconfirmed.",
+  "銀行授權經 TapPay 查核成功後才能取得 QR Code、報到及核銷。": "QR tickets, check-in and redemption require bank authorization verified through TapPay.",
+  "銀行授權經 TapPay 查核成功後即可報到及核銷。手動輸入核銷碼或掃描 QR Code 擇一使用；授權、門市、本人、期限及是否已核銷均由伺服器檢查。": "Check-in and redemption are available after bank authorization is verified through TapPay. Enter a code or scan the QR ticket. The server verifies authorization, store, identity, expiry and prior redemption.",
+  "刷卡成功，預約已成立；請款進度另外追蹤。": "Card payment approved and booking confirmed. Capture is tracked separately.",
+  "刷卡成功，請款已完成。": "Card payment approved and captured."
 }
