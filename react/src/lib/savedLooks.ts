@@ -18,7 +18,7 @@ export function savedLookParticipants(look: SavedLook): Participant[] {
 export const savedLookBookingPath = (look: SavedLook) => '/booking?' + new URLSearchParams({ plan: look.planId, lookId: look.id })
 
 export function savedGenerationId(job: { status: string; generationId?: string; kimonoId?: string; expiresAt?: string; beltId?: string | null; referenceKind?: string } | undefined, kimonoId: string, now = Date.now(), beltId?: string | null) {
-  return (beltId === undefined || job?.referenceKind === 'PRESET_OUTFIT' && (job.beltId ?? null) === beltId) && job?.status === 'SUCCEEDED' && job.kimonoId === kimonoId && job.expiresAt && Date.parse(job.expiresAt) > now ? job.generationId : undefined
+  return (beltId === undefined || ['PRESET_OUTFIT','EDITED_OUTFIT'].includes(job?.referenceKind??'') && (job?.beltId ?? null) === beltId) && job?.status === 'SUCCEEDED' && job.kimonoId === kimonoId && job.expiresAt && Date.parse(job.expiresAt) > now ? job.generationId : undefined
 }
 
 // Follow participant order, never the API's image insertion order.
