@@ -1265,5 +1265,11 @@
   "付款處理中": "Payment processing",
   "付款成功": "Payment successful",
   "款項處理中": "Transaction processing",
-  "返回方案列表": "Back to plans"
+  "返回方案列表": "Back to plans",
+  "正在連接小幫手服務…": "Connecting to the assistant service…",
+  "小幫手服務暫時無法使用，請稍後重試。": "The assistant service is temporarily unavailable. Please try again later.",
+  "重新載入連線設定": "Reload connection settings",
+  "查詢中…": "Checking…",
+  "查詢失敗": "Unable to check",
+  "重新查詢 token 狀態": "Check token status again"
 }
