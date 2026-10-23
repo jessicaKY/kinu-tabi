@@ -1,3 +1,4 @@
+import storeImages from '../data/store-images.json'
 import { useTranslation } from '../lib/i18n'
 import { useSearchParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp } from 'lucide-react'
@@ -8,8 +9,8 @@ import '../store-directory.css'
 export type Store = { id: string; name: string; city: string; address?: string; transport?: string; hours?: string; imageUrl?: string }
 
 const cities = [
-  { id: 'tokyo', name: '東京・淺草', label: '東京', image: 'kimono-shrine.jpg', description: '從淺草出發，安排一趟東京和服散策。' },
-  { id: 'kyoto', name: '京都・祇園', label: '京都', image: 'kimono-couple.jpg', description: '從祇園出發，感受京都街道的和服風景。' },
+  { id: 'tokyo', name: '東京・淺草', label: '東京', image: 'stores/tokyo-asakusa.webp', description: '從淺草出發，安排一趟東京和服散策。' },
+  { id: 'kyoto', name: '京都・祇園', label: '京都', image: 'stores/kyoto-gion.webp', description: '從祇園出發，感受京都街道的和服風景。' },
 ] as const
 const emptyStores: Store[] = []
 
@@ -40,10 +41,10 @@ export function StoreDirectory() {
           const expanded = openCities.has(city.id)
           const titleId = 'store-city-' + city.id
           const detailsId = 'store-info-' + city.id
-          const stores = rows.filter(store => store.city.toLowerCase() === city.id)
+          const stores = rows.filter(store => store.city.toLowerCase() === city.id).map(store => ({...store,imageUrl:(storeImages as Record<string,{imageUrl:string}>)[store.id]?.imageUrl??store.imageUrl}))
           return <article key={city.id} aria-labelledby={titleId} className="border border-line">
             <div className="grid grid-cols-[.9fr_1fr]">
-              <img src={'/assets/' + city.image} alt={t(city.name + '風格參考，非正式店內照片')} className="h-full min-h-60 w-full object-cover md:aspect-[2/3]" />
+              <img src={'/assets/' + city.image} alt={t(city.name)} className="h-full min-h-60 w-full object-cover md:aspect-[2/3]" />
               <div className="flex flex-col items-start justify-center p-5 md:p-7">
                 <h2 id={titleId} className="font-serif text-xl">{t(city.name)}</h2>
                 <p className="mt-3 text-xs leading-7 text-muted">{t(city.description)}</p>
