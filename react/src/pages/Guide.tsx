@@ -1,3 +1,4 @@
+import { useTranslation } from '../lib/i18n'
 import { Link } from 'react-router-dom'
 import { ButtonLink, Container, PageHeading } from '../components/ui'
 
@@ -88,21 +89,23 @@ const sections = [
 ]
 
 export function Guide() {
+  const t = useTranslation()
+
   return <Container className="max-w-4xl!">
-    <PageHeading eyebrow="BEFORE YOU BOOK" title="服務與預約須知" description="從選擇和服、預約付款到門市報到，出發前需要了解的事，都整理在這裡。"/>
-    <nav aria-label="服務與預約須知頁內導覽" className="mb-12 grid gap-x-6 gap-y-4 border-b border-line pb-8 sm:grid-cols-2 lg:grid-cols-3">
-      {sections.map((section, index) => <a key={section.id} href={'#' + section.id} className="flex min-h-11 items-center gap-3 text-sm underline-offset-4 hover:underline">
-        <span className="shrink-0 text-xs text-forest">{String(index + 1).padStart(2, '0')}</span>{section.title}
-      </a>)}
+    <PageHeading eyebrow="BEFORE YOU BOOK" title={t("服務與預約須知")} description={t("從選擇和服、預約付款到門市報到，出發前需要了解的事，都整理在這裡。")}/>
+    <nav aria-label={t("服務與預約須知頁內導覽")} className="mb-12 grid gap-x-6 gap-y-4 border-b border-line pb-8 sm:grid-cols-2 lg:grid-cols-3">
+      {t(sections.map((section, index) => <a key={section.id} href={'#' + section.id} className="flex min-h-11 items-center gap-3 text-sm underline-offset-4 hover:underline">
+        <span className="shrink-0 text-xs text-forest">{t(String(index + 1).padStart(2, '0'))}</span>{t(section.title)}
+      </a>))}
     </nav>
-    {sections.map((section, index) => <section key={section.id} id={section.id} aria-labelledby={section.id + '-title'} tabIndex={-1} className="mb-10 min-w-0 scroll-mt-28 border-b border-line pb-10">
-      <h2 id={section.id + '-title'} className="grid grid-cols-[24px_minmax(0,1fr)] items-baseline font-serif text-2xl md:grid-cols-[32px_minmax(0,1fr)]"><span className="shrink-0 font-sans text-xs text-forest">{String(index + 1).padStart(2, '0')}</span><span className="min-w-0">{section.title}</span></h2>
-      {section.groups.map((group, groupIndex) => <div key={groupIndex} className="mt-6 pl-6 md:pl-8">
-        {group.title && <h3 className="mb-3 text-sm font-medium">{group.title}</h3>}
-        <ul className="list-disc space-y-3 pl-5 text-sm leading-8 text-muted">{group.items.map(item => <li key={item}>{item}</li>)}</ul>
-      </div>)}
-    </section>)}
-    <div className="mt-8 flex flex-wrap gap-3"><ButtonLink to="/plans">探索方案</ButtonLink><ButtonLink to="/booking">開始預約</ButtonLink></div>
-    <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-xs text-muted"><Link to="/faq" className="underline underline-offset-4">常見問題</Link><Link to="/cancellation" className="underline underline-offset-4">取消與退款</Link></div>
+    {t(sections.map((section, index) => <section key={section.id} id={section.id} aria-labelledby={section.id + '-title'} tabIndex={-1} className="mb-10 min-w-0 scroll-mt-28 border-b border-line pb-10">
+      <h2 id={section.id + '-title'} className="grid grid-cols-[24px_minmax(0,1fr)] items-baseline font-serif text-2xl md:grid-cols-[32px_minmax(0,1fr)]"><span className="shrink-0 font-sans text-xs text-forest">{t(String(index + 1).padStart(2, '0'))}</span><span className="min-w-0">{t(section.title)}</span></h2>
+      {t(section.groups.map((group, groupIndex) => <div key={groupIndex} className="mt-6 pl-6 md:pl-8">
+        {t(group.title && <h3 className="mb-3 text-sm font-medium">{t(group.title)}</h3>)}
+        <ul className="list-disc space-y-3 pl-5 text-sm leading-8 text-muted">{t(group.items.map(item => <li key={item}>{t(item)}</li>))}</ul>
+      </div>))}
+    </section>))}
+    <div className="mt-8 flex flex-wrap gap-3"><ButtonLink to="/plans">{t("探索方案")}</ButtonLink><ButtonLink to="/booking">{t("開始預約")}</ButtonLink></div>
+    <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-xs text-muted"><Link to="/faq" className="underline underline-offset-4">{t("常見問題")}</Link><Link to="/cancellation" className="underline underline-offset-4">{t("取消與退款")}</Link></div>
   </Container>
 }

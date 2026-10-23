@@ -1,3 +1,4 @@
+import { useTranslation } from '../lib/i18n'
 import { useSearchParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { ButtonLink, Container, Eyebrow, Loading, Notice } from '../components/ui'
@@ -13,6 +14,8 @@ const cities = [
 const emptyStores: Store[] = []
 
 export function StoreDirectory() {
+  const t = useTranslation()
+
   const [params, setParams] = useSearchParams()
   const openCities = new Set(params.getAll('city'))
   const data = useResource<Store[] | Store>('/api/stores', emptyStores)
@@ -31,44 +34,44 @@ export function StoreDirectory() {
   return <section className="border-y border-line bg-wash/50">
     <Container>
       <Eyebrow>TOKYO & KYOTO</Eyebrow>
-      <h1 className="mt-5 font-serif text-3xl md:text-[42px]">選一座城市，開始散策</h1>
+      <h1 className="mt-5 font-serif text-3xl md:text-[42px]">{t("選一座城市，開始散策")}</h1>
       <div className="mt-10 grid items-start gap-6 md:grid-cols-2">
-        {cities.map(city => {
+        {t(cities.map(city => {
           const expanded = openCities.has(city.id)
           const titleId = 'store-city-' + city.id
           const detailsId = 'store-info-' + city.id
           const stores = rows.filter(store => store.city.toLowerCase() === city.id)
           return <article key={city.id} aria-labelledby={titleId} className="border border-line">
             <div className="grid grid-cols-[.9fr_1fr]">
-              <img src={'/assets/' + city.image} alt={city.name + '風格參考，非正式店內照片'} className="h-full min-h-60 w-full object-cover md:aspect-[2/3]" />
+              <img src={'/assets/' + city.image} alt={t(city.name + '風格參考，非正式店內照片')} className="h-full min-h-60 w-full object-cover md:aspect-[2/3]" />
               <div className="flex flex-col items-start justify-center p-5 md:p-7">
-                <h2 id={titleId} className="font-serif text-xl">{city.name}</h2>
-                <p className="mt-3 text-xs leading-7 text-muted">{city.description}</p>
+                <h2 id={titleId} className="font-serif text-xl">{t(city.name)}</h2>
+                <p className="mt-3 text-xs leading-7 text-muted">{t(city.description)}</p>
                 <button type="button" aria-controls={detailsId} aria-expanded={expanded} onClick={() => toggleCity(city.id)} className="store-city-toggle mt-5">
-                  {expanded ? '收合門市資訊' : '查看' + city.label + '門市'}
-                  {expanded ? <ChevronUp size={16} strokeWidth={1.5} /> : <ChevronDown size={16} strokeWidth={1.5} />}
+                  {t(expanded ? '收合門市資訊' : '查看' + city.label + '門市')}
+                  {t(expanded ? <ChevronUp size={16} strokeWidth={1.5} /> : <ChevronDown size={16} strokeWidth={1.5} />)}
                 </button>
               </div>
             </div>
             <section id={detailsId} aria-labelledby={titleId} hidden={!expanded} className="border-t border-line p-5 md:p-7">
-              {data.loading ? <Loading /> : data.error ? <Notice tone="error">{data.error}</Notice> : !stores.length ? <div className="text-sm leading-8 text-muted">
-                <p>{city.label}門市資訊準備中</p>
-                <p>地址、交通與營業時間將於資料確認後顯示。</p>
+              {t(data.loading ? <Loading /> : data.error ? <Notice tone="error">{t(data.error)}</Notice> : !stores.length ? <div className="text-sm leading-8 text-muted">
+                <p>{t(city.label)}{t("門市資訊準備中")}</p>
+                <p>{t("地址、交通與營業時間將於資料確認後顯示。")}</p>
               </div> : <div className="space-y-6 divide-y divide-line">
-                {stores.map(store => <div key={store.id} className="pt-6 first:pt-0">
-                  {store.imageUrl && <img src={store.imageUrl} alt={store.name} className="mb-6 aspect-video w-full object-cover" />}
-                  <h3 className="font-serif text-xl">{store.name}</h3>
+                {t(stores.map(store => <div key={store.id} className="pt-6 first:pt-0">
+                  {t(store.imageUrl && <img src={store.imageUrl} alt={t(store.name)} className="mb-6 aspect-video w-full object-cover" />)}
+                  <h3 className="font-serif text-xl">{t(store.name)}</h3>
                   <dl className="mt-5 space-y-4 text-sm leading-8">
-                    <div><dt className="font-medium">地址</dt><dd className="text-muted">{store.address ?? '正式地址待補'}</dd></div>
-                    <div><dt className="font-medium">交通方式</dt><dd className="text-muted">{store.transport ?? '交通資訊待補'}</dd></div>
-                    <div><dt className="font-medium">營業時間</dt><dd className="text-muted">{store.hours ?? '營業時間待補'}</dd></div>
+                    <div><dt className="font-medium">{t("地址")}</dt><dd className="text-muted">{t(store.address ?? '正式地址待補')}</dd></div>
+                    <div><dt className="font-medium">{t("交通方式")}</dt><dd className="text-muted">{t(store.transport ?? '交通資訊待補')}</dd></div>
+                    <div><dt className="font-medium">{t("營業時間")}</dt><dd className="text-muted">{t(store.hours ?? '營業時間待補')}</dd></div>
                   </dl>
-                  <div className="mt-6"><ButtonLink primary to={'/booking?storeId=' + store.id}>選此門市預約</ButtonLink></div>
-                </div>)}
-              </div>}
+                  <div className="mt-6"><ButtonLink primary to={'/booking?storeId=' + store.id}>{t("選此門市預約")}</ButtonLink></div>
+                </div>))}
+              </div>)}
             </section>
           </article>
-        })}
+        }))}
       </div>
     </Container>
   </section>

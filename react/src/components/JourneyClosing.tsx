@@ -1,3 +1,4 @@
+import { useTranslation } from '../lib/i18n'
 import { useId, useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import '../home-closing.css'
@@ -14,6 +15,8 @@ for (let i=0;i<40;i++) {
 const centerWaveY=cubic([105,140,190,125],(low+high)/2)
 
 export function JourneyClosing() {
+  const t = useTranslation()
+
   const sectionRef=useRef<HTMLElement>(null)
   const artworkRef=useRef<SVGSVGElement>(null)
   const actionsRef=useRef<HTMLDivElement>(null)
@@ -59,9 +62,9 @@ export function JourneyClosing() {
 
   return <section id="journey-closing" ref={sectionRef} aria-labelledby="journey-closing-title">
     <p className="closing-eyebrow" ref={eyebrowRef}>TOKYO · KYOTO · YOUR STORY</p>
-    <h2 id="journey-closing-title"><img src="/assets/kinu-tabi-brush-wordmark.png" alt="KINU TABI" /></h2>
-    <p className="closing-message">準備好穿上你的日本旅程了嗎？</p>
-    <div className="closing-actions" ref={actionsRef}><Link className="closing-primary" to="/booking">開始規劃體驗</Link><Link className="closing-secondary" to="/plans">再看看方案</Link></div>
+    <h2 id="journey-closing-title"><img src="/assets/kinu-tabi-brush-wordmark.png" alt={t("KINU TABI")} /></h2>
+    <p className="closing-message">{t("準備好穿上你的日本旅程了嗎？")}</p>
+    <div className="closing-actions" ref={actionsRef}><Link className="closing-primary" to="/booking">{t("開始規劃體驗")}</Link><Link className="closing-secondary" to="/plans">{t("再看看方案")}</Link></div>
     <svg id="closing-artwork" ref={artworkRef} viewBox="0 0 2048 700" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
         <path id={waveId} d={wave}/>
