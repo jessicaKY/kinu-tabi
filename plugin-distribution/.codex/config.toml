@@ -1,0 +1,6 @@
+[marketplaces.kinu-tabi-local]
+source_type = "local"
+source = "."
+
+[plugins."kinu-tabi@kinu-tabi-local"]
+enabled = true

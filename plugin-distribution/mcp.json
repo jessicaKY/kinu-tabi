@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "kinu-tabi": {
+      "type": "http",
+      "url": "https://kinu-tabi-mcp-test-231806797310.asia-east1.run.app/mcp",
+      "headers": {
+        "Authorization": "Bearer REPLACE_WITH_YOUR_PRIVATE_TOKEN"
+      }
+    }
+  }
+}

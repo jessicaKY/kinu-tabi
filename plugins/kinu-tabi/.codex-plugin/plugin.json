@@ -1,9 +1,9 @@
 {
   "name": "kinu-tabi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "KINU TABI 對話預約與網站付款交接",
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./mcp.json",
   "interface": {
     "displayName": "KINU TABI",
     "shortDescription": "對話選和服與時段，建立草稿後到網站確認付款",
