@@ -61,4 +61,4 @@ export function localDate() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 }
 
-export const paymentLabel = (status?: string) => status === 'REFUNDED' ? '已全額退款' : status === 'PARTIALLY_REFUNDED' ? '已部分退款' : status === 'VOIDED' ? '付款授權已取消' : status === 'AUTHORIZED' ? '付款已授權，等待請款' : status === 'PAID' ? '付款完成（已請款）' : status === 'PAYMENT_PENDING' ? '付款結果確認中，請勿重複付款' : status === 'FAILED' ? '付款失敗' : status === 'REVIEW_REQUIRED' ? '付款結果待查核' : status === 'REFUND_REQUIRED' ? '預約未成立，待退款' : status ?? ''
+export const paymentLabel = (status?: string) => status === 'REFUNDED' || status === 'PARTIALLY_REFUNDED' ? '退款完成' : status === 'VOIDED' ? '已取消未扣款' : status === 'AUTHORIZED' ? '付款處理中' : status === 'PAID' ? '付款成功' : status === 'PAYMENT_PENDING' ? '付款確認中' : status === 'FAILED' ? '付款失敗' : status === 'REVIEW_REQUIRED' ? '付款確認中' : status === 'REFUND_REQUIRED' ? '款項處理中' : status ?? ''
