@@ -1,0 +1,23 @@
+# Isolated acceptance only; inherits database connection, never payment/SMTP keys.
+services:
+  acceptance:
+    image: kinu-tabi-acceptance:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.acceptance
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${ACCEPTANCE_DATABASE:?Set isolated ACCEPTANCE_DATABASE}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TAPPAY_ENABLED: "false"
+      MCP_ENABLED: "false"
+      RETENTION_DIRECTORY: /tmp/acceptance-retention
+    volumes:
+      - ./tests:/app/tests:ro
+      - ./data/seeds:/app/data/seeds:ro
+      - ./data/catalog:/catalog:ro
+      - ./data/try-on-assets:/app/data/try-on-assets:ro
+      - ../kinu-tabi-react/public:/public:ro
+    profiles: [acceptance]

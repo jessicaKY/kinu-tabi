@@ -6,3 +6,11 @@ __pycache__/
 /scripts/build_srs_brief_docx.py
 
 /kinu-tabi-Spec/
+
+# Local runtime and credentials must not enter release snapshots.
+**/node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+**/.venv*/
+**/*private*

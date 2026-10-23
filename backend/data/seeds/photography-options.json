@@ -1,0 +1,50 @@
+[
+  {
+    "id": "photo-none",
+    "name": "不攝影",
+    "description": "不加購攝影服務。",
+    "durationMinutes": 0,
+    "photoCount": 0,
+    "storeIds": [
+      "store-tokyo-asakusa",
+      "store-kyoto-gion"
+    ],
+    "isActive": true,
+    "bookingMode": "ONLINE",
+    "pricingUnit": "PER_BOOKING",
+    "maxParticipants": 3,
+    "priceTwd": 0
+  },
+  {
+    "id": "photo-studio",
+    "name": "棚拍（現場洽詢）",
+    "description": "是否提供、拍攝內容與費用，以實體門市現場為準；不納入網站報價與付款。",
+    "durationMinutes": null,
+    "photoCount": null,
+    "storeIds": [
+      "store-tokyo-asakusa",
+      "store-kyoto-gion"
+    ],
+    "isActive": true,
+    "bookingMode": "ON_SITE_ONLY",
+    "pricingUnit": null,
+    "maxParticipants": null,
+    "priceTwd": null
+  },
+  {
+    "id": "photo-outdoor",
+    "name": "室外拍攝",
+    "description": "30 分鐘室外拍攝，交付 20 張照片，每筆預約 1–3 人共用一場拍攝。攝影師將雲端連結寄至客人信箱，交付時間依攝影師約定。",
+    "durationMinutes": 30,
+    "photoCount": 20,
+    "storeIds": [
+      "store-tokyo-asakusa",
+      "store-kyoto-gion"
+    ],
+    "isActive": true,
+    "bookingMode": "ONLINE",
+    "pricingUnit": "PER_BOOKING",
+    "maxParticipants": 3,
+    "priceTwd": 3000
+  }
+]

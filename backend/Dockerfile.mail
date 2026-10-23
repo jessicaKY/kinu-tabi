@@ -1,0 +1,5 @@
+# Apply the mail correction to the verified running image without unrelated edits.
+ARG MAIL_BASE_IMAGE
+FROM ${MAIL_BASE_IMAGE}
+COPY app/notifications.py app/orders.py app/send_mail_acceptance.py /app/app/
+COPY tests/test_notification_content.py tests/test_tappay_environments.py tests/verify_orders.py tests/verify_mail_acceptance.py /app/tests/

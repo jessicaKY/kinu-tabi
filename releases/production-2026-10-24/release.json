@@ -1,0 +1,28 @@
+{
+  "checkpoint": "production-2026-10-24",
+  "capturedDate": "2026-10-24",
+  "timezone": "Asia/Taipei",
+  "primaryUrl": "https://www.jessicakylin.com",
+  "frontend": {
+    "sourceCommit": "fa49653e52542974bc20611a5dce180fdeb1f1f6",
+    "branch": "deploy/react-20261023",
+    "deployment": "6rKnzzxKzeQE1gxob7tz2oBCBhi2",
+    "previousCommit": "430de6b126bfa843663cbde0a9fb20872379ca9d",
+    "previousDeployment": "8htdefKY9hKE24LLumyCf4N248bz",
+    "sourceTag": "frontend-production-2026-10-24"
+  },
+  "backend": {
+    "image": "kinu-tabi-release:KT-20261024-same-day-v1",
+    "schemaVersion": "0019_image_edits",
+    "activationCommand": "28c8574f-296d-435b-bd3c-3768b2b423c3",
+    "rollbackDirectory": "/opt/kinu/runtime/same-day-release/20261023T193216Z"
+  },
+  "delivery": {
+    "frontendHosting": "Vercel",
+    "dns": "Cloudflare",
+    "awsNonApi": "307-to-canonical-preserve-uri",
+    "local5173": "307-to-canonical-preserve-uri",
+    "awsApi": "direct backend"
+  },
+  "scope": "Source checkpoint only; no deployment, database restore or inventory redesign"
+}

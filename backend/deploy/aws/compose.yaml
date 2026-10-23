@@ -1,0 +1,46 @@
+name: kinu-tabi-test
+x-common: &common
+  image: kinu-tabi-release:${RELEASE_VERSION:?Set RELEASE_VERSION}
+  restart: unless-stopped
+  env_file: ./runtime/app.env
+  logging:
+    driver: json-file
+    options:
+      max-size: 5m
+      max-file: '3'
+  volumes:
+    - ./runtime/retention:/app/data/retention
+    - ./runtime/media:/app/data/try-on-private
+services:
+  migrate:
+    <<: *common
+    restart: 'no'
+    profiles: [tools]
+    command: [alembic, upgrade, head]
+  api:
+    <<: *common
+    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, '8000']
+    ports: ['127.0.0.1:8000:8000']
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  hold-expiry:
+    <<: *common
+    command: [python, -m, app.expire_holds, --loop]
+    depends_on:
+      api:
+        condition: service_healthy
+  payment-reconcile:
+    <<: *common
+    command: [python, -m, app.reconcile_payments]
+    depends_on:
+      api:
+        condition: service_healthy
+  lifecycle-worker:
+    <<: *common
+    command: [python, -m, app.lifecycle_worker]
+    depends_on:
+      api:
+        condition: service_healthy

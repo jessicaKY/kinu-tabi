@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.venv*/
+__pycache__/
+*.pyc
+backups/
+data/*
+!data/seeds/
+!data/catalog/
+*.pem
+*.key
+*private*
+!deploy/aws/global-bundle.pem

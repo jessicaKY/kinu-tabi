@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "ssmCommand": "28c8574f-296d-435b-bd3c-3768b2b423c3",
+  "image": "kinu-tabi-release:KT-20261024-same-day-v1",
+  "previousImage": "kinu-tabi-release:KT-20261024-admin-archive-v1",
+  "previousNoShowWorkerImage": "kinu-tabi-release:KT-20261023-mcp-business-v2",
+  "fileHashes": {
+    "lifecycle.py": "c0012111557639d407eb48c186841ca2fb40587b73faea267299af12bcddecb0",
+    "lifecycle_worker.py": "ca1016344772f9c38d37094d220c06b6ae9c64483e9024991cb3b8dab4595ec8"
+  },
+  "rollbackDirectory": "/opt/kinu/runtime/same-day-release/20261023T193216Z",
+  "runtimeEnvUnchanged": true,
+  "databaseMigration": false,
+  "providerCallsByRelease": 0,
+  "noShowWorkerUpdated": true
+}

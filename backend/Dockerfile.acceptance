@@ -1,0 +1,5 @@
+# No live services use this image. Build after the base migrate image.
+FROM kinu-tabi-local-migrate:latest
+COPY requirements-mcp.txt .
+RUN pip install --no-cache-dir -r requirements-mcp.txt
+RUN mkdir -p /app/docs

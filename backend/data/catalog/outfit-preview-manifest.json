@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "createdOn": "2026-10-21",
+  "status": "SELECTED_FOR_CURRENT_USE",
+  "scope": "六張預製男女模特兒穿搭圖，供方案頁切圖，非會員即時試穿結果",
+  "models": {
+    "MALE": {
+      "sourceUrl": "https://www.pinkoi.com/product/ECt2mF69",
+      "selection": "使用者提供的單人男模特兒"
+    },
+    "FEMALE": {
+      "sourceUrl": "https://www.pinkoi.com/product/ZcNbfTSg",
+      "selection": "只使用合照右側女生"
+    }
+  },
+  "importPolicy": {
+    "createNewProductIds": true,
+    "preserveOldProductsAndBookings": true,
+    "publishOnlyAfterImageApproval": true,
+    "targetVisibleKimonoCount": {
+      "FEMALE": 3,
+      "MALE": 3
+    },
+    "assignInventoryAutomatically": false
+  },
+  "limitations": [
+    "和服來源截圖部分下襬未入鏡；生成預覽作目前選用示意，未保證逐花紋精確還原。",
+    "即時Google試穿所需獨立完整商品圖尚未準備，不能以預製模特兒圖冒充商品原圖。",
+    "已依使用者確認建立六個新商品ID及兩店各款1件共12件；舊款下架但原資料、庫存及既有預約保留。",
+    "本機PostgreSQL商品／庫存與React預約已接通；未上傳S3，原種子、舊商品及訂單保留。"
+  ],
+  "items": [
+    {
+      "referenceId": "M1",
+      "proposedNewKimonoId": "kimono-male-202610-m1",
+      "role": "MALE",
+      "workingName": "深藍素雅",
+      "productReferencePath": "../M1.jpg",
+      "productSourcePage": "https://okamoto-kimono.tw/kimono/mensKimonoPlan.html",
+      "modelReferencePath": "../model-references-v1/male-source.png",
+      "outfitPreviewPath": "M1.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "2930c197a25825c164378ae3fc45b0110dda89279a51c5d2b77f511ee96022c9",
+      "generationTool": "built-in imagegen",
+      "assetType": "PREGENERATED_OUTFIT_ILLUSTRATION",
+      "reviewStatus": "APPROVED_FOR_CURRENT_USE",
+      "catalogImportStatus": "IMPORTED_LOCAL_0012",
+      "s3ObjectKey": null,
+      "beltSkuId": null,
+      "beltNote": "男生整套著裝中的基本腰帶，不是可選加購配件，沒有另計腰帶費。",
+      "proposedDisplayName": "深藍素雅和服",
+      "proposedColor": "深藍",
+      "illustratedBelt": {
+        "description": "深色波浪紋窄腰帶",
+        "classification": "INTEGRAL_MENS_OBI",
+        "selectableSkuId": null
+      },
+      "userApproved": true,
+      "productImageStatus": "REFERENCE_SCREENSHOT_ONLY"
+    },
+    {
+      "referenceId": "M2",
+      "proposedNewKimonoId": "kimono-male-202610-m2",
+      "role": "MALE",
+      "workingName": "黑底細點",
+      "productReferencePath": "../M2.jpg",
+      "productSourcePage": "https://okamoto-kimono.tw/kimono/mensKimonoPlan.html",
+      "modelReferencePath": "../model-references-v1/male-source.png",
+      "outfitPreviewPath": "M2.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "9291e262b25a1b6436cb56237e143ffc6a67dd581b60a17d1dc8c60bf253cc17",
+      "generationTool": "built-in imagegen",
+      "assetType": "PREGENERATED_OUTFIT_ILLUSTRATION",
+      "reviewStatus": "APPROVED_FOR_CURRENT_USE",
+      "catalogImportStatus": "IMPORTED_LOCAL_0012",
+      "s3ObjectKey": null,
+      "beltSkuId": null,
+      "beltNote": "男生整套著裝中的基本腰帶，不是可選加購配件，沒有另計腰帶費。",
+      "proposedDisplayName": "黑底細點和服",
+      "proposedColor": "黑",
+      "illustratedBelt": {
+        "description": "棕黃織紋窄腰帶",
+        "classification": "INTEGRAL_MENS_OBI",
+        "selectableSkuId": null
+      },
+      "userApproved": true,
+      "productImageStatus": "REFERENCE_SCREENSHOT_ONLY"
+    },
+    {
+      "referenceId": "M3",
+      "proposedNewKimonoId": "kimono-male-202610-m3",
+      "role": "MALE",
+      "workingName": "灰粉細紋",
+      "productReferencePath": "../M3.jpg",
+      "productSourcePage": "https://okamoto-kimono.tw/kimono/mensKimonoPlan.html",
+      "modelReferencePath": "../model-references-v1/male-source.png",
+      "outfitPreviewPath": "M3.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "8305743f2afb3f54ffdd5a95ae48a221a1cd762712ba78656a010f06958a2717",
+      "generationTool": "built-in imagegen",
+      "assetType": "PREGENERATED_OUTFIT_ILLUSTRATION",
+      "reviewStatus": "APPROVED_FOR_CURRENT_USE",
+      "catalogImportStatus": "IMPORTED_LOCAL_0012",
+      "s3ObjectKey": null,
+      "beltSkuId": null,
+      "beltNote": "男生整套著裝中的基本腰帶，不是可選加購配件，沒有另計腰帶費。",
+      "proposedDisplayName": "茶棕細紋和服",
+      "proposedColor": "灰粉",
+      "illustratedBelt": {
+        "description": "深色橫紋窄腰帶",
+        "classification": "INTEGRAL_MENS_OBI",
+        "selectableSkuId": null
+      },
+      "userApproved": true,
+      "productImageStatus": "REFERENCE_SCREENSHOT_ONLY"
+    },
+    {
+      "referenceId": "F1",
+      "proposedNewKimonoId": "kimono-female-202610-f1",
+      "role": "FEMALE",
+      "workingName": "白底紅花",
+      "productReferencePath": "../F1.jpg",
+      "productSourcePage": "https://okamoto-kimono.tw/kimono/fullScaleAttirePlan.html",
+      "modelReferencePath": "../model-references-v1/female-source-group.png",
+      "outfitPreviewPath": "F1.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "53a4a7e3c9327c0a2bb0332dd6d0fb1007e56bd056ccdf23bcaff2278cee842b",
+      "generationTool": "built-in imagegen",
+      "assetType": "PREGENERATED_OUTFIT_ILLUSTRATION",
+      "reviewStatus": "APPROVED_FOR_CURRENT_USE",
+      "catalogImportStatus": "IMPORTED_LOCAL_0012",
+      "s3ObjectKey": null,
+      "beltSkuId": "belt-olive-202610-f1",
+      "beltNote": "沿用第一批固定搭配圖片；腰帶名稱依實際色彩修正。完整12組對應見female-belt-combinations-v1.json。",
+      "proposedDisplayName": "白底紅花和服",
+      "proposedColor": "米白／紅橘花",
+      "illustratedBelt": {
+        "description": "金韻白花腰帶",
+        "classification": "SELECTED_NEW_BELT_REFERENCE",
+        "selectableSkuId": "belt-olive-202610-f1"
+      },
+      "userApproved": true,
+      "productImageStatus": "REFERENCE_SCREENSHOT_ONLY"
+    },
+    {
+      "referenceId": "F2",
+      "proposedNewKimonoId": "kimono-female-202610-f2",
+      "role": "FEMALE",
+      "workingName": "白底紫花",
+      "productReferencePath": "../F2.jpg",
+      "productSourcePage": "https://okamoto-kimono.tw/kimono/fullScaleAttirePlan.html",
+      "modelReferencePath": "../model-references-v1/female-source-group.png",
+      "outfitPreviewPath": "F2.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "e707db673857d6de735de91511297f1f63b7d49ee701930911bcfd641d2a7258",
+      "generationTool": "built-in imagegen",
+      "assetType": "PREGENERATED_OUTFIT_ILLUSTRATION",
+      "reviewStatus": "APPROVED_FOR_CURRENT_USE",
+      "catalogImportStatus": "IMPORTED_LOCAL_0012",
+      "s3ObjectKey": null,
+      "beltSkuId": "belt-lavender-blue-202610-f2",
+      "beltNote": "沿用第一批固定搭配圖片；腰帶名稱依實際色彩修正。完整12組對應見female-belt-combinations-v1.json。",
+      "proposedDisplayName": "白底紫玫瑰和服",
+      "proposedColor": "米白／紫紅玫瑰",
+      "illustratedBelt": {
+        "description": "淡藍紫粉飾腰帶",
+        "classification": "SELECTED_NEW_BELT_REFERENCE",
+        "selectableSkuId": "belt-lavender-blue-202610-f2"
+      },
+      "userApproved": true,
+      "productImageStatus": "REFERENCE_SCREENSHOT_ONLY"
+    },
+    {
+      "referenceId": "F3",
+      "proposedNewKimonoId": "kimono-female-202610-f3",
+      "role": "FEMALE",
+      "workingName": "暖橘花卉",
+      "productReferencePath": "../F3.jpg",
+      "productSourcePage": "https://okamoto-kimono.tw/kimono/fullScaleAttirePlan.html",
+      "modelReferencePath": "../model-references-v1/female-source-group.png",
+      "outfitPreviewPath": "F3.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "e16d25174662a7542906023dcd99900c6cdc04bc5da41c9cc4ebefe36da5d9ab",
+      "generationTool": "built-in imagegen",
+      "assetType": "PREGENERATED_OUTFIT_ILLUSTRATION",
+      "reviewStatus": "APPROVED_FOR_CURRENT_USE",
+      "catalogImportStatus": "IMPORTED_LOCAL_0012",
+      "s3ObjectKey": null,
+      "beltSkuId": "belt-mauve-202610-f3",
+      "beltNote": "沿用第一批固定搭配圖片；腰帶名稱依實際色彩修正。完整12組對應見female-belt-combinations-v1.json。",
+      "proposedDisplayName": "暖橘花卉和服",
+      "proposedColor": "暖橘",
+      "illustratedBelt": {
+        "description": "粉灰紫織紋腰帶",
+        "classification": "SELECTED_NEW_BELT_REFERENCE",
+        "selectableSkuId": "belt-mauve-202610-f3"
+      },
+      "userApproved": true,
+      "productImageStatus": "REFERENCE_SCREENSHOT_ONLY"
+    }
+  ],
+  "reviewPreparedOn": "2026-10-22",
+  "reviewDecisions": {
+    "imagesAndNames": "APPROVED_FOR_CURRENT_USE",
+    "femaleBeltCatalog": "USE_THREE_BELTS_SHOWN_IN_PREVIEWS",
+    "maleAccessoryPolicy": "NO_SELECTABLE_ACCESSORIES",
+    "proposedDefaultReferenceIds": {
+      "MALE": null,
+      "FEMALE": null
+    },
+    "defaultChoiceStatus": "NEUTRAL_MODEL_WITH_NO_PRODUCT_SELECTED",
+    "userInstruction": "現在先採用六張預覽及名稱；原本的保留，之後可能改回並尋找對應和服素材；女生腰帶採用預覽圖中的三款。",
+    "defaultModelPolicy": "使用者要求男女同為淺米灰無花紋和服及略深灰米色素面基本腰帶；只作預設示意，未選款不自動帶入M1/F1商品。"
+  },
+  "readiness": {
+    "sixOutfitPreviews": "APPROVED_FOR_CURRENT_USE",
+    "productReferenceScreenshots": "PRESENT",
+    "models": "USER_SELECTED",
+    "femaleBeltSources": "SELECTED_FROM_EXISTING_GARMENT_REFERENCES",
+    "standaloneGarmentImagesForLiveTryOn": "NOT_PREPARED",
+    "s3Upload": "NOT_STARTED",
+    "postgresImport": "SIX_NEW_KIMONOS_AND_12_UNITS_IMPORTED_LOCAL",
+    "reactSwitching": "NEW_SKU_BOOKING_QUOTE_HOLD_ACCEPTED_LOCAL",
+    "neutralShopModelBases": "CONNECTED_TO_PLAN_DETAIL",
+    "femaleBasicBeltOutfitVariants": "APPROVED_FIRST_BATCH"
+  },
+  "approvedOn": "2026-10-22",
+  "selectionPolicy": {
+    "currentSelectionApproved": true,
+    "mayChangeLater": true,
+    "preserveOriginalCatalog": true,
+    "preserveOriginalReferences": true,
+    "overwriteOriginalAssets": false,
+    "preserveExistingBookings": true,
+    "originalCatalogArchive": {
+      "kimonos.json": {
+        "path": "original-demo-catalog/kimonos.json",
+        "sha256": "989de3f1018a4f401f2a7af2376d2a8010604fd586c72f40dc6c5170944855bd"
+      },
+      "belts.json": {
+        "path": "original-demo-catalog/belts.json",
+        "sha256": "5f305c8e6f9ecf46b765ec696dabaebca0f21fa339cbb52703442c9cfe56ff1b"
+      },
+      "plans.json": {
+        "path": "original-demo-catalog/plans.json",
+        "sha256": "e998ee6c3d79712ee84e48b9382474c9a0ca7039e1903e5d5f791ac2ec76b43b"
+      }
+    }
+  },
+  "femaleBelts": [
+    {
+      "referenceId": "B-F1",
+      "proposedNewBeltId": "belt-olive-202610-f1",
+      "name": "金韻白花腰帶",
+      "color": "金色",
+      "priceTwd": 300,
+      "priceBasis": "沿用先前確認的每件造型腰帶NT$300，未新增或變更費率。",
+      "sourceGarmentReferenceId": "F1",
+      "sourceImagePath": "../F1.jpg",
+      "shownInOutfitPreviewPath": "F1.png",
+      "standaloneProductImagePath": "../female-belt-combinations-v1/belts/olive.png",
+      "assetStatus": "APPROVED_FIRST_BATCH",
+      "catalogImportStatus": "IMPORTED_LOCAL_0015",
+      "s3ObjectKey": null
+    },
+    {
+      "referenceId": "B-F2",
+      "proposedNewBeltId": "belt-lavender-blue-202610-f2",
+      "name": "淡藍紫粉飾腰帶",
+      "color": "淡藍紫",
+      "priceTwd": 300,
+      "priceBasis": "沿用先前確認的每件造型腰帶NT$300，未新增或變更費率。",
+      "sourceGarmentReferenceId": "F2",
+      "sourceImagePath": "../F2.jpg",
+      "shownInOutfitPreviewPath": "F2.png",
+      "standaloneProductImagePath": "../female-belt-combinations-v1/belts/lavender-blue.png",
+      "assetStatus": "APPROVED_FIRST_BATCH",
+      "catalogImportStatus": "IMPORTED_LOCAL_0015",
+      "s3ObjectKey": null
+    },
+    {
+      "referenceId": "B-F3",
+      "proposedNewBeltId": "belt-mauve-202610-f3",
+      "name": "粉灰紫織紋腰帶",
+      "color": "粉灰紫",
+      "priceTwd": 300,
+      "priceBasis": "沿用先前確認的每件造型腰帶NT$300，未新增或變更費率。",
+      "sourceGarmentReferenceId": "F3",
+      "sourceImagePath": "../F3.jpg",
+      "shownInOutfitPreviewPath": "F3.png",
+      "standaloneProductImagePath": "../female-belt-combinations-v1/belts/mauve.png",
+      "assetStatus": "APPROVED_FIRST_BATCH",
+      "catalogImportStatus": "IMPORTED_LOCAL_0015",
+      "s3ObjectKey": null
+    }
+  ],
+  "shopModelBases": {
+    "manifestPath": "../shop-model-bases-v1/shop-model-bases.json",
+    "FEMALE": "../shop-model-bases-v1/female-neutral-v1.png",
+    "MALE": "../shop-model-bases-v1/male-neutral-v1.png",
+    "defaultSelectedKimonoId": null,
+    "baseClothesAreBookable": false
+  },
+  "femaleBasicBeltPolicy": {
+    "description": "灰米色素面基本腰帶，無花紋、飾繩及裝飾",
+    "includedInDressing": true,
+    "additionalPriceTwd": 0,
+    "paidBeltSkuId": null,
+    "whenNoPaidBeltSelected": "所選女生和服配灰米色素面基本腰帶；使用第一批對應預製圖",
+    "optionalBelts": [
+      "belt-olive-202610-f1",
+      "belt-lavender-blue-202610-f2",
+      "belt-mauve-202610-f3"
+    ],
+    "optionalBeltPriceTwd": 300
+  },
+  "runtimeIntegration": {
+    "updatedOn": "2026-10-22",
+    "scope": "React方案詳情頁的預製人物／穿搭預覽",
+    "publicAssetDirectory": "/assets/outfit-previews-v1/",
+    "neutralAssetDirectory": "/assets/shop-model-bases-v1/",
+    "newCatalogIdsImported": true,
+    "inventoryAssigned": true,
+    "previewSelectionCreatesBooking": false,
+    "documentation": "../../kinu-tabi-react/docs/new-outfit-catalog-2026-10-22.md",
+    "selectionCarriedToBooking": true,
+    "quoteHoldVerified": true,
+    "schemaVersion": "0012_catalog_previews",
+    "stockPerKimonoPerStore": 1,
+    "totalNewUnits": 12,
+    "stockConfigPath": "../../kinu-tabi-backend/data/catalog/outfit-inventory-2026-10-22.json",
+    "femaleBeltCombinations": {
+      "manifestPath": "../../kinu-tabi-backend/data/catalog/female-belt-combinations-v1.json",
+      "imageBatch": "FIRST_BATCH_UNMODIFIED",
+      "combinationCount": 12,
+      "newBeltUnits": 6,
+      "schemaVersion": "0015_outfit_combinations",
+      "laterRecolorsDeleted": true
+    }
+  }
+}

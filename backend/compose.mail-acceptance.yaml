@@ -1,0 +1,16 @@
+# Temporary local patch while the other migration branches are being reconciled.
+services:
+  api:
+    image: kinu-tabi-mail-20261022:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.mail
+      args:
+        MAIL_BASE_IMAGE: sha256:3f901a3ba62c7ca8dbbbc9aed10c9074f8e5075809a3be92495923feaee08429
+  lifecycle-worker:
+    image: kinu-tabi-mail-20261022:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.mail
+      args:
+        MAIL_BASE_IMAGE: sha256:3f901a3ba62c7ca8dbbbc9aed10c9074f8e5075809a3be92495923feaee08429

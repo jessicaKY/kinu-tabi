@@ -1,0 +1,76 @@
+{
+  "mode": "INDEPENDENT_NEW_STOCK",
+  "userConfirmed": true,
+  "confirmedOn": "2026-10-22",
+  "decision": "東京與京都各配置一套；六款各店一件，共12件。歸還並清潔後當日不得再次出租。舊商品保留供既有預約追溯，公開選款使用已確認新款。",
+  "deactivateKimonoIds": [
+    "kimono-female-01",
+    "kimono-female-02",
+    "kimono-female-03",
+    "kimono-male-01",
+    "kimono-male-02",
+    "kimono-male-03"
+  ],
+  "stock": [
+    {
+      "storeId": "store-tokyo-asakusa",
+      "kimonoId": "kimono-male-202610-m1",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-tokyo-asakusa",
+      "kimonoId": "kimono-male-202610-m2",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-tokyo-asakusa",
+      "kimonoId": "kimono-male-202610-m3",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-tokyo-asakusa",
+      "kimonoId": "kimono-female-202610-f1",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-tokyo-asakusa",
+      "kimonoId": "kimono-female-202610-f2",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-tokyo-asakusa",
+      "kimonoId": "kimono-female-202610-f3",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-kyoto-gion",
+      "kimonoId": "kimono-male-202610-m1",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-kyoto-gion",
+      "kimonoId": "kimono-male-202610-m2",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-kyoto-gion",
+      "kimonoId": "kimono-male-202610-m3",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-kyoto-gion",
+      "kimonoId": "kimono-female-202610-f1",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-kyoto-gion",
+      "kimonoId": "kimono-female-202610-f2",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-kyoto-gion",
+      "kimonoId": "kimono-female-202610-f3",
+      "quantity": 1
+    }
+  ]
+}

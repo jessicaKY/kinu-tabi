@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "fa49653e52542974bc20611a5dce180fdeb1f1f6",
+  "deployment": "6rKnzzxKzeQE1gxob7tz2oBCBhi2",
+  "origin": "https://www.jessicakylin.com",
+  "createdAtUTC": "2026-10-23T19:40:59.094753+00:00",
+  "files": {
+    "assets/Account-BKnI0ZjY.js": {
+      "sha256": "726e573027ae8bc7e8a7869070f5fef52afee76d10b54bfbc837dd69f180aa8f",
+      "bytes": 53410
+    },
+    "assets/Admin-DGZql9_8.js": {
+      "sha256": "c780181473d31b0bd7dab65ea940c218e26da960550eddfc4638902253732687",
+      "bytes": 24832
+    },
+    "assets/Booking-DFGKwFNk.js": {
+      "sha256": "dfa5c259e827f60c5c206d8b533cdfd99813a18cd986c5853423871eb17b0a77",
+      "bytes": 38192
+    },
+    "assets/BookingTransactions-CRFBLbeF.js": {
+      "sha256": "a385cea3a3a7dfe0504403f76b4d607f6b9b4a464154e9e84414421796559a6c",
+      "bytes": 2691
+    },
+    "assets/Information-BkoPm3ky.css": {
+      "sha256": "be244a9aa0bedb907a952952c398305c0f6b2947f8c109ea56e6a0602ea5fd2a",
+      "bytes": 515
+    },
+    "assets/Information-C314HNSL.js": {
+      "sha256": "7500b4677feaf810891b799791d22a39ac7f8a9b5f242e28860c8b70cd4db54d",
+      "bytes": 111832
+    },
+    "assets/TryOn-BQLZUl7q.js": {
+      "sha256": "4e6ff355bf55533d02ab516ea20d092e8ef569974aefab7fc92a66daa8f473b1",
+      "bytes": 22298
+    },
+    "assets/TryOnPhotoGuidance-BpeZDniN.js": {
+      "sha256": "1ddc93f87c3fa8112ee99e3ec92e8b6a085cecf77486d68646d982bfdab61a4c",
+      "bytes": 1350
+    },
+    "assets/asakusa-font-OFL.txt": {
+      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+      "bytes": 4350
+    },
+    "assets/asakusa-noto-serif-jp-600.woff2": {
+      "sha256": "b9538412637245a6c0e9908820e325a3b4b149662eb3a037ca65580860b0dd58",
+      "bytes": 1344
+    },
+    "assets/bookingJourney-DRh8Pa00.js": {
+      "sha256": "1fbc21b09a3aa775cfa77968f6170d75ed65719cc5d86d150fd5a93adf0c64a7",
+      "bytes": 2644
+    },
+    "assets/circle-check-Bod0rduz.js": {
+      "sha256": "8d8a7c0157ed7742248aae4805f9ad19baf4bdf903cd8fecda20f69d637da7d3",
+      "bytes": 169
+    },
+    "assets/index-B3drxhm6.css": {
+      "sha256": "282cc2166fa57a994b4ef642ca1bce2a3aea5cbe651e297335bca148426083d5",
+      "bytes": 67477
+    },
+    "assets/index-CyjcYCPZ.js": {
+      "sha256": "7a2a4b42898478096c9caa9a56e61de4d55b47279e2277a910dceb526b80c218",
+      "bytes": 569450
+    },
+    "assets/kinu-tabi-plugin.zip": {
+      "sha256": "c16f1073a07b07b799780066a9b22702e9449a08cacc9a97fcb9dc6f70fbdd00",
+      "bytes": 9625
+    },
+    "assets/savedLooks-03FFjotr.js": {
+      "sha256": "f07217f9f3bc25b8b811d9b5a5d20ada6886ab8d7d077ae8ddb576f73a966559",
+      "bytes": 1055
+    },
+    "assets/stores/kyoto-gion.webp": {
+      "sha256": "25ec169330cdc515c863e51172931dc60a7c910a0c2d63056d8688b829697500",
+      "bytes": 59252
+    },
+    "assets/stores/tokyo-asakusa.webp": {
+      "sha256": "e2f1a06cc14424bdb37f8200d49cdc1e2341f15f9515643be85ac87fe0edb60b",
+      "bytes": 41896
+    },
+    "assets/useBookingJourney-BMcPcyvj.js": {
+      "sha256": "ad98e0b4d498672a59ed7530006e0f98e02698f9b409b3f1f036f566b580a83d",
+      "bytes": 455
+    },
+    "index.html": {
+      "sha256": "3f6a44c4344ed5280bede7a9b60b461485971d342f7f2a2637f60680bf8a5af8",
+      "bytes": 975
+    }
+  }
+}

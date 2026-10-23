@@ -1,0 +1,9 @@
+.env*
+!.env.example
+.git
+.venv
+.venv-try-on
+**/__pycache__
+data/*
+!data/seeds/
+!data/catalog/

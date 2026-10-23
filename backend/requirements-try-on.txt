@@ -1,0 +1,4 @@
+# Separate opt-in dependencies for the standalone Google provider experiment.
+# Member API/worker dependencies are installed through requirements.txt.
+google-auth[requests]>=2.40,<3
+Pillow>=11.3,<14
