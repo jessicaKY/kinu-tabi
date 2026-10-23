@@ -1,3 +1,12 @@
+/* The TC face lacks U+6D45 (浅); keep the v75 Japanese label in one serif face. */
+@font-face {
+  font-family: "Kinu Asakusa Serif";
+  src: url("/assets/asakusa-noto-serif-jp-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  unicode-range: U+6D45, U+8349;
+}
 /* Homepage hero only. Geometry and responsive rules ported from the approved v75. */
 .v75-home {-webkit-font-smoothing:auto;--paper:#f2eee4;--ink:#202522;--muted:#6d6c65;--vermilion:#a64036;--line:rgba(32,37,34,.22);--serif:"Noto Serif TC","Songti TC",serif;--sans:"Noto Sans TC",system-ui,sans-serif;--display:"Playfair Display",var(--serif);}
 .v75-home {font:15px/1.8 system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink);background:var(--paper)}
@@ -221,3 +230,5 @@ a {color:inherit;text-decoration:none}
 }
 
 
+
+.v75-home #top .hero-city b { font-family: "Kinu Asakusa Serif", var(--serif); }
