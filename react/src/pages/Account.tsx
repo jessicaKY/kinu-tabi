@@ -1,3 +1,4 @@
+import { aiImageNotice } from '../components/TryOnPhotoGuidance'
 import { useTranslation, displayLocale } from '../lib/i18n'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -94,7 +95,7 @@ export function Generations(){
   const previewReturnQuery=new URLSearchParams(params.get('tryOnReturn')??'')
   const tryOnPath=journey?'/try-on?plan='+encodeURIComponent(journey.draft.planId):previewReturnQuery.get('from')==='plan-detail'&&previewReturnQuery.get('plan')?'/try-on?'+previewReturnQuery.toString():'/try-on'
   const auth=useAuth()
-  const data=usePrivateResource<{generationId:string;imageUrl?:string;status:string;expiresAt:string;message?:string}[]>('/api/try-on/generations',[])
+  const data=usePrivateResource<{generationId:string;imageUrl?:string;status:string;expiresAt:string;message?:string;kind?:string}[]>('/api/try-on/generations',[])
   const [remove,setRemove]=useState<string|null>(null)
   const [message,setMessage]=useState('')
   const active=data.data.filter(g=>['QUEUED','PROCESSING'].includes(g.status)).map(g=>g.generationId).join(',')
@@ -106,6 +107,7 @@ export function Generations(){
     <Button className="mb-5" onClick={data.reload}>{t("重新整理圖片狀態")}</Button>
     {t(data.loading?<Loading/>:data.error?<Notice tone="error">{t(data.error)}</Notice>:!data.data.length?<Empty>{t("目前沒有生成圖片。")}</Empty>:<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{t(data.data.map(g=><Panel key={g.generationId}>
       {t(g.imageUrl&&new Date(g.expiresAt).getTime()>Date.now()?<img src={g.imageUrl} alt={t("本人的 AI 生成結果")} className="aspect-[4/5] w-full object-contain"/>:<Empty>{t(labels[g.status]??'暫無可顯示的圖片')}</Empty>)}
+      {g.imageUrl&&<p className="mt-2 text-xs leading-6 text-muted">{t(aiImageNotice(g.kind))}</p>}
       <p className="mt-4 text-xs">{t("狀態：")}{t(labels[g.status]??g.status)}</p>
       {t(g.message&&<p className="mt-2 text-xs leading-6 text-muted">{t(g.message)}</p>)}
       {t(g.status==='SUCCEEDED'&&<p className="mt-2 text-xs text-muted">{t("保存至")} {t(new Date(g.expiresAt).toLocaleString(displayLocale()))}</p>)}
