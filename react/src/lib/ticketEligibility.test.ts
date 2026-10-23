@@ -11,6 +11,6 @@ describe('verified payment ticket eligibility', () => {
     for (const status of ['CANCELLED','REDEEMED','NO_SHOW','RENTED','COMPLETED','UNKNOWN']) expect(canUseTicket({status,ticketEligible:true})).toBe(false)
   })
   it('describes an uncaptured reservation without promising a ticket', () => {
-    expect(paymentExplanation('AUTHORIZED')).toBe('尚未完成扣款，預約資料已保留；付款成功後才能取得 QR Code、報到及核銷。')
+    expect(paymentExplanation('AUTHORIZED')).toBe('尚未全額付款，預約尚未成立。全額付款成功後才會成立預約並提供票券。')
   })
 })

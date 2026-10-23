@@ -4,7 +4,7 @@ import { refundPresentation } from '../lib/refundPresentation'
 
 export type RefundSummary={id:string;amount:number;currency:string;status:string;isCaptured?:boolean|null;is_captured?:boolean|null}
 export type TransactionSummary={status?:string;total?:number;paymentStatus?:string;finance?:{capturedAmount:number|null;refundedAmount:number|null;netCapturedAmount:number|null;settlementStatus:string};refunds?:RefundSummary[];cancellations?:{kind:string;reason:string;amount:number}[];notifications?:{kind:string;status:string}[]}
-export const bookingStatus=(value?:string)=>({CONFIRMED:'預約成立',CHECKED_IN:'已報到',REDEEMED:'已核銷',RENTED:'出借中',RETURNED:'已歸還、待整備',COMPLETED:'已完成',CANCELLED:'已取消',NO_SHOW:'未到場'}[value??'']??value??'')
+export const bookingStatus=(value?:string)=>({PAYMENT_PENDING:'付款處理中',CONFIRMED:'預約成立',CHECKED_IN:'已報到',REDEEMED:'已核銷',RENTED:'出借中',RETURNED:'已歸還、待整備',COMPLETED:'已完成',CANCELLED:'已取消',NO_SHOW:'未到場'}[value??'']??value??'')
 
 export function BookingTransactions({value}: {value:TransactionSummary}){
   const t = useTranslation()

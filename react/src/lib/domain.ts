@@ -10,12 +10,12 @@ export type Participant = { id: string; role: GarmentRole; kimonoId: string; bel
 export type Draft = { planId: string; city: string; storeId: string; date: string; slot: string; participants: Participant[]; photography: boolean; name: string; email: string; phone: string; acceptedPolicy: boolean; version?: number; draftId?: string }
 export type Look = { id: string; planId: string; participants: Participant[]; generationId?: string }
 export type Job = { kind?: 'TRY_ON'|'BELT'|'SCENE'; editReference?: {parentJobId:string;sceneId?:string}; jobId: string; kimonoId?: string; beltId?: string | null; referenceKind?: string; quotaState?: 'LEGACY'|'RESERVED'|'CHARGED'|'RELEASED'; status: string; generationId?: string; imageUrl?: string; resultUrl?: string; expiresAt?: string; message?: string }
-export type Order = { orderNo: string; paymentStatus: string; bookingNo?: string | null; status?: string }
+export type Order = { orderNo: string; paymentStatus: string; bookingNo?: string | null; status?: string; paymentUrl?: string | null }
 
 export const money = (value: number) => 'NT$' + new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 }).format(value)
 export const planCities = (plan: Plan) => plan.cities ?? [plan.city]
-export const isPaidBooking = (order: Order) => !!order.bookingNo && ['PAID', 'AUTHORIZED', 'SUCCEEDED', 'CONFIRMED'].includes(order.paymentStatus)
-export const isPending = (status: string) => ['PAYMENT_PENDING', 'PENDING', 'PROCESSING', 'REVIEW_REQUIRED', 'REFUND_REQUIRED'].includes(status)
+export const isPaidBooking = (order: Order) => !!order.bookingNo && order.paymentStatus === 'PAID' && order.status === 'CONFIRMED'
+export const isPending = (status: string) => ['AUTHORIZED', 'PAYMENT_PENDING', 'PENDING', 'PROCESSING', 'REVIEW_REQUIRED', 'REFUND_REQUIRED'].includes(status)
 export const isJobDone = (status: string) => ['SUCCEEDED', 'succeeded', 'COMPLETED'].includes(status)
 export const isJobFailed = (status: string) => ['FAILED', 'failed', 'CANCELLED', 'EXPIRED', 'UNKNOWN', 'DELETED'].includes(status)
 
@@ -70,13 +70,13 @@ export const paymentLabel = (status?: string, transaction?:{status?:string;payme
     if(labels.some(label=>label==='款項處理中')) return '款項處理中'
     if(labels.every(label=>label==='已取消未扣款')) return '已取消未扣款'
   }
-  return status === 'REFUNDED' || status === 'PARTIALLY_REFUNDED' ? '退款完成' : status === 'VOIDED' ? '已取消未扣款' : status === 'AUTHORIZED' ? '預約成功，尚未扣款' : status === 'PAID' ? '付款成功' : status === 'PAYMENT_PENDING' ? '付款處理中' : status === 'FAILED' ? '付款失敗' : status === 'REVIEW_REQUIRED' ? '付款處理中' : status === 'REFUND_REQUIRED' ? '款項處理中' : status ?? ''
+  return status === 'REFUNDED' || status === 'PARTIALLY_REFUNDED' ? '退款完成' : status === 'VOIDED' ? '已取消未扣款' : status === 'AUTHORIZED' ? '付款處理中' : status === 'PAID' ? '付款成功' : status === 'PAYMENT_PENDING' ? '付款處理中' : status === 'FAILED' ? '付款失敗' : status === 'REVIEW_REQUIRED' ? '付款處理中' : status === 'REFUND_REQUIRED' ? '款項處理中' : status ?? ''
 
 }
 
 export const paymentExplanation = (status?: string, transaction?:{status?:string}) => status==='AUTHORIZED'&&transaction?.status==='CANCELLED'
   ? '預約已取消，目前未扣款；交易取消狀態仍待確認。'
   : status === 'AUTHORIZED'
-  ? '尚未完成扣款，預約資料已保留；付款成功後才能取得 QR Code、報到及核銷。'
+  ? '尚未全額付款，預約尚未成立。全額付款成功後才會成立預約並提供票券。'
   : status === 'PAID' ? '已完成扣款。'
   : ['PAYMENT_PENDING', 'REVIEW_REQUIRED'].includes(status ?? '') ? '付款仍在處理，請勿重複付款。' : ''
