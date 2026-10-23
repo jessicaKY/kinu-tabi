@@ -1271,5 +1271,7 @@
   "重新載入連線設定": "Reload connection settings",
   "查詢中…": "Checking…",
   "查詢失敗": "Unable to check",
-  "重新查詢 token 狀態": "Check token status again"
+  "重新查詢 token 狀態": "Check token status again",
+  "已建立": "Created",
+  "已有有效憑證，可使用既有連線。原憑證不會再次顯示；需要更換時才選擇重建。": "An active token already exists. Keep using your current connection. The original token cannot be shown again; recreate it only when you need a replacement."
 }
