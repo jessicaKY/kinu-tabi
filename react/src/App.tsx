@@ -7,9 +7,10 @@ import { Container, PageHeading, Notice, ButtonLink, Loading } from './component
 import { Home } from './pages/Home'
 import { Plans, PlanDetail } from './pages/Plans'
 import { AuthPage } from './pages/Auth'
+import { loadRouteModule } from './lib/routeModule'
 const TryOn = lazy(() => import('./pages/TryOn').then(m => ({ default: m.TryOn })))
-const Booking = lazy(() => import('./pages/Booking').then(m => ({ default: m.Booking })))
-const BookingComplete = lazy(() => import('./pages/Booking').then(m => ({ default: m.BookingComplete })))
+const Booking = lazy(() => loadRouteModule(() => import('./pages/Booking')).then(m => ({ default: m.Booking })))
+const BookingComplete = lazy(() => loadRouteModule(() => import('./pages/Booking')).then(m => ({ default: m.BookingComplete })))
 const Looks = lazy(() => import('./pages/Account').then(m => ({ default: m.Looks })))
 const Compare = lazy(() => import('./pages/Account').then(m => ({ default: m.Compare })))
 const Account = lazy(() => import('./pages/Account').then(m => ({ default: m.Account })))
