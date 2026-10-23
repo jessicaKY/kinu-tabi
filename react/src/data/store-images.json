@@ -1,0 +1,10 @@
+{
+  "store-tokyo-asakusa": {
+    "imageUrl": "/assets/stores/tokyo-asakusa.webp",
+    "source": "https://ewha-yifu.com/wp-content/themes/rikawafuku_3.0/img/shop/asakusa-way05.webp"
+  },
+  "store-kyoto-gion": {
+    "imageUrl": "/assets/stores/kyoto-gion.webp",
+    "source": "https://ewha-yifu.com/wp-content/themes/rikawafuku_3.0/img/shop/gion-way06.webp"
+  }
+}
