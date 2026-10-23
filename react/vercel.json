@@ -14,6 +14,10 @@
   ],
   "headers": [
     {
+      "source": "/((?!assets/|api/).*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache, max-age=0, must-revalidate" }]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
