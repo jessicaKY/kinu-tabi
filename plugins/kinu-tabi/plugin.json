@@ -1,0 +1,33 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "kinu-tabi",
+  "version": "1.0.0",
+  "description": "KINU TABI 和服體驗對話預約：建立草稿，網站確認與付款。",
+  "author": {
+    "name": "KINU TABI"
+  },
+  "homepage": "https://www.jessicakylin.com/account/mcp",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "KINU TABI",
+        "shortDescription": "對話選和服與時段，建立草稿後到網站確認付款",
+        "longDescription": "查詢東京與京都和服體驗，逐步確認門市、日期、人數、搭配與聯絡資料，建立本人草稿並導回網站取得正式報價與付款。",
+        "developerName": "KINU TABI",
+        "category": "Travel",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://www.jessicakylin.com",
+        "privacyPolicyURL": "https://www.jessicakylin.com/privacy",
+        "termsOfServiceURL": "https://www.jessicakylin.com/terms",
+        "defaultPrompt": [
+          "我想預約下週六京都的情侶和服",
+          "幫我查東京和服體驗的可用時段"
+        ],
+        "brandColor": "#53634F"
+      }
+    }
+  }
+}

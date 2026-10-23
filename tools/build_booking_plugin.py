@@ -1,0 +1,32 @@
+"""Build the public, credential-free member plugin ZIP from an explicit file list."""
+import json
+from pathlib import Path
+import re
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+PLUGIN = ROOT / 'plugins/kinu-tabi'
+OUTPUT = ROOT / 'react/public/assets/kinu-tabi-plugin.zip'
+PLUGIN_FILES = ['plugin.json', 'mcp.json', '.mcp.json', '.codex-plugin/plugin.json',
+                'skills/kinu-tabi-booking/SKILL.md']
+DIST_FILES = ['README.md', 'configure_legacy_token.py', '.agents/plugins/marketplace.json']
+
+def build(output=OUTPUT):
+    legacy = json.loads((PLUGIN / '.mcp.json').read_text())
+    assert legacy['mcpServers']['kinu-tabi']['headers']['Authorization'] == 'Bearer REPLACE_WITH_YOUR_PRIVATE_TOKEN', 'Never distribute a configured member token'
+    files = [(PLUGIN / name, 'plugins/kinu-tabi/' + name) for name in PLUGIN_FILES]
+    files += [(ROOT / 'plugin-distribution' / name, name) for name in DIST_FILES]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:
+        for source, target in sorted(files, key=lambda item: item[1]):
+            body = source.read_bytes()
+            if re.search(rb'ktm_[A-Za-z0-9_-]{43}', body):
+                raise ValueError('Credential-shaped data cannot be packaged')
+            info = zipfile.ZipInfo('kinu-tabi-codex/' + target, date_time=(2026, 10, 24, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, body)
+    return output
+
+if __name__ == '__main__':
+    print(build())

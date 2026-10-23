@@ -1332,5 +1332,13 @@
   "預約已封存，可從「已封存」查看或還原。": "Booking archived. View or restore it under Archived.",
   "預約已還原至目前預約清單。": "Booking restored to Current bookings.",
   "此預約已封存，完整紀錄仍保留。": "This booking is archived. Its full record is retained.",
-  "僅已取消或已完成的預約可以封存。": "Only cancelled or completed bookings can be archived."
+  "僅已取消或已完成的預約可以封存。": "Only cancelled or completed bookings can be archived.",
+  "下載 KINU TABI Plugin（含預約 Skill）": "Download KINU TABI Plugin (with Booking Skill)",
+  "解壓後以 Codex 開啟 kinu-tabi-codex 資料夾，依內附 README 安裝 Plugin 並在本機設定本人 token；輸入 @ 並選取 KINU TABI，即可對話建立草稿，最後回網站確認資料、取得報價與付款。": "Unzip and open the kinu-tabi-codex folder in Codex. Follow the included README to install the plugin and configure your member token privately. Type @ and select KINU TABI to prepare a draft, then review your details, get an official quote and pay on the website.",
+  "已讀取本人草稿，請確認資料與取消政策，再取得正式報價。": "Your draft has been loaded. Review your details and cancellation policy before getting an official quote.",
+  "草稿與所選方案不符，請使用原草稿連結。": "The draft does not match this plan. Please use the original draft link.",
+  "草稿資料不完整，請重新確認預約資料。": "The draft is incomplete. Please review your booking details.",
+  "預約時段：": "Time slot: ",
+  "攝影：": "Photography: ",
+  "加購室外拍攝": "Outdoor photography add-on"
 }
