@@ -15,14 +15,14 @@ export function refundPresentation(refund:RefundRecord, capturedAmount?:number|n
       :failed?'取消尚未完成，請聯絡客服確認。':'正在取消本筆未扣款的交易。',
   }
   if(captured===null) return {
-    label:'款項確認中', amountLabel:'待處理金額：',
-    notice:'正在確認本筆款項是退款或解除信用卡額度，請勿重複申請。',
+    label:'款項處理中', amountLabel:'待處理金額：',
+    notice:'本筆款項仍在處理，請勿重複申請。',
   }
   return {
     label:complete?'退款完成':failed?'退款未完成':'退款處理中',
     amountLabel:'退款金額：',
     notice:complete?'本次退款作業已完成，將退回原付款信用卡；實際入帳時間依發卡銀行而定。'
       :failed?'本次退款尚未完成，請聯絡客服確認。'
-      :refund.status==='REVIEW_REQUIRED'?'本次退款結果確認中，請勿重複申請。':'正在辦理本次退款，將退回原付款信用卡。',
+      :refund.status==='REVIEW_REQUIRED'?'本次退款仍在處理，請勿重複申請。':'正在辦理本次退款，將退回原付款信用卡。',
   }
 }

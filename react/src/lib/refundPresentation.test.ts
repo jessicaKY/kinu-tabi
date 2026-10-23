@@ -28,14 +28,14 @@ describe('member refund presentation',()=>{
     expect(html).not.toContain('退款完成');expect(html).not.toContain('原付款金額：')
   })
   it('does not claim a refund or cancellation completed when capture is unknown',()=>{
-    expect(refundPresentation({status:'SUCCEEDED',is_captured:null}).label).toBe('款項確認中')
+    expect(refundPresentation({status:'SUCCEEDED',is_captured:null}).label).toBe('款項處理中')
     const html=renderToStaticMarkup(createElement(BookingTransactions,{value:{total:10000,paymentStatus:'REFUNDED',refunds:[{id:'example',amount:10000,currency:'TWD',status:'SUCCEEDED',is_captured:null}]}}))
-    expect(html).not.toContain('退款完成');expect(html).toContain('款項確認中')
+    expect(html).not.toContain('退款完成');expect(html).toContain('款項處理中')
     expect(refundPresentation({status:'SUCCEEDED'},10000).label).toBe('退款完成')
   })
   it('keeps all known payment labels short and translated',()=>{
     const dictionary=english as Record<string,string>
-    for(const status of ['AUTHORIZED','PAID','PAYMENT_PENDING','FAILED','REVIEW_REQUIRED','REFUND_REQUIRED','VOIDED','PARTIALLY_REFUNDED','REFUNDED']) {const label=paymentLabel(status);expect(label.length).toBeLessThanOrEqual(6);expect(dictionary[label]).toBeTruthy()}
+    for(const status of ['AUTHORIZED','PAID','PAYMENT_PENDING','FAILED','REVIEW_REQUIRED','REFUND_REQUIRED','VOIDED','PARTIALLY_REFUNDED','REFUNDED']) {const label=paymentLabel(status);expect(label).not.toMatch(/確認|授權|請款/);expect(label.length).toBeLessThanOrEqual(12);expect(dictionary[label]).toBeTruthy()}
   })
   it('keeps refund labels short and translated',()=>{
     const dictionary=english as Record<string,string>
@@ -48,13 +48,13 @@ describe('member refund presentation',()=>{
 })
 
 describe('plain payment language',()=>{
-  it('distinguishes confirmation from a completed charge in both languages',()=>{
-    expect(paymentLabel('AUTHORIZED')).toBe('付款已確認')
-    expect(paymentLabel('PAYMENT_PENDING')).toBe('付款確認中')
+  it('distinguishes successful booking, completed payment and failure without banking jargon',()=>{
+    expect(paymentLabel('AUTHORIZED')).toBe('預約成功，尚未扣款')
+    expect(paymentLabel('PAYMENT_PENDING')).toBe('付款處理中')
     expect(paymentLabel('PAID')).toBe('付款成功')
     for(const status of ['AUTHORIZED','PAYMENT_PENDING','PAID','REVIEW_REQUIRED']){
       const copy=paymentExplanation(status)
-      expect(copy).not.toMatch(/授權|請款/)
+      expect(copy).not.toMatch(/確認|授權|請款/)
       expect((english as Record<string,string>)[copy]).toBeTruthy()
       const html=renderToStaticMarkup(createElement(BookingTransactions,{value:{paymentStatus:status}}))
       expect(html).toContain(copy)

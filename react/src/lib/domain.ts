@@ -66,14 +66,14 @@ export function localDate() {
 export const paymentLabel = (status?: string, transaction?:{paymentStatus?:string;refunds?:RefundRecord[];finance?:{capturedAmount:number|null}}) => {
   if (['REFUNDED','PARTIALLY_REFUNDED'].includes(status??'') && transaction?.refunds?.length) {
     const labels=transaction.refunds.map(r=>refundPresentation(r,transaction.finance?.capturedAmount).label)
-    if(labels.some(label=>label==='款項確認中')) return '款項確認中'
+    if(labels.some(label=>label==='款項處理中')) return '款項處理中'
     if(labels.every(label=>label==='已取消未扣款')) return '已取消未扣款'
   }
-  return status === 'REFUNDED' || status === 'PARTIALLY_REFUNDED' ? '退款完成' : status === 'VOIDED' ? '已取消未扣款' : status === 'AUTHORIZED' ? '付款已確認' : status === 'PAID' ? '付款成功' : status === 'PAYMENT_PENDING' ? '付款確認中' : status === 'FAILED' ? '付款失敗' : status === 'REVIEW_REQUIRED' ? '付款確認中' : status === 'REFUND_REQUIRED' ? '款項處理中' : status ?? ''
+  return status === 'REFUNDED' || status === 'PARTIALLY_REFUNDED' ? '退款完成' : status === 'VOIDED' ? '已取消未扣款' : status === 'AUTHORIZED' ? '預約成功，尚未扣款' : status === 'PAID' ? '付款成功' : status === 'PAYMENT_PENDING' ? '付款處理中' : status === 'FAILED' ? '付款失敗' : status === 'REVIEW_REQUIRED' ? '付款處理中' : status === 'REFUND_REQUIRED' ? '款項處理中' : status ?? ''
 
 }
 
 export const paymentExplanation = (status?: string) => status === 'AUTHORIZED'
   ? '預約已成立，可於預約時間出示票券。信用卡尚未完成扣款。'
   : status === 'PAID' ? '已完成扣款。'
-  : ['PAYMENT_PENDING', 'REVIEW_REQUIRED'].includes(status ?? '') ? '正在確認付款結果，請勿重複付款。' : ''
+  : ['PAYMENT_PENDING', 'REVIEW_REQUIRED'].includes(status ?? '') ? '付款仍在處理，請勿重複付款。' : ''

@@ -1300,5 +1300,10 @@
   "扣款扣除退款": "Charged minus refunded",
   "商家收款入帳：尚未接入銀行對帳資料。": "Merchant receipts: bank reconciliation data is not connected yet.",
   "付款已確認但無法成立預約，全額退款": "Payment confirmed but booking could not be created; return the full amount",
-  "元。商家收款入帳：尚未接入銀行對帳資料。": " TWD. Merchant receipts: bank reconciliation data is not connected yet."
+  "元。商家收款入帳：尚未接入銀行對帳資料。": " TWD. Merchant receipts: bank reconciliation data is not connected yet.",
+  "預約成功，尚未扣款": "Booking successful · not charged yet",
+  "付款仍在處理，請勿重複付款。": "Your payment is still processing. Do not pay again.",
+  "付款處理中，請查看原單，請勿再付一次。": "Payment is still processing. Check the existing order; do not pay again.",
+  "本筆款項仍在處理，請勿重複申請。": "This transaction is still processing. Do not submit another request.",
+  "本次退款仍在處理，請勿重複申請。": "Your refund is still processing. Do not submit another request."
 }
