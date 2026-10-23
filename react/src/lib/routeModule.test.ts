@@ -9,6 +9,7 @@ function environment() {
     storage: { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value) } },
     location: { pathname: '/booking', search: '?plan=plan-couple&femaleKimono=F1&maleKimono=M1', reload: vi.fn() },
     now: () => 100_000,
+    build: 'build-a',
   }
 }
 
@@ -27,6 +28,18 @@ describe('site route module recovery', () => {
     expect(env.location.search).toBe('?plan=plan-couple&femaleKimono=F1&maleKimono=M1')
     expect(rejected).toBe(false)
     await expect(loadRouteModule(async () => { throw error }, env)).rejects.toBe(error)
+    expect(env.location.reload).toHaveBeenCalledTimes(1)
+  })
+  it('a new deployment can recover within the old deployments cooldown', async () => {
+    const env=environment()
+    env.storage.setItem('kinu:route-module-reload:build-a:'+env.location.pathname+env.location.search,String(env.now()))
+    env.build='build-b'
+    let rejected=false
+    void loadRouteModule(async()=>{throw new TypeError('Failed to fetch dynamically imported module')},env).catch(()=>{rejected=true})
+    await new Promise(resolve=>setTimeout(resolve,0))
+    expect(env.location.reload).toHaveBeenCalledTimes(1)
+    expect(rejected).toBe(false)
+    await expect(loadRouteModule(async()=>{throw new TypeError('Failed to fetch dynamically imported module')},env)).rejects.toBeInstanceOf(TypeError)
     expect(env.location.reload).toHaveBeenCalledTimes(1)
   })
   it('protects every lazy route, including future additions, without changing the route tree', () => {
@@ -61,7 +74,7 @@ describe('site route module recovery', () => {
   })
   it('allows recovery after the cooldown', async () => {
     const env = environment()
-    env.storage.setItem('kinu:route-module-reload:' + env.location.pathname + env.location.search, '1')
+    env.storage.setItem('kinu:route-module-reload:build-a:' + env.location.pathname + env.location.search, '1')
     void loadRouteModule(async () => { throw new TypeError('Failed to fetch dynamically imported module') }, env)
     await new Promise(resolve => setTimeout(resolve, 0))
     expect(env.location.reload).toHaveBeenCalledTimes(1)

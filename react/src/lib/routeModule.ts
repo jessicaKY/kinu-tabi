@@ -2,6 +2,7 @@ type Recovery = {
   storage: Pick<Storage, 'getItem' | 'setItem'>
   location: Pick<Location, 'pathname' | 'search' | 'reload'>
   now: () => number
+  build?: string
 }
 
 // An open tab may still reference a chunk removed by a newer deployment.
@@ -12,7 +13,7 @@ export async function loadRouteModule<T>(load: () => Promise<T>, recovery?: Reco
     if (!/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i.test(message)) throw error
     try {
       const { storage, location, now } = recovery ?? { storage: window.sessionStorage, location: window.location, now: Date.now }
-      const key = 'kinu:route-module-reload:' + location.pathname + location.search
+      const key = 'kinu:route-module-reload:' + (recovery?.build ?? import.meta.url) + ':' + location.pathname + location.search
       const previous = storage.getItem(key)
       const time = now()
       if (previous !== null && Number.isFinite(Number(previous)) && time - Number(previous) < 60_000) throw error
