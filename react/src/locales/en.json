@@ -1340,5 +1340,7 @@
   "草稿資料不完整，請重新確認預約資料。": "The draft is incomplete. Please review your booking details.",
   "預約時段：": "Time slot: ",
   "攝影：": "Photography: ",
-  "加購室外拍攝": "Outdoor photography add-on"
+  "加購室外拍攝": "Outdoor photography add-on",
+  "前往 TapPay 完成付款驗證": "Continue to TapPay payment verification",
+  "尚未全額付款，預約尚未成立。全額付款成功後才會成立預約並提供票券。": "Full payment has not been completed. Your booking will only be confirmed and tickets issued after full payment succeeds."
 }
