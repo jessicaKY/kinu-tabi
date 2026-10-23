@@ -1273,5 +1273,15 @@
   "查詢失敗": "Unable to check",
   "重新查詢 token 狀態": "Check token status again",
   "已建立": "Created",
-  "已有有效憑證，可使用既有連線。原憑證不會再次顯示；需要更換時才選擇重建。": "An active token already exists. Keep using your current connection. The original token cannot be shown again; recreate it only when you need a replacement."
+  "已有有效憑證，可使用既有連線。原憑證不會再次顯示；需要更換時才選擇重建。": "An active token already exists. Keep using your current connection. The original token cannot be shown again; recreate it only when you need a replacement.",
+  "和服預約": "Kimono bookings",
+  "外拍預約": "Photography bookings",
+  "還可預約 {0} 人": "Spaces available: {0}",
+  "此時段最多接待 {0} 人": "Maximum guests per time slot: {0}",
+  "已額滿": "Fully booked",
+  "已關閉": "Closed",
+  "名額待確認": "Availability pending",
+  "人數上限待確認": "Guest limit pending",
+  "和服預約人數上限": "Kimono guest limit",
+  "外拍預約人數上限": "Photography guest limit"
 }
