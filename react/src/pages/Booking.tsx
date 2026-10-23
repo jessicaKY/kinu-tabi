@@ -29,7 +29,7 @@ export function Booking(){
   const t = useTranslation()
 
  const auth=useAuth();const navigate=useNavigate();const location=useLocation();const[params,setParams]=useSearchParams();const plans=usePlans();const stores=useResource<Store[]>('/api/stores',apiConfigured?[]:exampleStores);const belts=useBelts();const backend=useBackend()
- const [handoff]=useState<{value?:BookingHandoff;error?:string;id:string}>(()=>{
+ const [handoff,setHandoff]=useState<{value?:BookingHandoff;error?:string;id:string}>(()=>{
   const id=params.get('handoff')??crypto.randomUUID()
   try{
    const fragment=new URLSearchParams(location.hash.slice(1)).get('kinu')
@@ -197,6 +197,8 @@ export function Booking(){
  function restartBooking(){
   if(!plan||busy||step!==5)return
   draftRevision.current++
+  try{sessionStorage.removeItem(handoffStorageKey(handoff.id))}catch{}
+  setHandoff({id:crypto.randomUUID()});handoffApplied.current=''
   try{sessionStorage.removeItem(cacheKey);sessionStorage.removeItem('kinu:guest-selection');if(auth.user)sessionStorage.removeItem('kinu:transfer:'+auth.user.uid);removeJourney(auth.user?.uid??'guest',journeyId.current)}catch{}
   journeyId.current=crypto.randomUUID()
   setDraft(freshBooking(plan,auth.user?.email??''));setQuote(null);setQuoteFailed(false);setHold(null);setOrder(null);setUncertain(false);setMessage('');setStep(0);setRestartNotice('已重新開始預約。')
