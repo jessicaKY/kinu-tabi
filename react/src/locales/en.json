@@ -1317,5 +1317,7 @@
   "付款成功後才能報到及核銷。手動輸入核銷碼或掃描 QR Code 擇一使用；付款、門市、本人、期限及是否已核銷均由伺服器檢查。": "Payment must be completed before check-in or redemption. Enter the redemption code or scan the QR code. The server checks payment, store, identity, expiry and previous redemption.",
   "請擇一提供 QR 票券內容或 6 位數核銷碼。": "Provide either a QR ticket or a 6-digit redemption code.",
   "核銷碼錯誤次數過多，請待下一組核銷碼更新，或改用有效 QR Code。": "Too many incorrect codes. Wait for the next code or use the valid QR code.",
-  "核銷碼不正確或已過期，請會員重新顯示有效票券。": "Incorrect or expired redemption code. Ask the member to display a valid ticket again."
+  "核銷碼不正確或已過期，請會員重新顯示有效票券。": "Incorrect or expired redemption code. Ask the member to display a valid ticket again.",
+  "已核銷，請勿重複操作。": "Redeemed. Do not redeem again.",
+  "此預約已完成核銷，QR Code 與 6 位數核銷碼均不可再次使用。": "This booking has been redeemed. Its QR code and 6-digit code can no longer be used."
 }
