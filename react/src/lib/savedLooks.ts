@@ -5,7 +5,7 @@ export type SavedLook = {
   price: number | null; total: number | null; savedPrice: number; priceChanged: boolean
   available: boolean; issues: string[]; details: string[]; createdAt: string
   participants: (Participant & { kimonoName: string; beltName: string })[]
-  images: { url: string; label: string; kind: 'CATALOG' | 'GENERATED' }[]
+  images: { url: string; label: string; kind: 'CATALOG' | 'GENERATED'; participantId?: string }[]
   generations: { participantId: string; generationId: string; status: string }[]
 }
 
@@ -17,6 +17,18 @@ export function savedLookParticipants(look: SavedLook): Participant[] {
 
 export const savedLookBookingPath = (look: SavedLook) => '/booking?' + new URLSearchParams({ plan: look.planId, lookId: look.id })
 
-export function savedGenerationId(job: { status: string; generationId?: string; kimonoId?: string; expiresAt?: string } | undefined, kimonoId: string, now = Date.now()) {
-  return job?.status === 'SUCCEEDED' && job.kimonoId === kimonoId && job.expiresAt && Date.parse(job.expiresAt) > now ? job.generationId : undefined
+export function savedGenerationId(job: { status: string; generationId?: string; kimonoId?: string; expiresAt?: string; beltId?: string | null; referenceKind?: string } | undefined, kimonoId: string, now = Date.now(), beltId?: string | null) {
+  return (beltId === undefined || job?.referenceKind === 'PRESET_OUTFIT' && (job.beltId ?? null) === beltId) && job?.status === 'SUCCEEDED' && job.kimonoId === kimonoId && job.expiresAt && Date.parse(job.expiresAt) > now ? job.generationId : undefined
+}
+
+// Follow participant order, never the API's image insertion order.
+export function savedLookImageRows(look: SavedLook, failed: ReadonlySet<string> = new Set()) {
+  return look.participants.map(person => {
+    const catalog = look.images.find(i => i.kind === 'CATALOG' &&
+      (i.participantId ? i.participantId === person.id : i.label === person.kimonoName + '預製搭配示意'))
+    const generation = look.generations.find(g => g.participantId === person.id && g.status === 'SUCCEEDED')
+    const generated = generation && look.images.find(i => i.kind === 'GENERATED' &&
+      (i.participantId ? i.participantId === person.id : i.url.split('?')[0].endsWith('/' + generation.generationId)))
+    return {person, catalog, image: generated && !failed.has(generated.url) ? generated : catalog && !failed.has(catalog.url) ? catalog : undefined}
+  })
 }
