@@ -3,7 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import english from '../locales/en.json'
 import { refundPresentation } from './refundPresentation'
-import { paymentLabel } from './domain'
+import { paymentLabel, paymentExplanation } from './domain'
 vi.mock('./i18n',()=>({useTranslation:()=> (value:unknown)=>value}))
 import { BookingTransactions } from '../components/BookingTransactions'
 
@@ -44,5 +44,22 @@ describe('member refund presentation',()=>{
       expect(d.label.length).toBeLessThanOrEqual(6)
       for(const key of [d.label,d.amountLabel,d.notice]) expect(dictionary[key]).toBeTruthy()
     }
+  })
+})
+
+describe('plain payment language',()=>{
+  it('distinguishes confirmation from a completed charge in both languages',()=>{
+    expect(paymentLabel('AUTHORIZED')).toBe('付款已確認')
+    expect(paymentLabel('PAYMENT_PENDING')).toBe('付款確認中')
+    expect(paymentLabel('PAID')).toBe('付款成功')
+    for(const status of ['AUTHORIZED','PAYMENT_PENDING','PAID','REVIEW_REQUIRED']){
+      const copy=paymentExplanation(status)
+      expect(copy).not.toMatch(/授權|請款/)
+      expect((english as Record<string,string>)[copy]).toBeTruthy()
+      const html=renderToStaticMarkup(createElement(BookingTransactions,{value:{paymentStatus:status}}))
+      expect(html).toContain(copy)
+    }
+    expect(paymentExplanation('AUTHORIZED')).toContain('尚未完成扣款')
+    expect(paymentExplanation('FAILED')).toBe('')
   })
 })
