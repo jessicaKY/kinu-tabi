@@ -9,7 +9,7 @@ type Recovery = {
 export async function loadRouteModule<T>(load: () => Promise<T>, recovery?: Recovery): Promise<T> {
   try { return await load() } catch (error) {
     const message = error instanceof Error ? error.message : ''
-    if (!/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(message)) throw error
+    if (!/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i.test(message)) throw error
     try {
       const { storage, location, now } = recovery ?? { storage: window.sessionStorage, location: window.location, now: Date.now }
       const key = 'kinu:route-module-reload:' + location.pathname + location.search

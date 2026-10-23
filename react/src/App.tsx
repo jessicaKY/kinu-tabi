@@ -8,21 +8,21 @@ import { Home } from './pages/Home'
 import { Plans, PlanDetail } from './pages/Plans'
 import { AuthPage } from './pages/Auth'
 import { loadRouteModule } from './lib/routeModule'
-const TryOn = lazy(() => import('./pages/TryOn').then(m => ({ default: m.TryOn })))
+const TryOn = lazy(() => loadRouteModule(() => import('./pages/TryOn')).then(m => ({ default: m.TryOn })))
 const Booking = lazy(() => loadRouteModule(() => import('./pages/Booking')).then(m => ({ default: m.Booking })))
 const BookingComplete = lazy(() => loadRouteModule(() => import('./pages/Booking')).then(m => ({ default: m.BookingComplete })))
-const Looks = lazy(() => import('./pages/Account').then(m => ({ default: m.Looks })))
-const Compare = lazy(() => import('./pages/Account').then(m => ({ default: m.Compare })))
-const Account = lazy(() => import('./pages/Account').then(m => ({ default: m.Account })))
-const Bookings = lazy(() => import('./pages/Account').then(m => ({ default: m.Bookings })))
-const BookingDetail = lazy(() => import('./pages/Account').then(m => ({ default: m.BookingDetail })))
-const Generations = lazy(() => import('./pages/Account').then(m => ({ default: m.Generations })))
-const MCP = lazy(() => import('./pages/Account').then(m => ({ default: m.MCP })))
-const Admin = lazy(() => import('./pages/Admin').then(m => ({ default: m.Admin })))
-const Information = lazy(() => import('./pages/Information').then(m => ({ default: m.Information })))
-const Stores = lazy(() => import('./pages/Information').then(m => ({ default: m.Stores })))
-const Photography = lazy(() => import('./pages/Information').then(m => ({ default: m.Photography })))
-const MigrationStatus = lazy(() => import('./pages/Information').then(m => ({ default: m.MigrationStatus })))
+const Looks = lazy(() => loadRouteModule(() => import('./pages/Account')).then(m => ({ default: m.Looks })))
+const Compare = lazy(() => loadRouteModule(() => import('./pages/Account')).then(m => ({ default: m.Compare })))
+const Account = lazy(() => loadRouteModule(() => import('./pages/Account')).then(m => ({ default: m.Account })))
+const Bookings = lazy(() => loadRouteModule(() => import('./pages/Account')).then(m => ({ default: m.Bookings })))
+const BookingDetail = lazy(() => loadRouteModule(() => import('./pages/Account')).then(m => ({ default: m.BookingDetail })))
+const Generations = lazy(() => loadRouteModule(() => import('./pages/Account')).then(m => ({ default: m.Generations })))
+const MCP = lazy(() => loadRouteModule(() => import('./pages/Account')).then(m => ({ default: m.MCP })))
+const Admin = lazy(() => loadRouteModule(() => import('./pages/Admin')).then(m => ({ default: m.Admin })))
+const Information = lazy(() => loadRouteModule(() => import('./pages/Information')).then(m => ({ default: m.Information })))
+const Stores = lazy(() => loadRouteModule(() => import('./pages/Information')).then(m => ({ default: m.Stores })))
+const Photography = lazy(() => loadRouteModule(() => import('./pages/Information')).then(m => ({ default: m.Photography })))
+const MigrationStatus = lazy(() => loadRouteModule(() => import('./pages/Information')).then(m => ({ default: m.MigrationStatus })))
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }

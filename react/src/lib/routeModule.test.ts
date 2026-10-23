@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { loadRouteModule } from './routeModule'
+import { readFileSync } from 'node:fs'
+import ts from 'typescript'
 
 function environment() {
   const values = new Map<string, string>()
@@ -10,13 +12,13 @@ function environment() {
   }
 }
 
-describe('booking module recovery', () => {
+describe('site route module recovery', () => {
   it('leaves a successful first visit untouched', async () => {
     const env = environment(); const module = { Booking: 'ready' }
     expect(await loadRouteModule(async () => module, env)).toBe(module)
     expect(env.location.reload).not.toHaveBeenCalled()
   })
-  it.each(['Failed to fetch dynamically imported module: /assets/Booking-old.js', 'Importing a module script failed.', 'error loading dynamically imported module'])('recovers a missing chunk once at the same URL: %s', async message => {
+  it.each(['Failed to fetch dynamically imported module: /assets/Booking-old.js', 'Importing a module script failed.', 'error loading dynamically imported module', 'Unable to preload CSS for /assets/route-old.css'])('recovers a missing chunk once at the same URL: %s', async message => {
     const env = environment(); const error = new TypeError(message)
     let rejected = false
     void loadRouteModule(async () => { throw error }, env).catch(() => { rejected = true })
@@ -26,6 +28,25 @@ describe('booking module recovery', () => {
     expect(rejected).toBe(false)
     await expect(loadRouteModule(async () => { throw error }, env)).rejects.toBe(error)
     expect(env.location.reload).toHaveBeenCalledTimes(1)
+  })
+  it('protects every lazy route, including future additions, without changing the route tree', () => {
+    const source = ts.createSourceFile('App.tsx', readFileSync(new URL('../App.tsx', import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+    const unprotected: string[] = []
+    const imports: string[] = []
+    function visit(node: ts.Node) {
+      if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+        const path = node.arguments[0].getText(source)
+        imports.push(path)
+        let parent: ts.Node | undefined = node.parent
+        while (parent && !(ts.isCallExpression(parent) && parent.expression.getText(source) === 'loadRouteModule')) parent = parent.parent
+        if (!parent) unprotected.push(path)
+      }
+      ts.forEachChild(node, visit)
+    }
+    visit(source)
+    expect(imports.length).toBeGreaterThan(0)
+    expect(new Set(imports)).toEqual(new Set(["'./pages/Booking'", "'./pages/TryOn'", "'./pages/Account'", "'./pages/Admin'", "'./pages/Information'"]))
+    expect(unprotected).toEqual([])
   })
   it('does not hide application exceptions or retry booking/payment requests', async () => {
     const env = environment(); const error = new Error('Cannot read properties of undefined')
