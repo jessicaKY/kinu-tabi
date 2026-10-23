@@ -61,7 +61,7 @@ function Hero() {
         <figcaption>KYOTO · 35.0116° N</figcaption>
       </figure>
       <img className="temple-eave" src="/assets/temple-eave-painted.png" alt={t("")} aria-hidden="true" />
-      <div className="hero-city" aria-hidden="true"><b>淺草</b><span>ASAKUSA</span><i /></div>
+      <div className="hero-city" aria-hidden="true"><b>浅草</b><span>ASAKUSA</span><i /></div>
       <div className="hero-center">
         <div className="sun-disc" aria-hidden="true" />
         <p className="eyebrow">KIMONO · TRAVEL · MEMORY</p>
