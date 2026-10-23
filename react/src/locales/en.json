@@ -1264,5 +1264,6 @@
   "正在辦理本次退款，將退回原付款信用卡。": "This refund is being processed to your original credit card.",
   "付款處理中": "Payment processing",
   "付款成功": "Payment successful",
-  "款項處理中": "Transaction processing"
+  "款項處理中": "Transaction processing",
+  "返回方案列表": "Back to plans"
 }
