@@ -7,7 +7,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / 'plugins/kinu-tabi'
 OUTPUT = ROOT / 'react/public/assets/kinu-tabi-plugin.zip'
-PLUGIN_FILES = ['.codex-plugin/plugin.json', 'skills/kinu-tabi-booking/SKILL.md']
+PLUGIN_FILES = ['.codex-plugin/plugin.json', 'skills/kinu-tabi-booking/SKILL.md', 'skills/kinu-tabi-booking/scripts/booking_link.py']
 DIST_FILES = ['README.md', 'mcp.json', '.gitignore', '.codex/config.toml', '.agents/plugins/marketplace.json']
 
 def build(output=OUTPUT):

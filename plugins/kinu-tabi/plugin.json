@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "kinu-tabi",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "KINU TABI 和服體驗對話預約：建立草稿，網站確認與付款。",
   "author": {
     "name": "KINU TABI"
