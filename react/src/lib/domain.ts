@@ -74,6 +74,6 @@ export const paymentLabel = (status?: string, transaction?:{paymentStatus?:strin
 }
 
 export const paymentExplanation = (status?: string) => status === 'AUTHORIZED'
-  ? '預約已成立，可於預約時間出示票券。信用卡尚未完成扣款。'
+  ? '尚未完成扣款，預約資料已保留；付款成功後才能取得 QR Code、報到及核銷。'
   : status === 'PAID' ? '已完成扣款。'
   : ['PAYMENT_PENDING', 'REVIEW_REQUIRED'].includes(status ?? '') ? '付款仍在處理，請勿重複付款。' : ''

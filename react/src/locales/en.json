@@ -1305,5 +1305,8 @@
   "付款仍在處理，請勿重複付款。": "Your payment is still processing. Do not pay again.",
   "付款處理中，請查看原單，請勿再付一次。": "Payment is still processing. Check the existing order; do not pay again.",
   "本筆款項仍在處理，請勿重複申請。": "This transaction is still processing. Do not submit another request.",
-  "本次退款仍在處理，請勿重複申請。": "Your refund is still processing. Do not submit another request."
+  "本次退款仍在處理，請勿重複申請。": "Your refund is still processing. Do not submit another request.",
+  "尚未完成扣款，預約資料已保留；付款成功後才能取得 QR Code、報到及核銷。": "Your booking details are saved. Payment must be completed before you can get a QR code, check in or redeem your ticket.",
+  "付款成功後才能報到及核銷。報到記錄與核銷分開；付款、動態碼、門市、本人、期限及是否已核銷均由伺服器檢查。": "Payment must be completed before check-in or redemption. These are separate steps. The server checks payment, the dynamic code, store, identity, time limit and previous redemption.",
+  "付款成功後才能取得 QR Code、報到及核銷；目前僅保留預約資料。": "Complete payment before getting a QR code, checking in or redeeming your ticket. Only your booking details are currently saved."
 }
