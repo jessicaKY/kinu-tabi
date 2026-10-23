@@ -8,7 +8,7 @@ export const bookingStatus=(value?:string)=>({CONFIRMED:'預約成立',CHECKED_I
 
 export function BookingTransactions({value}: {value:TransactionSummary}){
   const t = useTranslation()
-  const payment = ['REFUNDED','PARTIALLY_REFUNDED'].includes(value.paymentStatus??'') && value.refunds?.some(r=>refundPresentation(r,value.finance?.capturedAmount).label==='款項確認中') ? '款項確認中' : paymentLabel(value.paymentStatus)
+  const payment = paymentLabel(value.paymentStatus,value)
 
  if(value.total===undefined&&!value.paymentStatus&&!value.refunds?.length&&!value.cancellations?.length&&!value.notifications?.length)return null
  return <div className="mt-6 space-y-3 border-t border-line pt-5 text-sm leading-7">

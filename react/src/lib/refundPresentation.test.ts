@@ -23,6 +23,7 @@ describe('member refund presentation',()=>{
   it('uses actual snake-case API capture flag to distinguish a void',()=>{
     const display=refundPresentation({status:'SUCCEEDED',is_captured:false},0)
     expect(display.label).toBe('已取消未扣款');expect(display.amountLabel).toBe('取消金額：')
+    expect(paymentLabel('REFUNDED',{refunds:[{status:'SUCCEEDED',is_captured:false}]})).toBe('已取消未扣款')
     const html=renderToStaticMarkup(createElement(BookingTransactions,{value:{total:10000,paymentStatus:'VOIDED',finance:{capturedAmount:0,refundedAmount:0,netCapturedAmount:0,settlementStatus:'NOT_CONNECTED'},refunds:[{id:'example',amount:10000,currency:'TWD',status:'SUCCEEDED',is_captured:false}]}}))
     expect(html).not.toContain('退款完成');expect(html).not.toContain('原付款金額：')
   })

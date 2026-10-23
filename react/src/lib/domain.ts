@@ -1,3 +1,5 @@
+import { refundPresentation, type RefundRecord } from './refundPresentation'
+
 export type GarmentRole = 'FEMALE' | 'MALE'
 export type Plan = { id: string; name: string; city: string; kind: 'SINGLE' | 'COUPLE'; role: GarmentRole; price: number; image: string; description: string; kimonoId?: string; cities?: string[]; storeIds?: string[]; participantCount?: number; maxParticipants?: number; additionalGuestPrice?: number; includedServices?: string[]; includedBeltIds?: string[]; optionalBeltIds?: string[]; includedPhotographyOptionIds?: string[]; optionalPhotographyOptionIds?: string[]; isDemo?: boolean }
 export type Belt = { id: string; name: string; price: number; category: 'BELT'; imageUrl?: string | null }
@@ -61,4 +63,12 @@ export function localDate() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 }
 
-export const paymentLabel = (status?: string) => status === 'REFUNDED' || status === 'PARTIALLY_REFUNDED' ? '退款完成' : status === 'VOIDED' ? '已取消未扣款' : status === 'AUTHORIZED' ? '付款處理中' : status === 'PAID' ? '付款成功' : status === 'PAYMENT_PENDING' ? '付款確認中' : status === 'FAILED' ? '付款失敗' : status === 'REVIEW_REQUIRED' ? '付款確認中' : status === 'REFUND_REQUIRED' ? '款項處理中' : status ?? ''
+export const paymentLabel = (status?: string, transaction?:{paymentStatus?:string;refunds?:RefundRecord[];finance?:{capturedAmount:number|null}}) => {
+  if (['REFUNDED','PARTIALLY_REFUNDED'].includes(status??'') && transaction?.refunds?.length) {
+    const labels=transaction.refunds.map(r=>refundPresentation(r,transaction.finance?.capturedAmount).label)
+    if(labels.some(label=>label==='款項確認中')) return '款項確認中'
+    if(labels.every(label=>label==='已取消未扣款')) return '已取消未扣款'
+  }
+  return status === 'REFUNDED' || status === 'PARTIALLY_REFUNDED' ? '退款完成' : status === 'VOIDED' ? '已取消未扣款' : status === 'AUTHORIZED' ? '付款處理中' : status === 'PAID' ? '付款成功' : status === 'PAYMENT_PENDING' ? '付款確認中' : status === 'FAILED' ? '付款失敗' : status === 'REVIEW_REQUIRED' ? '付款確認中' : status === 'REFUND_REQUIRED' ? '款項處理中' : status ?? ''
+
+}
