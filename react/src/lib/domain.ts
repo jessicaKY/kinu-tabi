@@ -63,7 +63,8 @@ export function localDate() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 }
 
-export const paymentLabel = (status?: string, transaction?:{paymentStatus?:string;refunds?:RefundRecord[];finance?:{capturedAmount:number|null}}) => {
+export const paymentLabel = (status?: string, transaction?:{status?:string;paymentStatus?:string;refunds?:RefundRecord[];finance?:{capturedAmount:number|null}}) => {
+  if(status==='AUTHORIZED'&&transaction?.status==='CANCELLED') return '尚未扣款'
   if (['REFUNDED','PARTIALLY_REFUNDED'].includes(status??'') && transaction?.refunds?.length) {
     const labels=transaction.refunds.map(r=>refundPresentation(r,transaction.finance?.capturedAmount).label)
     if(labels.some(label=>label==='款項處理中')) return '款項處理中'
@@ -73,7 +74,9 @@ export const paymentLabel = (status?: string, transaction?:{paymentStatus?:strin
 
 }
 
-export const paymentExplanation = (status?: string) => status === 'AUTHORIZED'
+export const paymentExplanation = (status?: string, transaction?:{status?:string}) => status==='AUTHORIZED'&&transaction?.status==='CANCELLED'
+  ? '預約已取消，目前未扣款；交易取消狀態仍待確認。'
+  : status === 'AUTHORIZED'
   ? '尚未完成扣款，預約資料已保留；付款成功後才能取得 QR Code、報到及核銷。'
   : status === 'PAID' ? '已完成扣款。'
   : ['PAYMENT_PENDING', 'REVIEW_REQUIRED'].includes(status ?? '') ? '付款仍在處理，請勿重複付款。' : ''
