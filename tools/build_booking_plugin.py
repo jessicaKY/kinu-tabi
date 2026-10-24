@@ -7,13 +7,16 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / 'plugins/kinu-tabi'
 OUTPUT = ROOT / 'react/public/assets/kinu-tabi-plugin.zip'
-PLUGIN_FILES = ['.codex-plugin/plugin.json', 'skills/kinu-tabi-booking/SKILL.md', 'skills/kinu-tabi-booking/scripts/booking_link.py', 'skills/kinu-tabi-booking/scripts/public_catalog.py', 'skills/kinu-tabi-booking/scripts/stock_check.py']
+PLUGIN_FILES = ['.codex-plugin/plugin.json', 'skills/kinu-tabi-booking/SKILL.md', 'skills/kinu-tabi-booking/scripts/booking_link.py', 'skills/kinu-tabi-booking/scripts/public_catalog.py', 'skills/kinu-tabi-booking/scripts/stock_check.py', 'skills/kinu-tabi-booking/scripts/catalog_images.py']
 DIST_FILES = ['README.md', 'mcp.json', '.gitignore', '.codex/config.toml', '.agents/plugins/marketplace.json']
 
 def build(output=OUTPUT):
     connection = json.loads((ROOT / 'plugin-distribution/mcp.json').read_text())
     assert connection['mcpServers']['kinu-tabi']['headers']['Authorization'] == 'Bearer REPLACE_WITH_YOUR_PRIVATE_TOKEN', 'Never distribute a configured member token'
     files = [(PLUGIN / name, name) for name in PLUGIN_FILES]
+    assets = PLUGIN / 'skills/kinu-tabi-booking/assets/chat-previews'
+    files += [(path, str(path.relative_to(PLUGIN))) for path in assets.iterdir() if path.suffix in ('.jpg', '.json')]
+    assert len(list(assets.glob('*.jpg'))) == 15, 'All existing preview assets must ship with the plugin'
     files += [(ROOT / 'plugin-distribution' / name, name) for name in DIST_FILES]
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:

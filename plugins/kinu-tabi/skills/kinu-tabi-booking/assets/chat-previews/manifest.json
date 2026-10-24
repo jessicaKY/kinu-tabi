@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "images": [
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F1--basic.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F1--basic.jpg",
+      "bytes": 31815,
+      "sha256": "86e3fde1d8b29de28b2095d4d776521fe169b08e171fe5e36b0b410f88a26c8d",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F1--lavender-blue.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F1--lavender-blue.jpg",
+      "bytes": 32122,
+      "sha256": "1613f4be52ac2aba505e641a7f6ae606a770614a175a12ca14f76d764426f5d3",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F1--mauve.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F1--mauve.jpg",
+      "bytes": 31992,
+      "sha256": "b0576a173765aa78c925ec1d766ec6a8f3761b4639a9e5ffa02e45e03fbed1d1",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F1--olive.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F1--olive.jpg",
+      "bytes": 32266,
+      "sha256": "fe4c1cd4a36d6b1ea9be64d8e8c1b5489bc702788e29f4bf6ef21f9359264604",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F2--basic.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F2--basic.jpg",
+      "bytes": 32006,
+      "sha256": "7094608e2b6caca00ccbeb07873fedefc4c2ff2abb1fde9cb3c93f729cec87ad",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F2--lavender-blue.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F2--lavender-blue.jpg",
+      "bytes": 32601,
+      "sha256": "e6afc7717fa3d37f6e54a37f77e716435f2e7dca22d4adae595539ba1914789f",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F2--mauve.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F2--mauve.jpg",
+      "bytes": 32193,
+      "sha256": "760ed8e47f39c935a17bb5992ab7242ea071d68e488cea1cee7d7d17bee2fd2c",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F2--olive.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F2--olive.jpg",
+      "bytes": 32774,
+      "sha256": "d517f3719b6313813826d3e990be7169cd50b6c25e4aef904245e0356e777e1d",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F3--basic.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F3--basic.jpg",
+      "bytes": 29020,
+      "sha256": "571c847aa1e2d9d64c92d88caeb7f1d0eb1ba5bf963086a1cf62675b01833c3c",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F3--lavender-blue.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F3--lavender-blue.jpg",
+      "bytes": 29281,
+      "sha256": "54d31d4d2f0ad8b89b2c80848e61814ac0ff4ae529566a89bdb2fb74f2164a98",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F3--mauve.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F3--mauve.jpg",
+      "bytes": 29221,
+      "sha256": "df57bf13b66748109048d3168dd7b76625ae64e0c0f9dcadfad85fe8d10723bc",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/female-belt-combinations-v1/outfits/F3--olive.png",
+      "thumbnailPath": "/assets/chat-previews-v1/F3--olive.jpg",
+      "bytes": 28886,
+      "sha256": "6a38a128cf7a400ddca7b81453aeab6731ea4d9a23025ebd181f6517362261a0",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/outfit-previews-v1/M1.png",
+      "thumbnailPath": "/assets/chat-previews-v1/M1.jpg",
+      "bytes": 16976,
+      "sha256": "f92f66b95506d47d1f6a5012e044118c57449fee081a152de3617b9630933454",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/outfit-previews-v1/M2.png",
+      "thumbnailPath": "/assets/chat-previews-v1/M2.jpg",
+      "bytes": 23964,
+      "sha256": "72ea62a35c43bd3ce54a611cf580893ccf232af2bc99f0065f671a461bd0ce1a",
+      "width": 480,
+      "height": 600
+    },
+    {
+      "sourcePath": "/assets/outfit-previews-v1/M3.png",
+      "thumbnailPath": "/assets/chat-previews-v1/M3.jpg",
+      "bytes": 20437,
+      "sha256": "8e7ef932c388ccd1a7c1aabd31bda9b7e3c7cf81054fc2fb974eef8ca9037cd7",
+      "width": 480,
+      "height": 600
+    }
+  ]
+}
