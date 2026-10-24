@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { InventoryCalendar } from './InventoryCalendar'
 import { Link, useParams } from 'react-router-dom'
 import { Button, Field, Notice, Panel, Select, Modal, Loading, inputClass } from './ui'
 import { usePrivateResource } from '../lib/hooks'
@@ -32,7 +33,7 @@ export function InventoryManager(){
  const rows=(data.data??[]).map(row=>inventoryForDate(row,day));const ready=!data.loading&&!data.error
  async function save(){if(!editing||busy)return;setBusy(true);setError('');try{await request('/api/admin/inventory/'+encodeURIComponent(editing.inventoryId),{method:'PATCH',token:await auth.token(),key:actionKey(),body:{status:state,reason:reason.trim()||'門市整備：'+states[state]}});setMessage(editing.name+'：已更新為'+states[state]);setEditing(null);data.reload()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  function open(row:Unit){setEditing(row);setState(row.status==='AVAILABLE'?'CLEANING':'AVAILABLE');setReason('');setError('')}
- return <div className="space-y-6"><h2 className="font-serif text-2xl">實體庫存</h2><div className="grid gap-4 sm:grid-cols-2"><Field label="門市"><Select value={store} onChange={e=>{setStore(e.target.value);setMessage('')}}><option value="store-tokyo-asakusa">東京・淺草</option><option value="store-kyoto-gion">京都・祇園</option></Select></Field><Field label="查詢日期（日本時間）"><input type="date" required className={inputClass} value={day} onChange={e=>{if(e.target.value)setDay(e.target.value)}}/></Field></div>
+ return <div className="space-y-6"><h2 className="font-serif text-2xl">實體庫存</h2><div className="grid gap-4 sm:grid-cols-2"><Field label="門市"><Select value={store} onChange={e=>{setStore(e.target.value);setMessage('')}}><option value="store-tokyo-asakusa">東京・淺草</option><option value="store-kyoto-gion">京都・祇園</option></Select></Field><Field label="查詢日期（日本時間）"><InventoryCalendar value={day} onChange={setDay}/></Field></div>
  <p className="text-sm">{store==='store-tokyo-asakusa'?'東京・淺草':'京都・祇園'} · {day}（日本時間）</p>
  {message&&<p role="status" className="text-sm text-forest">{message}</p>}
  {data.loading?<Loading/>:data.error?<Notice tone="error">{data.error}<Button onClick={data.reload}>重試</Button></Notice>:<>

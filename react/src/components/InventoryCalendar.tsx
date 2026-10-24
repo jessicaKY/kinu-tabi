@@ -1,0 +1,55 @@
+import { useEffect, useId, useRef, useState } from 'react'
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { inputClass } from './ui'
+import { inventoryMonthDays, shiftInventoryMonth } from '../lib/inventoryCalendar'
+
+export function InventoryCalendar({ id, value, onChange }: { id?: string; value: string; onChange: (day: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const [month, setMonth] = useState(value.slice(0, 7))
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const calendar = useRef<HTMLDivElement>(null)
+  const dialogId = useId()
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date())
+  const [year, number] = month.split('-')
+
+  useEffect(() => {
+    if (!open) return
+    calendar.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus()
+    const outside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', outside)
+    return () => document.removeEventListener('pointerdown', outside)
+  }, [open])
+
+  function close() { setOpen(false); trigger.current?.focus() }
+
+  return <div ref={root} className="relative" onKeyDown={event => {
+    if (open && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close() }
+  }} onBlur={event => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false)
+  }}>
+    <button id={id} ref={trigger} type="button" className={inputClass}
+      aria-label={`查詢日期（日本時間）：${value}`} aria-haspopup="dialog" aria-expanded={open}
+      aria-controls={open ? dialogId : undefined}
+      onClick={() => { if (!open) setMonth(value.slice(0, 7)); setOpen(!open) }}>
+      <span className="flex items-center justify-between gap-3"><span>{value}</span><CalendarDays size={18} className="text-forest" aria-hidden="true" /></span>
+    </button>
+    {open && <div ref={calendar} id={dialogId} role="dialog" aria-label="選擇查詢日期（日本時間）"
+      className="absolute right-0 top-full z-30 mt-2 w-full max-w-sm rounded-sm border border-line bg-paper p-3 text-ink shadow-sm sm:p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <button type="button" aria-label="上個月" disabled={month === '0100-01'} onClick={() => setMonth(shiftInventoryMonth(month, -1))} className="flex size-10 items-center justify-center rounded-sm text-forest hover:bg-wash focus-visible:outline-forest disabled:opacity-50"><ChevronLeft size={18} aria-hidden="true" /></button>
+        <p aria-live="polite" className="font-serif text-lg">{year} 年 {Number(number)} 月</p>
+        <button type="button" aria-label="下個月" disabled={month === '9999-12'} onClick={() => setMonth(shiftInventoryMonth(month, 1))} className="flex size-10 items-center justify-center rounded-sm text-forest hover:bg-wash focus-visible:outline-forest disabled:opacity-50"><ChevronRight size={18} aria-hidden="true" /></button>
+      </div>
+      <div className="grid grid-cols-7 text-center text-sm">
+        {['日', '一', '二', '三', '四', '五', '六'].map(label => <span key={label} className="pb-2 text-xs text-muted">{label}</span>)}
+        {inventoryMonthDays(month).map((day, index) => day ? <button key={day} type="button"
+          aria-label={day} aria-pressed={day === value} aria-current={day === today ? 'date' : undefined}
+          className={`min-h-10 rounded-sm border text-sm outline-offset-2 focus-visible:outline-forest ${day === value ? 'border-forest bg-forest text-paper' : day === today ? 'border-forest text-forest hover:bg-wash' : 'border-transparent hover:bg-wash'}`}
+          onClick={() => { onChange(day); close() }}>{Number(day.slice(-2))}</button> : <span key={`blank-${index}`} aria-hidden="true" />)}
+      </div>
+    </div>}
+  </div>
+}
