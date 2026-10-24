@@ -1,3 +1,4 @@
+import { useStaffAccess } from './StaffAccess'
 import { useTranslation } from '../lib/i18n'
 import { Link } from 'react-router-dom'
 import '../home-footer-back-top.css'
@@ -6,6 +7,7 @@ const footerLinks = [['使用流程','guide'],['常見問題','faq'],['關於我
 
 export function HomeFooter() {
   const t = useTranslation()
+  const access = useStaffAccess()
 
   return <footer id="home-footer" className="border-t border-paper/22 bg-[#202522] px-5 pt-12 pb-26 text-paper md:px-10 md:pb-10">
     <div className="mx-auto max-w-6xl">
@@ -16,8 +18,8 @@ export function HomeFooter() {
       <div className="mt-10 flex flex-wrap justify-between gap-3 border-t border-paper/22 pt-5 text-[10px] tracking-wide text-paper/58">
         <p>© KINU TABI · TOKYO / KYOTO · {t("概念專案")}</p>
         <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
-          <Link to="/migration" className="hover:text-paper">{t("管理狀態")}</Link>
-          <Link to="/admin" className="hover:text-paper">{t("門市後台")}</Link>
+          {access.admin && <Link to="/migration" className="hover:text-paper">{t("管理狀態")}</Link>}
+          {access.staff && <Link to="/admin" className="hover:text-paper">{t("門市後台")}</Link>}
           <details className="max-w-[310px]">
             <summary className="cursor-pointer hover:text-paper">{t("攝影素材來源")}</summary>
             <p className="mt-2 leading-[1.8]">{t("照片來源：")}<a href="https://unsplash.com" target="_blank" rel="noreferrer" className="text-paper underline">Unsplash</a>{t("，僅供原型展示使用。")}</p>
