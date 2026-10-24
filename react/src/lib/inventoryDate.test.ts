@@ -54,3 +54,28 @@ describe('same-style inventory',()=>{
   expect(inventoryBookingState(row,'KB1',day)).toBe('已歸還')
  })
 })
+
+
+import { dailyBookingCount } from './inventoryDate'
+describe('daily booking count independent of physical stock',()=>{
+ const unit=(status:string,bookingStatus='CONFIRMED',released=false)=>({status,availability:'UNAVAILABLE',allocations:[{bookingNo:'KBREAL',date:day,status:bookingStatus,released}],reservations:[{bookingNo:'KBREAL',status:'CONFIRMED',bookingStatus}]})
+ it('counts both kimonos and the cleaning belt once each',()=>{
+  expect(dailyBookingCount([unit('AVAILABLE','RETURNED'),unit('AVAILABLE','RETURNED'),unit('CLEANING','RETURNED')],day)).toBe(3)
+ })
+ it.each(['CONFIRMED','CHECKED_IN','REDEEMED','RENTED','RETURNED','COMPLETED','NO_SHOW'])('keeps %s bookings after physical changes and allocation release',status=>{
+  for(const physical of ['AVAILABLE','RENTED','CLEANING','MAINTENANCE'])expect(dailyBookingCount([unit(physical,status,true)],day)).toBe(1)
+ })
+ it('cancellation overrides stale hold data',()=>{
+  const row=unit('CLEANING','CANCELLED',true);row.reservations[0].bookingStatus='CONFIRMED'
+  expect(dailyBookingCount([row],day)).toBe(0)
+ })
+ it('does not count other dates, synthetic bookings, or pending holds',()=>{
+  expect(dailyBookingCount([{allocations:[{bookingNo:'KBREAL',date:'2026-10-31',status:'CONFIRMED',released:false},{bookingNo:'KBTEST1',date:day,status:'CONFIRMED',released:false}],reservations:[{status:'HELD'},{bookingNo:'KBPENDING',status:'PAYMENT_PENDING'}]}],day)).toBe(0)
+ })
+ it('counts five copies without double-counting reservation and allocation',()=>{
+  expect(dailyBookingCount(Array.from({length:5},()=>unit('CLEANING','RETURNED')),day)).toBe(5)
+ })
+ it('counts confirmed date-scoped orders awaiting allocation',()=>{
+  expect(dailyBookingCount([{allocations:[],reservations:[{bookingNo:'KBREAL',status:'CONFIRMED',bookingStatus:'CONFIRMED'}]}],day)).toBe(1)
+ })
+})

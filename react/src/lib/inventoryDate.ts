@@ -47,3 +47,21 @@ export function inventoryBookingState(row: {
   const rental=row.rentals.find(r=>r.bookingNo===id)
   return rental ? rental.returnedAt ? '已歸還' : '借出中' : '已預約'
 }
+
+// Daily booking demand is independent of the physical unit's current state.
+// Allocations carry the booking's actual status, including after return/release.
+export function dailyBookingCount(rows: {
+  allocations: {bookingNo:string;date:string;released:boolean;status?:string}[]
+  reservations: {bookingNo?:string;status:string;bookingStatus?:string}[]
+}[], day: string): number {
+  const valid = (status?:string) => !!status && ['CONFIRMED','CHECKED_IN','REDEEMED','RENTED','RETURNED','COMPLETED','NO_SHOW'].includes(status)
+  return rows.reduce((total,row)=>{
+    const dated=row.allocations.filter(a=>a.date===day&&!isTest(a.bookingNo))
+    const ids=new Set(dated.filter(a=>valid(a.status)).map(a=>a.bookingNo))
+    // Date-scoped API reservations also cover confirmed orders awaiting allocation.
+    for(const r of row.reservations){
+      if(r.bookingNo&&!isTest(r.bookingNo)&&!dated.some(a=>a.bookingNo===r.bookingNo)&&valid(r.bookingStatus))ids.add(r.bookingNo)
+    }
+    return total+ids.size
+  },0)
+}
