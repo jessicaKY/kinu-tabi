@@ -4,9 +4,9 @@ import { staffPermissions, staffDestination, switchStaff } from './staffAccess'
 describe('staff access and account switch', () => {
   it('separates member, store staff and administrator permissions', () => {
     expect(staffPermissions([])).toEqual({staff:false,admin:false})
-    expect(staffPermissions([{store_id:'tokyo',role:'STAFF'}])).toEqual({staff:true,admin:false})
-    expect(staffPermissions([{store_id:'tokyo',role:'ADMIN'}])).toEqual({staff:true,admin:true})
-    expect(staffPermissions([{store_id:'',role:'ADMIN'}])).toEqual({staff:false,admin:false})
+    expect(staffPermissions([{storeId:'tokyo',role:'STAFF'}])).toEqual({staff:true,admin:false})
+    expect(staffPermissions([{storeId:'tokyo',role:'ADMIN'}])).toEqual({staff:true,admin:true})
+    expect(staffPermissions([{storeId:'',role:'ADMIN'}])).toEqual({staff:false,admin:false})
   })
   it('waits for identity and sends nonstaff home without signing out', () => {
     expect(staffDestination(true,false,false,'/admin/bookings')).toBeNull()

@@ -1,6 +1,6 @@
-export type StaffGrant = { role: string; store_id: string }
+export type StaffGrant = { role: string; storeId: string }
 export function staffPermissions(grants: StaffGrant[]) {
-  return { staff: grants.some(g => !!g.store_id), admin: grants.some(g => !!g.store_id && g.role === 'ADMIN') }
+  return { staff: grants.some(g => !!g.storeId), admin: grants.some(g => !!g.storeId && g.role === 'ADMIN') }
 }
 export function staffDestination(user: boolean, ready: boolean, allowed: boolean, path: string) {
   if (!ready) return null
