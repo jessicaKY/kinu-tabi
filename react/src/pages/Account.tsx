@@ -1,3 +1,4 @@
+import { canArchiveBooking } from '../lib/bookingArchive'
 import { tryOnReturnPath } from '../lib/tryOnReturn'
 import { formatBookingTime } from '../lib/bookingTime'
 import { TicketCode } from '../components/TicketCode'
@@ -68,7 +69,7 @@ function LookComparison(){
 
 function BookingArchiveControl({booking,onSaved}:{booking:BookingRecord;onSaved:(archived:boolean)=>void}){
  const t=useTranslation();const auth=useAuth();const backend=useBackend();const[busy,setBusy]=useState(false);const[error,setError]=useState('')
- if(!booking.memberArchived&&!['CANCELLED','COMPLETED'].includes(booking.status))return null
+ if(!booking.memberArchived&&!canArchiveBooking(booking.status))return null
  async function update(){if(busy)return;setBusy(true);setError('');try{const result=unwrap(await request<{memberArchived:boolean}>('/api/bookings/'+encodeURIComponent(booking.bookingNo)+'/archive',{method:'POST',token:await auth.token(),body:{archived:!booking.memberArchived}}));onSaved(result.memberArchived)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  return <div><Button disabled={busy||!backend.capabilities.booking} onClick={update} aria-label={t(booking.memberArchived?'還原預約':'封存預約')+' '+booking.bookingNo}>{t(busy?'提交中…':booking.memberArchived?'還原預約':'封存預約')}</Button>{error&&<Notice tone="error">{t(error)}</Notice>}</div>
 }
