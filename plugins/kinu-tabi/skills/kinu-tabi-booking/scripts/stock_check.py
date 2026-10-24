@@ -52,7 +52,7 @@ def schedule_state(day, start=None, now=None, require_time=False):
     return {'ok':True, 'code':'valid', 'todayJapan':current.date().isoformat(), 'timezone':'Asia/Tokyo'}
 
 
-def get_rows(path):
+def get_rows(path, include_meta=False):
     url = ORIGIN + path
     with urllib.request.urlopen(urllib.request.Request(url, headers={'Accept': 'application/json'}), timeout=15) as response:
         if response.url != url:
@@ -61,7 +61,7 @@ def get_rows(path):
     rows = value.get('data') if isinstance(value, dict) else value
     if not isinstance(rows, list):
         raise ValueError('Invalid response')
-    return rows
+    return (rows, value.get('meta', {})) if include_meta else rows
 
 
 def match(items, value):
@@ -149,9 +149,10 @@ def check_stock(store_id, day, party_size, selection=None):
         with ThreadPoolExecutor(max_workers=6) as pool:
             catalogs = {k:pool.submit(read_catalog, k) for k in ('stores','plans','kimonos','belts')}
             inventory = pool.submit(get_rows, '/api/stores/' + store_id + '/inventory?' + urlencode({'date':day}))
-            times = pool.submit(get_rows, '/api/stores/' + store_id + '/availability?' + urlencode({'from':day,'to':day,'partySize':party_size}))
+            times = pool.submit(get_rows, '/api/stores/' + store_id + '/availability?' + urlencode({'from':day,'to':day,'partySize':party_size}), True)
             data = {k:f.result() for k,f in catalogs.items()}
-            rows, slots = inventory.result(), times.result()
+            rows = inventory.result()
+            slots, availability_meta = times.result()
         if not all(x['ok'] for x in data.values()):
             raise ValueError('Catalog not available')
         store = match(data['stores']['items'], store_id)
@@ -159,7 +160,7 @@ def check_stock(store_id, day, party_size, selection=None):
             raise ValueError('Unknown store')
         plans = [p for p in data['plans']['items'] if (not p.get('storeIds') or store_id in p['storeIds']) and (not p.get('cities') or store['city'] in p['cities'])]
         result = evaluate(data['kimonos']['items'], data['belts']['items'], plans, rows, slots, selection, day=day)
-        return {**result, 'storeId':store_id, 'date':day, 'checkedAtUTC':datetime.now(timezone.utc).isoformat()}
+        return {**result, 'bookingWindow':availability_meta.get('bookingWindow'), 'availabilityDays':availability_meta.get('days', []), 'storeId':store_id, 'date':day, 'checkedAtUTC':datetime.now(timezone.utc).isoformat()}
     except (OSError, ValueError, KeyError, TypeError):
         return {'status':'unknown', 'selectionAvailable':False, 'holdsInventory':False,
                 'message':'當日庫存暫時無法確認，保留資料並在網站第三步核對，不可稱可租。'}

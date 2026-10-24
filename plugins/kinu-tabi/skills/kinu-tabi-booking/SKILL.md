@@ -86,7 +86,7 @@ API實際欄位為 `resourceId`、`remainingQuantity`，舊版本可能是snake_
 ## 查詢與選擇（工具已連線）
 
 1. `list_stores`、`list_plans` 可同時查。依城市、門市營業／休業及方案 `storeIds`/`cities` 篩選，展示實際 ID、名稱、人數及 TWD 基本價格；價格不是正式報價。只有一個符合的門市可先列為建議，請會員確認。單筆1～3人；情侶方案首兩位為女生和服、男生和服。第三位與額外費用依回傳方案資料，不能把一個情侶方案算成一人。
-2. 選定門市、日期和人數後，`get_availability(store_id, from_date, to_date, party_size)` 查實際場次；同日查詢兩日期相同。只列可用場次與剩餘量，不虛構slot ID。無場次時請選其他日期／門市，不建立草稿。
+2. 選定門市、日期和人數後，`get_availability(store_id, from_date, to_date, party_size)` 查實際場次；同日查詢兩日期相同。只列可用場次與剩餘量，不虛構slot ID。官網持續開放未來12個曆月，範圍以回傳 `bookingWindow`（公開API為`meta.bookingWindow`） 或公開 GET `/api/booking-window` 為準。每次查詢最多30天只是單次查詢上限，不是只能預約一個月；跨月查詢可分段，但不要在已有答案後持續擴大。無場次先讀 `days`（公開API為`meta.days`）：`NOT_OPEN` 尚未開放、`NOT_SCHEDULED` 場次尚未排定、`CLOSED` 店休或已關閉、`ENDED` 當日受理已結束、`FULL` 目前無足以接待全員的名額、`PAST` 日期已過。MCP舊版可能只回slots、不附原因，此時以公開GET同一availability端點或 `scripts/stock_check.py --store-id <已選門市ID> --date YYYY-MM-DD --party-size <人數>` 的 `bookingWindow`／`availabilityDays` 補查；不用會員token。明確說明原因與開放日期範圍；仍缺少原因時說尚無法確認，不稱全部被預約，也不要反覆要求客人盲目換日期。不建立草稿。
 3. `list_kimonos` 與 `get_inventory(store_id,date)` 查款式與當日庫存。AI開啟時 `list_kimonos` 可能回預製試穿素材，因此只有出現在庫存 `kind=KIMONO` 的 `resourceId`（舊版可為 `resource_id`） 且 `remainingQuantity`（舊版可為 `remaining_quantity`） 足夠的實際可預約ID才可用；不能把僅預覽款當成可預約商品。以相同資源被選的人數計算所需數量。
 4. 請每位旅客選角色和和服，展示可用名稱、ID與工具回傳圖片。女生只可選腰帶，男生 `beltId=null`、不提供其他配件。腰帶須同時存在庫存、方案 `includedBeltIds` 或 `optionalBeltIds` 與款式 `outfitPreviews` 等回傳資料可辨識的選項中；無法確認時用基本腰帶 `null`，可到網站調整，不猜ID或價格。
 5. 詢問是否加購室外拍攝，只在方案 `optionalPhotographyOptionIds` 含 `photo-outdoor` 時提供；已內含不重複加價。沒有明確資料就留網站選擇，`photography=false`。不要把棚拍當成可線上加購項目。
