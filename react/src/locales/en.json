@@ -1366,5 +1366,9 @@
   "本筆以撤銷授權完成，沒有另外一筆退款；信用卡額度解除時間依銀行而定。": "Completed by reversing the authorization; no separate refund is issued. Your bank determines when the credit hold is released.",
   "本次退款作業已確認完成；實際入帳時間依發卡銀行而定。": "This refund has been confirmed. Posting time depends on your card issuer.",
   "本次款項處理已確認完成；實際入帳或額度解除時間依銀行而定。": "This payment adjustment is confirmed. Posting or credit hold release depends on your bank.",
-  "退款尚未完成，需由客服查核處理；已取消的票券不會恢復。": "The refund needs staff review. Cancelled tickets remain invalid."
+  "退款尚未完成，需由客服查核處理；已取消的票券不會恢復。": "The refund needs staff review. Cancelled tickets remain invalid.",
+  "繼續付款驗證": "Continue payment verification",
+  "正在前往銀行付款驗證…": "Redirecting to bank payment verification…",
+  "接續原訂單，不會建立新的付款訂單。": "Continue your existing order. No new payment order will be created.",
+  "正在確認付款結果…": "Checking your payment result…"
 }

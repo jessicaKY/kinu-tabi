@@ -8,3 +8,30 @@ export function tappayPaymentUrl(value?: string | null): string | null {
     return url.href
   } catch { return null }
 }
+
+export type PaymentRedirectPhase = 'redirecting' | 'interrupted' | 'checking'
+export type RedirectOrder = { orderNo: string; paymentStatus: string; paymentUrl?: string | null }
+export type PaymentRedirectRuntime = {
+  attempted: (orderNo: string) => boolean
+  recordAttempt: (orderNo: string) => void
+  navigate: (url: string) => void
+  schedule: (callback: () => void) => () => void
+}
+
+// One automatic attempt per order. Reload/back can continue the same transaction manually.
+// Provider return parameters only suppress another redirect; they never establish payment success.
+export function beginPaymentRedirect(order: RedirectOrder, returned: boolean, retry: boolean,
+  runtime: PaymentRedirectRuntime, update: (phase: PaymentRedirectPhase) => void): () => void {
+  const target = tappayPaymentUrl(order.paymentUrl)
+  if (returned || order.paymentStatus !== 'PAYMENT_PENDING' || !target) {
+    update('checking'); return () => {}
+  }
+  if (!retry && runtime.attempted(order.orderNo)) {
+    update('interrupted'); return () => {}
+  }
+  runtime.recordAttempt(order.orderNo)
+  update('redirecting')
+  const cancel = runtime.schedule(() => update('interrupted'))
+  try { runtime.navigate(target) } catch { cancel(); update('interrupted') }
+  return cancel
+}
