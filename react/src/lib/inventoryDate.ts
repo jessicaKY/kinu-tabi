@@ -24,3 +24,26 @@ export function inventoryForDate<T extends InventoryDates>(row: T, day: string):
   return { ...row, reservations, allocations,
     availability: row.status !== 'AVAILABLE' ? 'UNAVAILABLE' : reserved ? 'RESERVED' : 'AVAILABLE' }
 }
+
+export function groupInventory<T extends { storeId: string; kind: string; resourceId: string; inventoryId: string }>(rows: T[]): { key: string; units: T[] }[] {
+  const groups = new Map<string, { key: string; units: T[] }>()
+  for (const row of rows) {
+    const key = JSON.stringify([row.storeId, row.kind, row.resourceId || row.inventoryId])
+    if (!groups.has(key)) groups.set(key, { key, units: [] })
+    groups.get(key)!.units.push(row)
+  }
+  return [...groups.values()]
+}
+
+export function inventoryBookingState(row: {
+  allocations: {bookingNo:string;date:string;released:boolean;status?:string}[]
+  reservations: {bookingNo?:string;bookingStatus?:string}[]
+  rentals: {bookingNo:string;returnedAt?:string}[]
+}, id: string, day: string): string {
+  const status=row.reservations.find(r=>r.bookingNo===id)?.bookingStatus
+    ?? row.allocations.find(a=>a.bookingNo===id&&a.date===day&&!a.released)?.status
+  if (status==='RETURNED'||status==='COMPLETED') return '已歸還'
+  if (status==='RENTED') return '借出中'
+  const rental=row.rentals.find(r=>r.bookingNo===id)
+  return rental ? rental.returnedAt ? '已歸還' : '借出中' : '已預約'
+}
