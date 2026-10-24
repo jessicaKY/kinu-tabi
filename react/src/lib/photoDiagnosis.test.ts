@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { assessPhoto, diagnosePhoto, diagnosisLines, unavailableDiagnosis } from './photoDiagnosis'
+import { assessPhoto, diagnosePhoto, diagnosisPhotoUrl, diagnosisLines, unavailableDiagnosis } from './photoDiagnosis'
 import { FilesetResolver } from '@mediapipe/tasks-vision'
 import type { NormalizedLandmark } from '@mediapipe/tasks-vision'
 function standing(): NormalizedLandmark[] {
@@ -27,14 +27,21 @@ describe('photo diagnosis advice, never provider certification',()=>{
     await expect(diagnosePhoto('/photo',controller.signal)).rejects.toThrow();expect(fetch).not.toHaveBeenCalled()
   })
   it('rejects an inaccessible photo without a generation request',async()=>{
-    const fetch=vi.fn().mockResolvedValue({ok:false});vi.stubGlobal('fetch',fetch);
-    await expect(diagnosePhoto('/photo',new AbortController().signal)).rejects.toThrow('Photo unavailable');expect(fetch).toHaveBeenCalledTimes(1);expect(fetch.mock.calls[0][0]).toBe('/photo')
+    vi.stubGlobal('location',{origin:'https://www.jessicakylin.com'});const fetch=vi.fn().mockResolvedValue({ok:false});vi.stubGlobal('fetch',fetch);
+    await expect(diagnosePhoto('/photo',new AbortController().signal)).rejects.toThrow('Photo unavailable');expect(fetch).toHaveBeenCalledTimes(1);expect(fetch.mock.calls[0][0]).toBe('https://www.jessicakylin.com/photo')
   })
   it('surfaces model failure and releases decoded photo pixels',async()=>{
-    const close=vi.fn();vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,blob:async()=>new Blob()}));
+    vi.stubGlobal('location',{origin:'https://www.jessicakylin.com'});const close=vi.fn();vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,blob:async()=>new Blob()}));
     vi.stubGlobal('createImageBitmap',async()=>({width:640,height:800,close}));
     vi.stubGlobal('document',{createElement:()=>({getContext:()=>({drawImage:vi.fn()})})});
     vi.spyOn(FilesetResolver,'forVisionTasks').mockRejectedValue(new Error('Model network unavailable'));
     await expect(diagnosePhoto('/photo',new AbortController().signal)).rejects.toThrow('Model network unavailable');expect(close).toHaveBeenCalledOnce()
   })
+})
+
+describe('signed photo proxy',()=>{
+  const origin='https://www.jessicakylin.com'
+  it('uses the existing same-origin API proxy and preserves the full signed query',()=>expect(diagnosisPhotoUrl('https://43.213.13.28/api/try-on/media/photo/id-123?token=a%2Bb&x=1',origin)).toBe('/api/try-on/media/photo/id-123?token=a%2Bb&x=1'))
+  it('keeps same-site and local blob photos',()=>{expect(diagnosisPhotoUrl('/photo',origin)).toBe(origin+'/photo');expect(diagnosisPhotoUrl('blob:'+origin+'/id',origin)).toBe('blob:'+origin+'/id')})
+  it('rejects unexpected hosts and paths instead of sending signed URLs elsewhere',()=>{for(const u of ['https://other.invalid/photo','https://43.213.13.28/api/other','http://43.213.13.28/api/try-on/media/photo/id'])expect(()=>diagnosisPhotoUrl(u,origin)).toThrow()})
 })

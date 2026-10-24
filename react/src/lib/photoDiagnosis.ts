@@ -36,6 +36,15 @@ export function diagnosisLines(result: PhotoDiagnosis, english = false): string[
     ...(['people', 'pose', 'completeness'] as const).map((key, i) => `${pick(['人物', '姿態', '完整度'][i], ['Person', 'Pose', 'Completeness'][i])}：${copy[result[key]][english ? 1 : 0]}`)]
 }
 
+// The existing AWS signed photo URL is displayed by <img> without CORS, but
+// reading its pixels uses the existing same-origin /api reverse proxy.
+export function diagnosisPhotoUrl(value: string, origin = location.origin): string {
+  const url = new URL(value, origin)
+  if (url.origin === origin) return url.href
+  if (url.origin === 'https://43.213.13.28' && /^\/api\/try-on\/media\/photo\/[A-Za-z0-9_-]+$/.test(url.pathname)) return url.pathname + url.search
+  throw new Error('Unsupported photo origin')
+}
+
 // Serialize SDK setup: both tasks share the WASM loader. Never send photos to a
 // model service. Only same-site model/runtime files and the existing photo GET.
 let queue: Promise<unknown> = Promise.resolve()
@@ -45,7 +54,7 @@ export function diagnosePhoto(photoUrl: string, signal: AbortSignal): Promise<Ph
     let bitmap: ImageBitmap | undefined
     try {
       signal.throwIfAborted()
-      const response = await fetch(photoUrl, { signal })
+      const response = await fetch(diagnosisPhotoUrl(photoUrl), { signal })
       if (!response.ok) throw new Error('Photo unavailable')
       bitmap = await createImageBitmap(await response.blob())
       const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height))
