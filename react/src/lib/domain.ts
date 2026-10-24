@@ -9,7 +9,7 @@ export type PhotographyOption = { id: string; name: string; description: string;
 export type Participant = { id: string; role: GarmentRole; kimonoId: string; beltId: string | null; photoId?: string; generationId?: string }
 export type Draft = { planId: string; city: string; storeId: string; date: string; slot: string; participants: Participant[]; photography: boolean; name: string; email: string; phone: string; acceptedPolicy: boolean; version?: number; draftId?: string }
 export type Look = { id: string; planId: string; participants: Participant[]; generationId?: string }
-export type Job = { kind?: 'TRY_ON'|'BELT'|'SCENE'; editReference?: {parentJobId:string;sceneId?:string}; jobId: string; kimonoId?: string; beltId?: string | null; referenceKind?: string; quotaState?: 'LEGACY'|'RESERVED'|'CHARGED'|'RELEASED'; status: string; generationId?: string; imageUrl?: string; resultUrl?: string; expiresAt?: string; message?: string }
+export type Job = { kind?: 'TRY_ON'|'BELT'|'SCENE'; editReference?: {parentJobId:string;sceneId?:string}; jobId: string; sessionId?: string; participantId?: string; planId?: string; createdAt?: string; kimonoId?: string; beltId?: string | null; referenceKind?: string; quotaState?: 'LEGACY'|'RESERVED'|'CHARGED'|'RELEASED'; status: string; generationId?: string; imageUrl?: string; resultUrl?: string; expiresAt?: string; message?: string }
 export type Order = { orderNo: string; paymentStatus: string; bookingNo?: string | null; status?: string; paymentUrl?: string | null }
 
 export const money = (value: number) => 'NT$' + new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 }).format(value)
