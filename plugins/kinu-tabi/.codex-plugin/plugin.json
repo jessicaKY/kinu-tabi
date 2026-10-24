@@ -1,6 +1,6 @@
 {
   "name": "kinu-tabi",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "KINU TABI 對話預約與網站付款交接",
   "skills": "./skills/",
   "mcpServers": "./mcp.json",

@@ -6,6 +6,10 @@
       "headers": {
         "Authorization": "Bearer REPLACE_WITH_YOUR_PRIVATE_TOKEN"
       }
+    },
+    "kinu-tabi-catalog": {
+      "type": "http",
+      "url": "https://kinu-tabi-mcp-test-231806797310.asia-east1.run.app/catalog/mcp"
     }
   }
 }

@@ -12,6 +12,10 @@
           }
         }
       }
+    },
+    "kinu-tabi-catalog": {
+      "type": "streamable-http",
+      "url": "https://kinu-tabi-mcp-test-231806797310.asia-east1.run.app/catalog/mcp"
     }
   }
 }
