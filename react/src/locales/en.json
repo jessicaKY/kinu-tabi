@@ -1135,7 +1135,7 @@
   "預約 6／7：聯絡資料": "Booking 6/7: contact details",
   "預約 7／7：摘要與政策確認": "Booking 7/7: review & policies",
   "信用卡付款": "Card payment",
-  "付款確認中": "Confirming payment",
+  "付款確認中": "Payment confirmation pending",
   "Payment failed／暫留到期": "Payment failed / Hold expired",
   "預約完成": "Booking complete",
   "我的預約列表": "My bookings",
@@ -1355,5 +1355,15 @@
   "請先由店員核對本人並記錄報到，再於預約當天完成核銷。": "Staff must verify your identity and record check-in before redeeming the ticket on the booking date.",
   "本人至指定門市，預約當天皆可報到及核銷，以日本時間為準。依方案時間歸還，門市檢查整備後重新出租。": "Visit your designated store and check in and redeem anytime on the booking date in Japan time. Return on time; items are inspected and prepared before rental again.",
   "本人於指定門市、預約當天完成報到與核銷，以日本時間為準。每筆一張動態 QR，每 5 分鐘更新，僅一次核銷，不拆票。": "Check in personally and redeem at the designated store on the booking date in Japan time. One QR ticket per booking refreshes every 5 minutes and can be redeemed only once; it cannot be split.",
-  "僅限預約當天（日本時間）報到及核銷。": "Check-in and redemption are available only on the booking date in Japan time."
+  "僅限預約當天（日本時間）報到及核銷。": "Check-in and redemption are available only on the booking date in Japan time.",
+  "已付款": "Paid",
+  "已退款": "Refunded",
+  "已逾期": "Expired",
+  "尚未成立預約": "Reservation not confirmed",
+  "付款已確認，預約已成立。": "Payment confirmed. Your reservation is confirmed.",
+  "付款結果確認中，尚未成立預約，請勿重複付款。": "Payment is being confirmed. No reservation has been confirmed; please do not pay again.",
+  "本筆以撤銷授權完成，沒有另外一筆退款；信用卡額度解除時間依銀行而定。": "Completed by reversing the authorization; no separate refund is issued. Your bank determines when the credit hold is released.",
+  "本次退款作業已確認完成；實際入帳時間依發卡銀行而定。": "This refund has been confirmed. Posting time depends on your card issuer.",
+  "本次款項處理已確認完成；實際入帳或額度解除時間依銀行而定。": "This payment adjustment is confirmed. Posting or credit hold release depends on your bank.",
+  "退款尚未完成，需由客服查核處理；已取消的票券不會恢復。": "The refund needs staff review. Cancelled tickets remain invalid."
 }

@@ -1,28 +1,13 @@
 export type RefundRecord = { status:string; isCaptured?:boolean|null; is_captured?:boolean|null }
 
-// The API uses is_captured. Keep support for the older client-side spelling.
-// A void releases a card hold; it must never be described as money refunded.
+// Three public money states; retain the actual void/refund distinction in details.
 export function refundPresentation(refund:RefundRecord, capturedAmount?:number|null) {
-  const captured = typeof refund.is_captured==='boolean' ? refund.is_captured
-    : typeof refund.isCaptured==='boolean' ? refund.isCaptured
-    : typeof capturedAmount==='number' ? capturedAmount>0 : null
+  const captured=typeof refund.is_captured==='boolean'?refund.is_captured:typeof refund.isCaptured==='boolean'?refund.isCaptured:typeof capturedAmount==='number'?capturedAmount>0:null
   const complete=refund.status==='SUCCEEDED'
-  const failed=refund.status==='FAILED'
-  if(captured===false) return {
-    label:complete?'已取消未扣款':failed?'取消未完成':'取消處理中',
-    amountLabel:'取消金額：',
-    notice:complete?'本筆未扣款；若信用卡額度仍被占用，將由銀行解除，沒有另外一筆退款。'
-      :failed?'取消尚未完成，請聯絡客服確認。':'正在取消本筆未扣款的交易。',
-  }
-  if(captured===null) return {
-    label:'款項處理中', amountLabel:'待處理金額：',
-    notice:'本筆款項仍在處理，請勿重複申請。',
-  }
   return {
-    label:complete?'退款完成':failed?'退款未完成':'退款處理中',
+    label:complete?'已退款':'退款處理中',
     amountLabel:'退款金額：',
-    notice:complete?'本次退款作業已完成，將退回原付款信用卡；實際入帳時間依發卡銀行而定。'
-      :failed?'本次退款尚未完成，請聯絡客服確認。'
-      :refund.status==='REVIEW_REQUIRED'?'本次退款仍在處理，請勿重複申請。':'正在辦理本次退款，將退回原付款信用卡。',
+    notice:complete?(captured===false?'本筆以撤銷授權完成，沒有另外一筆退款；信用卡額度解除時間依銀行而定。':captured===true?'本次退款作業已確認完成；實際入帳時間依發卡銀行而定。':'本次款項處理已確認完成；實際入帳或額度解除時間依銀行而定。')
+      :refund.status==='FAILED'?'退款尚未完成，需由客服查核處理；已取消的票券不會恢復。':'本次退款仍在處理，請勿重複申請。',
   }
 }

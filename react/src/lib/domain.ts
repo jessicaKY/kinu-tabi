@@ -1,4 +1,4 @@
-import { refundPresentation, type RefundRecord } from './refundPresentation'
+import { type RefundRecord } from './refundPresentation'
 
 export type GarmentRole = 'FEMALE' | 'MALE'
 export type Plan = { id: string; name: string; city: string; kind: 'SINGLE' | 'COUPLE'; role: GarmentRole; price: number; image: string; description: string; kimonoId?: string; cities?: string[]; storeIds?: string[]; participantCount?: number; maxParticipants?: number; additionalGuestPrice?: number; includedServices?: string[]; includedBeltIds?: string[]; optionalBeltIds?: string[]; includedPhotographyOptionIds?: string[]; optionalPhotographyOptionIds?: string[]; isDemo?: boolean }
@@ -64,19 +64,16 @@ export function localDate() {
 }
 
 export const paymentLabel = (status?: string, transaction?:{status?:string;paymentStatus?:string;refunds?:RefundRecord[];finance?:{capturedAmount:number|null}}) => {
-  if(status==='AUTHORIZED'&&transaction?.status==='CANCELLED') return '尚未扣款'
-  if (['REFUNDED','PARTIALLY_REFUNDED'].includes(status??'') && transaction?.refunds?.length) {
-    const labels=transaction.refunds.map(r=>refundPresentation(r,transaction.finance?.capturedAmount).label)
-    if(labels.some(label=>label==='款項處理中')) return '款項處理中'
-    if(labels.every(label=>label==='已取消未扣款')) return '已取消未扣款'
-  }
-  return status === 'REFUNDED' || status === 'PARTIALLY_REFUNDED' ? '退款完成' : status === 'VOIDED' ? '已取消未扣款' : status === 'AUTHORIZED' ? '刷卡成功' : status === 'PAID' ? '刷卡成功' : status === 'PAYMENT_PENDING' ? '付款處理中' : status === 'FAILED' ? '付款失敗' : status === 'REVIEW_REQUIRED' ? '付款處理中' : status === 'REFUND_REQUIRED' ? '款項處理中' : status ?? ''
-
+  const refunds=transaction?.refunds??[]
+  if(refunds.length)return refunds.some(r=>r.status!=='SUCCEEDED')?'退款處理中':'已退款'
+  if(['REFUNDED','PARTIALLY_REFUNDED','VOIDED'].includes(status??''))return '已退款'
+  if(status==='REFUND_REQUIRED')return '退款處理中'
+  if(['AUTHORIZED','PAID'].includes(status??''))return '已付款'
+  // Pre-booking payment attempts are not one of the three established-booking money states.
+  return status==='FAILED'?'付款失敗':['PAYMENT_PENDING','REVIEW_REQUIRED'].includes(status??'')?'付款確認中':status??''
 }
 
-export const paymentExplanation = (status?: string, transaction?:{status?:string}) => status==='AUTHORIZED'&&transaction?.status==='CANCELLED'
-  ? '預約已取消，目前未扣款；交易取消狀態仍待確認。'
-  : status === 'AUTHORIZED'
-  ? '銀行授權已確認，預約已成立，可使用票券；請款與撥款進度另行追蹤。'
-  : status === 'PAID' ? '銀行請款已完成；商家撥款入帳另行追蹤。'
-  : ['PAYMENT_PENDING', 'REVIEW_REQUIRED'].includes(status ?? '') ? '付款仍在處理，請勿重複付款。' : ''
+export const paymentExplanation = (status?: string, transaction?:{status?:string}) => transaction?.status==='CANCELLED'
+  ? ''
+  : ['AUTHORIZED','PAID'].includes(status??'')?'付款已確認，預約已成立。'
+  : ['PAYMENT_PENDING','REVIEW_REQUIRED'].includes(status??'')?'付款結果確認中，尚未成立預約，請勿重複付款。':''
