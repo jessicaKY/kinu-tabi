@@ -21,6 +21,10 @@ def booking_link(data):
     if p['city'] not in ('tokyo', 'kyoto') or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', p['date']):
         raise ValueError('Use a full date and tokyo or kyoto')
     date.fromisoformat(p['date'])
+    from stock_check import schedule_state
+    schedule = schedule_state(p['date'], p['slot'], require_time=True)
+    if not schedule['ok']:
+        raise ValueError(schedule['message'])
     if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', p['email']) or not re.fullmatch(r'\+?[1-9][0-9]{3,14}', p['phone']):
         raise ValueError('A valid contact email and country-code phone are required')
     if type(data.get('photography')) is not bool:
