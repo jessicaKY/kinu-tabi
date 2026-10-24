@@ -9,6 +9,21 @@ import urllib.request
 
 ORIGIN = 'https://www.jessicakylin.com'
 KINDS = ('stores', 'plans', 'kimonos', 'belts')
+PAGES = {'stores': '/stores', 'plans': '/plans', 'kimonos': '/try-on', 'belts': '/try-on'}
+
+
+def display_choice(row, number):
+    previews = row.get('outfitPreviews') or []
+    image = row.get('outfitPreviewUrl') or next((p.get('imageUrl') for p in previews if p.get('beltId') is None and p.get('imageUrl')), None) or row.get('imageUrl')
+    # Keep only actual first-party image references; never invent fallback assets.
+    if isinstance(image, str) and image.startswith('/assets/'):
+        image = ORIGIN + image
+    elif not isinstance(image, str) or not image.startswith(ORIGIN + '/assets/'):
+        image = None
+    return {'number': number, 'name': row['name'], 'color': row.get('color'),
+            'description': row.get('description'), 'gender': row.get('gender'),
+            'imageUrl': image, 'priceTwd': row.get('priceTwd'),
+            'isDemo': row.get('isDemo', False)}
 
 
 def read_catalog(kind, city=None):
@@ -27,8 +42,9 @@ def read_catalog(kind, city=None):
             rows = [row for row in rows if
                     (not row.get('city') or row['city'] == city) and
                     (not row.get('cities') or city in row['cities'])]
-        return {'kind': kind, 'ok': True, 'url': url, 'items': rows,
-                'availabilityVerified': False}
+        return {'kind': kind, 'ok': True, 'customerPageUrl': ORIGIN + PAGES[kind],
+                'displayChoices': [display_choice(row, i + 1) for i, row in enumerate(rows)],
+                'items': rows, 'availabilityVerified': False}
     except urllib.error.HTTPError as error:
         category = 'http_' + str(error.code)
     except urllib.error.URLError as error:
@@ -39,7 +55,7 @@ def read_catalog(kind, city=None):
         category = 'invalid_response'
     except OSError:
         category = 'network'
-    return {'kind': kind, 'ok': False, 'url': url, 'errorKind': category,
+    return {'kind': kind, 'ok': False, 'customerPageUrl': ORIGIN + PAGES[kind], 'errorKind': category,
             'nextStep': 'Use platform-permitted network access or the official selection page; preserve other selections.'}
 
 
