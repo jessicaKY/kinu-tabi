@@ -1,0 +1,5 @@
+MediaPipe Tasks Vision 0.10.32 by Google, Apache License 2.0.
+https://github.com/google-ai-edge/mediapipe
+Models are Google MediaPipe EfficientDet Lite0 and Pose Landmarker Lite.
+See manifest.json for original model URLs and pinned SHA-256 hashes.
+Local inference provides composition advice, not Vertex AI approval.
