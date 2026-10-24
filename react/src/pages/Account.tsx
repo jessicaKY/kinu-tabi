@@ -1,3 +1,4 @@
+import { tryOnReturnPath } from '../lib/tryOnReturn'
 import { formatBookingTime } from '../lib/bookingTime'
 import { TicketCode } from '../components/TicketCode'
 import { canUseTicket } from '../lib/ticketEligibility'
@@ -111,7 +112,7 @@ export function Generations(){
   const {journey,returnTo,onward}=useBookingJourney()
   const [params]=useSearchParams()
   const previewReturnQuery=new URLSearchParams(params.get('tryOnReturn')??'')
-  const tryOnPath=journey?'/try-on?plan='+encodeURIComponent(journey.draft.planId):previewReturnQuery.get('from')==='plan-detail'&&previewReturnQuery.get('plan')?'/try-on?'+previewReturnQuery.toString():'/try-on'
+  const tryOnPath=previewReturnQuery.get('plan')?tryOnReturnPath(previewReturnQuery.toString()):journey?'/try-on?plan='+encodeURIComponent(journey.draft.planId):'/try-on'
   const auth=useAuth()
   const data=usePrivateResource<{generationId:string;imageUrl?:string;status:string;expiresAt:string;message?:string;kind?:string}[]>('/api/try-on/generations',[])
   const [remove,setRemove]=useState<string|null>(null)
