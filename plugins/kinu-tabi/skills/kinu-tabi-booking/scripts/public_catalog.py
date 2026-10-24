@@ -59,11 +59,47 @@ def read_catalog(kind, city=None):
             'nextStep': 'Use platform-permitted network access or the official selection page; preserve other selections.'}
 
 
+def welcome_message(results):
+    """Render the entire current catalog, with no prior-trip or city defaults."""
+    def text(value):
+        return str(value or '').replace('\n', ' ').replace('|', '\\|').strip()
+    stores = results['stores']
+    plans = results['plans']
+    lines = ['歡迎來到 KINU TABI！目前可以選擇：', '', '**體驗地點**']
+    if stores['ok']:
+        lines += ['- ' + text(row['name']) for row in sorted(stores['items'], key=lambda row: {'tokyo':0,'kyoto':1}.get(row.get('city'),2))]
+        if not stores['items']:
+            lines.append('目前沒有啟用中的門市，請稍後再確認。')
+    else:
+        lines.append('門市清單暫時無法完整取得，可先[查看門市](https://www.jessicakylin.com/stores)，我會協助你接續選擇。')
+    lines += ['', '**和服方案**']
+    if plans['ok']:
+        lines += ['', '| 方案 | 適合的體驗 |', '|---|---|']
+        lines += ['| ' + text(row['name']) + ' | ' + text(row.get('description') or '方案內容待網站確認') + ' |' for row in plans['items']]
+        if not plans['items']:
+            lines.append('目前沒有啟用中的方案，請稍後再確認。')
+    else:
+        lines.append('方案清單暫時無法完整取得，可先[查看方案](https://www.jessicakylin.com/plans)，我會協助你比較。')
+    if any(row.get('isDemo') for result in (stores, plans) if result['ok'] for row in result['items']):
+        lines += ['', '目前選項為 KINU TABI 專案示範設定。']
+    lines += ['', '想去哪個城市、幾位體驗呢？還沒決定方案也沒關係，我可以依人數與是否想拍照幫你推薦。']
+    return '\n'.join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--welcome', action='store_true', help='Render complete unfiltered stores and plans for every new booking')
     parser.add_argument('--city', choices=('tokyo', 'kyoto'))
     parser.add_argument('--kind', action='append', choices=KINDS)
     args = parser.parse_args()
+    if args.welcome:
+        if args.city or args.kind:
+            parser.error('--welcome always lists all stores and plans; do not combine with filters')
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            pending = {kind: pool.submit(read_catalog, kind) for kind in ('stores', 'plans')}
+            results = {kind: future.result() for kind, future in pending.items()}
+        print(welcome_message(results), flush=True)
+        return 0 if all(result['ok'] for result in results.values()) else 2
     kinds = list(dict.fromkeys(args.kind or KINDS))
     results = []
     with ThreadPoolExecutor(max_workers=4) as pool:
