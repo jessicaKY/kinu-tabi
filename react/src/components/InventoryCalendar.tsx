@@ -3,14 +3,14 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { inputClass } from './ui'
 import { inventoryMonthDays, shiftInventoryMonth } from '../lib/inventoryCalendar'
 
-export function InventoryCalendar({ id, value, onChange }: { id?: string; value: string; onChange: (day: string) => void }) {
+export function InventoryCalendar({ id, value, onChange, label = '查詢日期（日本時間）', allowClear = false }: { id?: string; value: string; onChange: (day: string) => void; label?: string; allowClear?: boolean }) {
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date())
   const [open, setOpen] = useState(false)
-  const [month, setMonth] = useState(value.slice(0, 7))
+  const [month, setMonth] = useState(value.slice(0, 7) || today.slice(0, 7))
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const calendar = useRef<HTMLDivElement>(null)
   const dialogId = useId()
-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date())
   const [year, number] = month.split('-')
 
   useEffect(() => {
@@ -31,12 +31,12 @@ export function InventoryCalendar({ id, value, onChange }: { id?: string; value:
     if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false)
   }}>
     <button id={id} ref={trigger} type="button" className={inputClass}
-      aria-label={`查詢日期（日本時間）：${value}`} aria-haspopup="dialog" aria-expanded={open}
+      aria-label={`${label}：${value || '未選擇'}`} aria-haspopup="dialog" aria-expanded={open}
       aria-controls={open ? dialogId : undefined}
-      onClick={() => { if (!open) setMonth(value.slice(0, 7)); setOpen(!open) }}>
-      <span className="flex items-center justify-between gap-3"><span>{value}</span><CalendarDays size={18} className="text-forest" aria-hidden="true" /></span>
+      onClick={() => { if (!open) setMonth(value.slice(0, 7) || today.slice(0, 7)); setOpen(!open) }}>
+      <span className="flex items-center justify-between gap-3"><span>{value || '選擇日期'}</span><CalendarDays size={18} className="text-forest" aria-hidden="true" /></span>
     </button>
-    {open && <div ref={calendar} id={dialogId} role="dialog" aria-label="選擇查詢日期（日本時間）"
+    {open && <div ref={calendar} id={dialogId} role="dialog" aria-label={`選擇${label}`}
       className="absolute right-0 top-full z-30 mt-2 w-full max-w-sm rounded-sm border border-line bg-paper p-3 text-ink shadow-sm sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <button type="button" aria-label="上個月" disabled={month === '0100-01'} onClick={() => setMonth(shiftInventoryMonth(month, -1))} className="flex size-10 items-center justify-center rounded-sm text-forest hover:bg-wash focus-visible:outline-forest disabled:opacity-50"><ChevronLeft size={18} aria-hidden="true" /></button>
@@ -50,6 +50,7 @@ export function InventoryCalendar({ id, value, onChange }: { id?: string; value:
           className={`min-h-10 rounded-sm border text-sm outline-offset-2 focus-visible:outline-forest ${day === value ? 'border-forest bg-forest text-paper' : day === today ? 'border-forest text-forest hover:bg-wash' : 'border-transparent hover:bg-wash'}`}
           onClick={() => { onChange(day); close() }}>{Number(day.slice(-2))}</button> : <span key={`blank-${index}`} aria-hidden="true" />)}
       </div>
+      {allowClear && value && <button type="button" className="mt-3 w-full border-t border-line pt-3 text-sm text-forest underline" onClick={() => { onChange(''); close() }}>清除日期篩選</button>}
     </div>}
   </div>
 }
