@@ -1,6 +1,6 @@
 """Read confirmed form preferences from stdin; emit a website fragment handoff.
 
-This does not call an API, save a member draft, hold inventory or make a payment.
+The CLI rechecks public stock before emitting a link. No drafts, holds or payments.
 """
 from datetime import date
 import json
@@ -46,6 +46,17 @@ def booking_link(data):
 
 if __name__ == '__main__':
     try:
-        print(booking_link(json.load(sys.stdin)))
+        data = json.load(sys.stdin)
+        link = booking_link(data)
+        from stock_check import check_stock
+        result = check_stock(data['storeId'], data['date'], len(data['participants']), data)
+        if result['status'] == 'checked' and result['selectionAvailable']:
+            print(link)
+        elif result['status'] == 'unknown' and sys.argv[1:] == ['--unverified']:
+            print('當日庫存未確認，網站會停在搭配核對步驟。')
+            print(link)
+        else:
+            print(json.dumps(result, ensure_ascii=False))
+            sys.exit(2)
     except (ValueError, KeyError, TypeError) as error:
         sys.exit(str(error))

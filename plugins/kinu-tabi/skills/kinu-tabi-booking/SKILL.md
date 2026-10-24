@@ -35,6 +35,16 @@ description: 透過 KINU TABI MCP 查詢東京或京都的和服方案、門市�
 - 依回傳 `gender` 區分女生與男生，分別列出可選圖；女生腰帶只列與該款相容的選項，男生不列配件。基本腰帶以實際 `beltName` 展示，不把 null 呈現成「無腰帶」。先前已選的款式不重問。
 - 對會員的庫存提醒用「可先選喜歡的搭配，預約時再確認當日是否可租。」；不要用「這是公開目錄的搭配預覽」作主要文案。沒有即時名額資料時不可稱「當日可租」；真正無庫存則明確說明並提供實際替代選項。來源中的示範設定仍須如實說明，基本價與正式報價保持區分。
 
+## 三道即時庫存檢查（保留六步）
+
+公開款式目錄不代表指定門市與日期可租。門市、完整日期和人數確定後，在推薦款式前先查當日庫存與全員場次：MCP正常使用 `get_inventory`、`get_availability`；會員MCP未連線時，可讀不帶token的公開庫存／場次，不藉此呼叫任何會員寫入端點。
+
+1. **推薦前**：執行 `scripts/stock_check.py --store-id 已查得門市ID --date YYYY-MM-DD --party-size 人數`，或以MCP查得相同即時資料。工具會讀即時庫存與場次，回傳實際圖文替代選項；只推薦剩餘數量足以供全員同時使用的和服、方案允許且與該款相容的腰帶。以相同資源被選的人數累計扣除，不能兩人共用最後一件。基本腰帶null不另扣加購腰帶庫存。只預覽用的款式未出現在門市庫存時不列可租。
+2. **交付前**：問齊六步、會員確認內容後，將選擇JSON從stdin傳給 `scripts/stock_check.py ... --selection` 再查一次，或重查MCP。缺貨就用回傳 `alternatives` 中有庫存的實際圖片、名稱及相容腰帶請會員改選，保留其他選擇與聯絡資料，修正後重新確認；沒有替代品則提供其他日期／門市，不交付「前往第六步」連結。`booking_link.py` CLI會再以公開GET核對，缺貨時拒絕產生連結並回傳替代選項，不得改用手工JS或其他方式跳過已知缺貨。
+3. **網站帶入時**：網站自行重查；缺貨留第三步並呈現有庫存搭配圖片，保留其餘資料。庫存查詢失敗也不得視為有貨；平台允許修復讀取後重查。仍無法讀取時，取得會員同意後可用 `booking_link.py --unverified` 帶資料到網站核對，連結標題必須是「保留資料，到網站確認可租搭配」，不可標「前往摘要」或稱資料已可報價。此旗標僅允許查詢未知，不能跳過已確認缺貨。
+
+API實際欄位為 `resourceId`、`remainingQuantity`，舊版本可能是snake_case，兩者都要辨識；缺漏或錯誤回應當作未知，不能當成無限庫存。場次以 `capacitySufficient`、`bookingEnabled` 與 `remainingCapacity` 判斷，不能把「有這個時間」等同足以接待全員。所有查詢只讀、不保留名額；確認報價及付款前後端仍須做最終驗證。選好後改門市、日期、人數、和服或腰帶都須重新核對。
+
 ## 六步資料必須問齊
 
 沿用會員已給的資料，只補缺項。城市、日期、人數並不夠，**沒有姓名、Email、含國碼電話時不得交付完成連結**。不要用登入帳號、token 或虛構值補空白。
@@ -54,7 +64,7 @@ description: 透過 KINU TABI MCP 查詢東京或京都的和服方案、門市�
 
 1. `list_stores`、`list_plans` 可同時查。依城市、門市營業／休業及方案 `storeIds`/`cities` 篩選，展示實際 ID、名稱、人數及 TWD 基本價格；價格不是正式報價。只有一個符合的門市可先列為建議，請會員確認。單筆1～3人；情侶方案首兩位為女生和服、男生和服。第三位與額外費用依回傳方案資料，不能把一個情侶方案算成一人。
 2. 選定門市、日期和人數後，`get_availability(store_id, from_date, to_date, party_size)` 查實際場次；同日查詢兩日期相同。只列可用場次與剩餘量，不虛構slot ID。無場次時請選其他日期／門市，不建立草稿。
-3. `list_kimonos` 與 `get_inventory(store_id,date)` 查款式與當日庫存。AI開啟時 `list_kimonos` 可能回預製試穿素材，因此只有出現在庫存 `kind=KIMONO` 的 `resource_id` 且 `remaining_quantity` 足夠的實際可預約ID才可用；不能把僅預覽款當成可預約商品。以相同資源被選的人數計算所需數量。
+3. `list_kimonos` 與 `get_inventory(store_id,date)` 查款式與當日庫存。AI開啟時 `list_kimonos` 可能回預製試穿素材，因此只有出現在庫存 `kind=KIMONO` 的 `resourceId`（舊版可為 `resource_id`） 且 `remainingQuantity`（舊版可為 `remaining_quantity`） 足夠的實際可預約ID才可用；不能把僅預覽款當成可預約商品。以相同資源被選的人數計算所需數量。
 4. 請每位旅客選角色和和服，展示可用名稱、ID與工具回傳圖片。女生只可選腰帶，男生 `beltId=null`、不提供其他配件。腰帶須同時存在庫存、方案 `includedBeltIds` 或 `optionalBeltIds` 與款式 `outfitPreviews` 等回傳資料可辨識的選項中；無法確認時用基本腰帶 `null`，可到網站調整，不猜ID或價格。
 5. 詢問是否加購室外拍攝，只在方案 `optionalPhotographyOptionIds` 含 `photo-outdoor` 時提供；已內含不重複加價。沒有明確資料就留網站選擇，`photography=false`。不要把棚拍當成可線上加購項目。
 
@@ -79,8 +89,8 @@ description: 透過 KINU TABI MCP 查詢東京或京都的和服方案、門市�
 
 1. 問齊上表並展示摘要，明確取得「將這些資料帶到 KINU TABI 網站」的確認。
 2. 以此 JSON 白名單產生連結：`v:1, planId, city, storeId, date, slot, participants, photography, name, email, phone`。ID 已查到就用真實 ID；無查詢能力則用會員已選的完整方案／門市／和服／腰帶名稱，網站僅精確唯一匹配。`slot` 用查得 ID 或會員指定日本時間 `HH:mm`。`participants` 每位 `{id:"guest_1",role:"FEMALE"或"MALE",kimonoId:"已選款號或完整名稱",beltId:null或已選腰帶}`。日期 `YYYY-MM-DD`；`photography` 必須來自明確回答。不要傳報價、付款狀態、draftId、acceptedPolicy 或憑證。
-3. 有本機 Python 時使用本 skill 的 `scripts/booking_link.py`，從 stdin 傳入確認後的 JSON；它會檢查缺項並產生完整連結。不需要網路或會員憑證。其他可用程式環境使用 `"https://www.jessicakylin.com/booking#kinu=" + encodeURIComponent(JSON.stringify(payload))` 同一格式。禁止把個資放進 query string，也不要經第三方短網址服務。
-4. 以「帶入完整資料，前往摘要確認」作為可點擊連結，保留整個 fragment。提醒此專屬連結包含聯絡資料，不公開分享。說明網站會核對選項並進入第6步；失效／無法唯一匹配的選項會留在對應步驟修正，其他資料保留。不得保證未查名額或庫存。
+3. 有本機 Python 時使用本 skill 的 `scripts/booking_link.py`，從 stdin 傳入確認後的 JSON；它會檢查缺項並以公開GET重新核對庫存和場次後產生連結；不需要會員憑證，但正常核對需要網路。其他可用程式環境也須先完成同等即時核對（缺貨不可產生交付連結；未知只能交付網站核對連結），再使用 `"https://www.jessicakylin.com/booking#kinu=" + encodeURIComponent(JSON.stringify(payload))` 同一格式。禁止把個資放進 query string，也不要經第三方短網址服務。
+4. 以「帶入完整資料，前往摘要確認」作為可點擊連結，保留整個 fragment。提醒此專屬連結包含聯絡資料，不公開分享。說明網站會重新核對選項與當日庫存，全部通過才進入第6步；缺貨或庫存未知停在第3步，失效／無法唯一匹配的選項會留在對應步驟修正，其他資料保留。不得保證未查名額或庫存。
 5. 不可手工編造已保存的 draftId；如果執行環境不能可靠產生完整網址，交付已問齊的完整 JSON 並明確說明連結尚未生成，不把首頁冒充資料帶入成功。
 
 ## 導回網站（雲端草稿保存成功）

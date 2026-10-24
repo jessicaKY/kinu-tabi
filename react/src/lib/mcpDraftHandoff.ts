@@ -1,3 +1,4 @@
+import { stockMessage, type StockRow } from './bookingInventory'
 import { validateParticipants, planCities, type Draft, type Plan, type Kimono, type Belt, type Participant } from './domain'
 
 // A disconnected assistant may transport preferences, never an authenticated draft or quote.
@@ -21,7 +22,7 @@ export function handoffMatch<T extends {id:string;name?:string}>(items:T[],value
   const names=items.filter(item=>item.name===value)
   return names.length===1?names[0]:undefined
 }
-export function resolveBookingHandoff(p:BookingHandoff,plan:Plan,stores:{id:string;name:string;city:string}[],kimonos:Kimono[],belts:Belt[],slots:{id:string;label?:string;startTime?:string;available?:boolean;capacitySufficient?:boolean;bookingEnabled?:boolean}[],today:string):{draft:Draft;step:number;message:string} {
+export function resolveBookingHandoff(p:BookingHandoff,plan:Plan,stores:{id:string;name:string;city:string}[],kimonos:Kimono[],belts:Belt[],slots:{id:string;label?:string;startTime?:string;available?:boolean;capacitySufficient?:boolean;bookingEnabled?:boolean}[],today:string,inventory:StockRow[]|null=null):{draft:Draft;step:number;message:string} {
   const store=handoffMatch(stores.filter(s=>s.city.toLowerCase()===p.city&&planCities(plan).includes(p.city)&&(!plan.storeIds||plan.storeIds.includes(s.id))),p.storeId)
   const candidates=slots.filter(s=>s.available!==false&&s.capacitySufficient!==false&&s.bookingEnabled!==false&&(s.id===p.slot||s.label===p.slot||s.startTime===p.slot||s.startTime?.slice(11,16)===p.slot))
   const slot=candidates.length===1?candidates[0]:undefined
@@ -31,9 +32,10 @@ export function resolveBookingHandoff(p:BookingHandoff,plan:Plan,stores:{id:stri
   if(plan.id!==handoffMatch([plan],p.planId)?.id||!store||p.participants.length<(plan.kind==='COUPLE'?2:1))step=0
   else if(p.date<today||!slot)step=1
   else if(participants.some((person,i)=>!person.kimonoId||(p.participants[i].beltId&&!person.beltId))||(plan.kind==='COUPLE'&&(participants[0].role!=='FEMALE'||participants[1].role!=='MALE')))step=2
+  else if(stockMessage(participants,inventory,kimonos,belts,plan))step=2
   else if(p.photography&&!plan.includedPhotographyOptionIds?.includes('photo-outdoor')&&!plan.optionalPhotographyOptionIds?.includes('photo-outdoor'))step=3
   const draft:Draft={planId:plan.id,city:p.city,storeId:store?.id??'',date:p.date,slot:slot?.id??'',participants,photography:p.photography&&(!!plan.includedPhotographyOptionIds?.includes('photo-outdoor')||!!plan.optionalPhotographyOptionIds?.includes('photo-outdoor')),name:p.name,email:p.email,phone:p.phone,acceptedPolicy:false}
-  return {draft,step,message:step===5?'已帶入對話中的完整預約資料，請確認摘要與取消政策，再取得正式報價。尚未保留名額或成立預約。':'已保留對話中的搭配與聯絡資料；部分選項目前無法核實，請從此步驟修正，再確認摘要。'}
+  return {draft,step,message:step===2&&stockMessage(participants,inventory,kimonos,belts,plan)?stockMessage(participants,inventory,kimonos,belts,plan):step===5?'已帶入對話中的完整預約資料，請確認摘要與取消政策，再取得正式報價。尚未保留名額或成立預約。':'已保留對話中的搭配與聯絡資料；部分選項目前無法核實，請從此步驟修正，再確認摘要。'}
 }
 
 // Only a successful, owned draft response can enter review; policies stay unchecked.

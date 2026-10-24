@@ -26,7 +26,7 @@ const plan={id:draft.planId,name:'情侶',city:'kyoto',kind:'COUPLE' as const,ro
 const stores=[{id:draft.storeId,name:'京都',city:'kyoto'}]
 const kimonos=[{id:'female',name:'紅花和服',gender:'FEMALE' as const,color:'red',imageUrl:null},{id:'male',name:'男生和服',gender:'MALE' as const,color:'black',imageUrl:null}]
 const slots=[{id:'actual-slot',startTime:'2026-10-31T10:00:00+09:00',available:true}]
-const resolve=(p=payload,available=slots)=>resolveBookingHandoff(parseBookingHandoff(JSON.stringify(p)),plan,stores,kimonos,[],available,'2026-10-24')
+const resolve=(p=payload,available=slots)=>resolveBookingHandoff(parseBookingHandoff(JSON.stringify(p)),plan,stores,kimonos,[],available,'2026-10-24',[{kind:'KIMONO',resourceId:'female',remainingQuantity:1},{kind:'KIMONO',resourceId:'male',remainingQuantity:1}])
 describe('Disconnected assistant full six-step handoff',()=>{
  it('requires every contact field, per-person selection and explicit photography choice',()=>{
   for(const key of ['name','email','phone','storeId','slot','photography'])expect(()=>parseBookingHandoff(JSON.stringify({...payload,[key]:undefined}))).toThrow()
@@ -50,5 +50,14 @@ describe('Disconnected assistant full six-step handoff',()=>{
  })
  it('rejects impossible dates, invalid email, duplicate/additional people and male accessories',()=>{
   for(const bad of [{date:'2026-02-31'},{email:'invalid'},{participants:Array(4).fill(payload.participants[0])},{participants:[{...payload.participants[1],beltId:'belt'}]}])expect(()=>parseBookingHandoff(JSON.stringify({...payload,...bad}))).toThrow()
+ })
+})
+
+describe('Handoff live stock gate',()=>{
+ it('keeps all contact and chosen data at step three when stock is missing or unknown',()=>{
+  for(const inventory of [null,[],[{kind:'KIMONO',resourceId:'female',remainingQuantity:0},{kind:'KIMONO',resourceId:'male',remainingQuantity:1}]]){
+   const result=resolveBookingHandoff(parseBookingHandoff(JSON.stringify(payload)),plan,stores,kimonos,[],slots,'2026-10-24',inventory)
+   expect(result.step).toBe(2);expect(result.draft.name).toBe(draft.name);expect(result.draft.email).toBe(draft.email);expect(result.draft.phone).toBe(draft.phone);expect(result.draft.participants.map(p=>p.kimonoId)).toEqual(['female','male']);expect(result.draft.acceptedPolicy).toBe(false)
+  }
  })
 })
