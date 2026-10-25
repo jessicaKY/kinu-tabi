@@ -1,0 +1,110 @@
+[
+  {
+    "storeId": "store-tokyo-asakusa",
+    "itemType": "kimono",
+    "itemId": "kimono-female-01",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-tokyo-asakusa",
+    "itemType": "kimono",
+    "itemId": "kimono-female-02",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-tokyo-asakusa",
+    "itemType": "kimono",
+    "itemId": "kimono-female-03",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-tokyo-asakusa",
+    "itemType": "kimono",
+    "itemId": "kimono-male-01",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-tokyo-asakusa",
+    "itemType": "kimono",
+    "itemId": "kimono-male-02",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-tokyo-asakusa",
+    "itemType": "kimono",
+    "itemId": "kimono-male-03",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-tokyo-asakusa",
+    "itemType": "belt",
+    "itemId": "belt-ivory",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-tokyo-asakusa",
+    "itemType": "belt",
+    "itemId": "belt-red",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-tokyo-asakusa",
+    "itemType": "belt",
+    "itemId": "belt-green",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-kyoto-gion",
+    "itemType": "kimono",
+    "itemId": "kimono-female-01",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-kyoto-gion",
+    "itemType": "kimono",
+    "itemId": "kimono-female-02",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-kyoto-gion",
+    "itemType": "kimono",
+    "itemId": "kimono-female-03",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-kyoto-gion",
+    "itemType": "kimono",
+    "itemId": "kimono-male-01",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-kyoto-gion",
+    "itemType": "kimono",
+    "itemId": "kimono-male-02",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-kyoto-gion",
+    "itemType": "kimono",
+    "itemId": "kimono-male-03",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-kyoto-gion",
+    "itemType": "belt",
+    "itemId": "belt-ivory",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-kyoto-gion",
+    "itemType": "belt",
+    "itemId": "belt-red",
+    "quantity": 3
+  },
+  {
+    "storeId": "store-kyoto-gion",
+    "itemType": "belt",
+    "itemId": "belt-green",
+    "quantity": 3
+  }
+]

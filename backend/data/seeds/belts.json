@@ -1,0 +1,26 @@
+[
+  {
+    "id": "belt-ivory",
+    "name": "米白織紋造型腰帶",
+    "color": "米白",
+    "imageUrl": null,
+    "isActive": true,
+    "priceTwd": 300
+  },
+  {
+    "id": "belt-red",
+    "name": "朱紅花紋造型腰帶",
+    "color": "朱紅",
+    "imageUrl": null,
+    "isActive": true,
+    "priceTwd": 300
+  },
+  {
+    "id": "belt-green",
+    "name": "若草綠造型腰帶",
+    "color": "若草綠",
+    "imageUrl": null,
+    "isActive": true,
+    "priceTwd": 300
+  }
+]

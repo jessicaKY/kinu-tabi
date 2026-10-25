@@ -1,0 +1,121 @@
+[
+  {
+    "id": "plan-classic",
+    "name": "經典和服方案",
+    "kind": "SINGLE",
+    "description": "單人和服體驗，依到店日期選擇款式，不含攝影。",
+    "participantCount": 1,
+    "kimonoCount": 1,
+    "maxParticipants": 3,
+    "currency": "TWD",
+    "taxIncluded": true,
+    "pricingUnit": "PER_PACKAGE",
+    "storeIds": [
+      "store-tokyo-asakusa",
+      "store-kyoto-gion"
+    ],
+    "includedServices": [
+      "和服租借",
+      "基本穿著所需腰帶",
+      "門市著裝協助"
+    ],
+    "includedBeltIds": [],
+    "includedPhotographyOptionIds": [],
+    "optionalBeltIds": [
+      "belt-ivory",
+      "belt-red",
+      "belt-green"
+    ],
+    "optionalPhotographyOptionIds": [
+      "photo-none",
+      "photo-outdoor"
+    ],
+    "imageUrl": "/assets/kimono-portrait.jpg",
+    "isActive": true,
+    "sortOrder": 1,
+    "isDemo": true,
+    "sourceUrl": "https://ewha-yifu.com/shops/asakusa/kimono-planlist/",
+    "sourceNote": "參考梨花和服的服務分類；名稱、固定價格與攝影規格為 KINU TABI 作業示範設定，非梨花官方報價。",
+    "priceTwd": 12000,
+    "additionalGuestPriceTwd": 7000
+  },
+  {
+    "id": "plan-couple",
+    "name": "情侶和服方案",
+    "kind": "COUPLE",
+    "description": "兩人的和服散策體驗，包含女生與男生各一件和服，不含攝影。",
+    "participantCount": 2,
+    "kimonoCount": 2,
+    "maxParticipants": 3,
+    "currency": "TWD",
+    "taxIncluded": true,
+    "pricingUnit": "PER_PACKAGE",
+    "storeIds": [
+      "store-tokyo-asakusa",
+      "store-kyoto-gion"
+    ],
+    "includedServices": [
+      "和服租借",
+      "基本穿著所需腰帶",
+      "門市著裝協助"
+    ],
+    "includedBeltIds": [],
+    "includedPhotographyOptionIds": [],
+    "optionalBeltIds": [
+      "belt-ivory",
+      "belt-red",
+      "belt-green"
+    ],
+    "optionalPhotographyOptionIds": [
+      "photo-none",
+      "photo-outdoor"
+    ],
+    "imageUrl": "/assets/kimono-couple.jpg",
+    "isActive": true,
+    "sortOrder": 2,
+    "isDemo": true,
+    "sourceUrl": "https://ewha-yifu.com/shops/asakusa/kimono-planlist/",
+    "sourceNote": "參考梨花和服的服務分類；名稱、固定價格與攝影規格為 KINU TABI 作業示範設定，非梨花官方報價。",
+    "priceTwd": 22000,
+    "additionalGuestPriceTwd": 7000
+  },
+  {
+    "id": "plan-outdoor",
+    "name": "和服外拍方案",
+    "kind": "SINGLE",
+    "description": "單人和服體驗，包含一場 30 分鐘室外拍攝與 20 張照片。",
+    "participantCount": 1,
+    "kimonoCount": 1,
+    "maxParticipants": 3,
+    "currency": "TWD",
+    "taxIncluded": true,
+    "pricingUnit": "PER_PACKAGE",
+    "storeIds": [
+      "store-tokyo-asakusa",
+      "store-kyoto-gion"
+    ],
+    "includedServices": [
+      "和服租借",
+      "基本穿著所需腰帶",
+      "門市著裝協助"
+    ],
+    "includedBeltIds": [],
+    "includedPhotographyOptionIds": [
+      "photo-outdoor"
+    ],
+    "optionalBeltIds": [
+      "belt-ivory",
+      "belt-red",
+      "belt-green"
+    ],
+    "optionalPhotographyOptionIds": [],
+    "imageUrl": "/assets/kimono-red.jpg",
+    "isActive": true,
+    "sortOrder": 3,
+    "isDemo": true,
+    "sourceUrl": "https://ewha-yifu.com/shops/asakusa/kimono-planlist/",
+    "sourceNote": "參考梨花和服的服務分類；名稱、固定價格與攝影規格為 KINU TABI 作業示範設定，非梨花官方報價。",
+    "priceTwd": 15000,
+    "additionalGuestPriceTwd": 7000
+  }
+]

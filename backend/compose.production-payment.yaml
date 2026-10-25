@@ -1,0 +1,13 @@
+# Optional production credentials. Keep TAPPAY_ENVIRONMENT=sandbox until approved.
+# Use together with compose.yaml AND compose.try-on.yaml; never on its own.
+services:
+  api:
+    environment:
+      TAPPAY_PRODUCTION_PARTNER_KEY: ${TAPPAY_PRODUCTION_PARTNER_KEY:-}
+      TAPPAY_PRODUCTION_MERCHANT_ID: ${TAPPAY_PRODUCTION_MERCHANT_ID:-}
+      TAPPAY_PRODUCTION_READY: ${TAPPAY_PRODUCTION_READY:-false}
+  payment-reconcile:
+    environment:
+      TAPPAY_PRODUCTION_PARTNER_KEY: ${TAPPAY_PRODUCTION_PARTNER_KEY:-}
+      TAPPAY_PRODUCTION_MERCHANT_ID: ${TAPPAY_PRODUCTION_MERCHANT_ID:-}
+      TAPPAY_PRODUCTION_READY: ${TAPPAY_PRODUCTION_READY:-false}

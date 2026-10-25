@@ -1,0 +1,37 @@
+{
+  "userConfirmed": true,
+  "mode": "INDEPENDENT_NEW_STOCK",
+  "decision": "東京、京都每款腰帶各一條，共六條；不移轉既有腰帶庫存",
+  "stock": [
+    {
+      "storeId": "store-tokyo-asakusa",
+      "beltId": "belt-olive-202610-f1",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-tokyo-asakusa",
+      "beltId": "belt-lavender-blue-202610-f2",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-tokyo-asakusa",
+      "beltId": "belt-mauve-202610-f3",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-kyoto-gion",
+      "beltId": "belt-olive-202610-f1",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-kyoto-gion",
+      "beltId": "belt-lavender-blue-202610-f2",
+      "quantity": 1
+    },
+    {
+      "storeId": "store-kyoto-gion",
+      "beltId": "belt-mauve-202610-f3",
+      "quantity": 1
+    }
+  ]
+}

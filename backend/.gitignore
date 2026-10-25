@@ -1,0 +1,8 @@
+.env
+.venv/
+.venv-try-on/
+data/try-on-private/
+__pycache__/
+*.pyc
+.DS_Store
+data/retention/

@@ -1,0 +1,59 @@
+# Local private media and Google credentials; combine with compose.yaml.
+x-try-on-environment: &try-on-environment
+  TRY_ON_ENABLED: "true"
+  GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:?Set GOOGLE_CLOUD_PROJECT}
+  GOOGLE_CLOUD_LOCATION: ${GOOGLE_CLOUD_LOCATION:-us-central1}
+  GOOGLE_APPLICATION_CREDENTIALS: /app/data/try-on-private/credentials/google-adc.json
+  TRY_ON_MEDIA_SECRET: ${TRY_ON_MEDIA_SECRET:?Set TRY_ON_MEDIA_SECRET}
+  TRY_ON_PUBLIC_BASE_URL: ${TRY_ON_PUBLIC_BASE_URL:-http://127.0.0.1:8000}
+  TRY_ON_DIRECTORY: /app/data/try-on-private
+  TRY_ON_ASSET_DIRECTORY: /app/data/try-on-assets
+
+services:
+  api:
+    environment:
+      <<: *try-on-environment
+      MCP_ENABLED: ${MCP_ENABLED:-false}
+      MCP_PUBLIC_ENDPOINT: ${MCP_PUBLIC_ENDPOINT:-http://127.0.0.1:8001/mcp}
+    volumes:
+      - ./data/try-on-private:/app/data/try-on-private
+      - ./data/try-on-assets:/app/data/try-on-assets:ro
+  mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.mcp
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      MCP_API_BASE_URL: http://api:8000
+    ports:
+      - "127.0.0.1:${MCP_PORT:-8001}:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  lifecycle-worker:
+    environment:
+      TRY_ON_DIRECTORY: /app/data/try-on-private
+    volumes:
+      - ./data/try-on-private:/app/data/try-on-private
+  try-on-worker:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "app.try_on_worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      <<: *try-on-environment
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - ./data/try-on-private:/app/data/try-on-private
+      - ./data/try-on-assets:/app/data/try-on-assets:ro

@@ -1,0 +1,118 @@
+name: kinu-tabi-local
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    build: .
+    profiles: [tools]
+    volumes:
+      - ./data/seeds:/app/data/seeds:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FIREBASE_PROJECT_ID: kinu-tabi-aa353
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  api:
+    build: .
+    restart: unless-stopped
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    volumes:
+      - ./data/retention:/app/data/retention
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FIREBASE_PROJECT_ID: kinu-tabi-aa353
+      FIREBASE_WEB_API_KEY: ${FIREBASE_WEB_API_KEY:-}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      VOUCHER_SIGNING_SECRET: ${VOUCHER_SIGNING_SECRET:-}
+      TAPPAY_PARTNER_KEY: ${TAPPAY_PARTNER_KEY:-}
+      TAPPAY_MERCHANT_ID: ${TAPPAY_MERCHANT_ID:-}
+      TAPPAY_ENABLED: ${TAPPAY_ENABLED:-false}
+      TAPPAY_ENVIRONMENT: ${TAPPAY_ENVIRONMENT:-sandbox}
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  hold-expiry:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "app.expire_holds", "--loop"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  payment-reconcile:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "app.reconcile_payments"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TAPPAY_PARTNER_KEY: ${TAPPAY_PARTNER_KEY:-}
+      TAPPAY_MERCHANT_ID: ${TAPPAY_MERCHANT_ID:-}
+      TAPPAY_ENABLED: ${TAPPAY_ENABLED:-false}
+      TAPPAY_ENVIRONMENT: ${TAPPAY_ENVIRONMENT:-sandbox}
+  lifecycle-worker:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "app.lifecycle_worker"]
+    volumes:
+      - ./data/retention:/app/data/retention
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      WEB_BASE_URL: ${WEB_BASE_URL:-http://127.0.0.1:5173}
+volumes:
+  postgres_data:
+

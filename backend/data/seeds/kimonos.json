@@ -1,0 +1,50 @@
+[
+  {
+    "id": "kimono-female-01",
+    "name": "櫻粉花紋和服",
+    "gender": "FEMALE",
+    "color": "櫻粉",
+    "imageUrl": null,
+    "isActive": true
+  },
+  {
+    "id": "kimono-female-02",
+    "name": "朱紅花紋和服",
+    "gender": "FEMALE",
+    "color": "朱紅",
+    "imageUrl": null,
+    "isActive": true
+  },
+  {
+    "id": "kimono-female-03",
+    "name": "米白花紋和服",
+    "gender": "FEMALE",
+    "color": "米白",
+    "imageUrl": null,
+    "isActive": true
+  },
+  {
+    "id": "kimono-male-01",
+    "name": "深藍素雅和服",
+    "gender": "MALE",
+    "color": "深藍",
+    "imageUrl": null,
+    "isActive": true
+  },
+  {
+    "id": "kimono-male-02",
+    "name": "墨灰素雅和服",
+    "gender": "MALE",
+    "color": "墨灰",
+    "imageUrl": null,
+    "isActive": true
+  },
+  {
+    "id": "kimono-male-03",
+    "name": "茶棕素雅和服",
+    "gender": "MALE",
+    "color": "茶棕",
+    "imageUrl": null,
+    "isActive": true
+  }
+]

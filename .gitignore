@@ -6,3 +6,23 @@ __pycache__/
 /scripts/build_srs_brief_docx.py
 
 /kinu-tabi-Spec/
+
+# Private runtime, credentials, local backups and generated reports
+**/.env
+**/.env.*
+!**/.env.example
+**/.venv*/
+**/__pycache__/
+**/*.pyc
+/backend/backups/
+/backend/data/try-on-private/
+/backend/data/retention/
+/backend/data/acceptance-snapshots/
+/mcp-preview/runtime/
+**/*.sqlite
+**/*.sqlite-*
+**/*.pem
+**/*-private.json
+**/preview-background*
+**/preview-autostart.lock
+**/preview-address.json
