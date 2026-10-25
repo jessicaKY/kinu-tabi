@@ -1,0 +1,44 @@
+{
+  "production": "1.3.5",
+  "candidate": "2.0.0-rc.1",
+  "nextProduction": "2.0.0",
+  "productionPromotionApproved": false,
+  "sourceCommit": "bd7611f8747c3bda9a3f14243c0f8c455805bbb7",
+  "baselineCommit": "42c58caabcd5cf6d1a472569b695023c05fb3c86",
+  "formalFrontendCommit": "593764328e1d8fde63d3507467bb1aee2e1f2074",
+  "formalDownloadSha256": "04c698c7a4d2cc4e6a5cd78317390ab1cd4b83dbac36ba7fd6b71ffc44928e54",
+  "installedPluginVersion": "1.3.5",
+  "previewUrl": "https://kinu-tabi-picker-preview-231806797310.asia-east1.run.app",
+  "mcpEndpoint": "https://kinu-tabi-picker-preview-231806797310.asia-east1.run.app/mcp",
+  "deployment": {
+    "version": "2.0.0-rc.1",
+    "service": "kinu-tabi-picker-preview",
+    "revision": "kinu-tabi-picker-preview-rc1-bd7611f",
+    "traffic": [
+      {
+        "latestRevision": true,
+        "percent": 100,
+        "revisionName": "kinu-tabi-picker-preview-rc1-bd7611f"
+      }
+    ],
+    "image": "asia-east1-docker.pkg.dev/project-b089868a-2341-4678-b6d/kinu-mcp-test/transport@sha256:1db2ccce3e84427649183775f398ddbf765a2fba4c962eeebe110db437803b9d",
+    "formalVersion": "1.3.5",
+    "formalUnchanged": true,
+    "formalSnapshotSha256": "8a98a25a2b264e42eae6a7d588a62f27d8ededa6f55808f694a927a2262a978d"
+  },
+  "remoteContractPassed": true,
+  "remoteBrowserSelectionWaitPassed": true,
+  "userFullSixStepAcceptance": "pending",
+  "imageBuildCount": 1,
+  "cloudBuildSubmitFailedBeforeBuild": true,
+  "previewPackageSha256": "c35fa56a22b73839894fda352a6a9b9f35ba1b4539386de0ab6845578bf589bc",
+  "preservedFunctionEvidence": "Native desktop same-conversation selection acceptance previously passed; six-step/date/stock logic unchanged and reused",
+  "thisReleaseEvidence": "Public RC1 browser shows all 3 actual images; two female choices confirmed through waiting MCP call; date=2026-12-25 time=09:00 JST; fresh stock and capacity confirmed; no hold/booking",
+  "originalPluginAndLayoutUnchanged": true,
+  "rollbackRehearsal": "Installed 30 files, marketplace 27 files and KINU-only config restore verified in temporary directories; frozen ZIP verified; exact live 1.3.5 spec/image preserved; official activation not replayed on live client",
+  "gitRefs": {
+    "baseline": "backup/plugin-1.3.5-20261025",
+    "deployedSource": "deploy/2.0.0-rc.1"
+  },
+  "initialCurrentThreadConnectionCache": "Old local stdio handle remains in current conversation; separate preview config now remote; reopen Codex and new conversation before user test"
+}
