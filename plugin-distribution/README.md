@@ -1,14 +1,34 @@
-# KINU TABI 小幫手 2.0.0
+# KINU TABI 小幫手 2.0.1
 
-1. 解壓縮，使用Codex開啟kinu-tabi-codex資料夾。
-2. 將官網AI小幫手頁的「複製安裝指令」貼進Codex，讓它設定公開選款連線；保留其他設定。第一次依提示信任此專案。看圖選款不需要會員token。
-3. 設定完成後完全關閉再開啟Codex，建立新對話，說「我想預約和服體驗」。小幫手先介紹全部門市與方案，接著依六步詢問。
-4. 第3步開啟小幫手提供的專用選款頁，替每位旅客選款、女生可換腰帶。按「確認搭配並送回原對話」後，等待中的原對話會接續，不用複製貼上或再傳訊息。
-5. 完成攝影、聯絡資料及摘要確認後，回官網核對資料、取得正式報價並自行付款。選款與草稿都不保留庫存或名額。
+本次是會員連線與官網 Google 試穿指引修正；公開 MCP 服務仍回報 2.0.0。原六步預約、公開看圖選款及網站確認付款維持原流程。
 
-本套件保留原Plugin與會員連線。需要會員專屬功能時，先在官網右側管理本人token，再將mcp.json內REPLACE_WITH_YOUR_PRIVATE_TOKEN換成本人token，保留Bearer和空格。只存於本機，不貼進對話、截圖或分享已設定資料夾。原會員API、六步、JST日期／同日時段、12個月窗口與庫存檢查不變；每次AI生成仍需獨立明確確認。
+## 公開查詢與看圖選款：不需 token
 
-若需安裝Plugin，可在本資料夾執行codex plugin marketplace add .，再執行codex plugin add kinu-tabi@kinu-tabi-local。這是同一個KINU TABI Plugin的2.0.0版本，不是kinu_tabi_preview測試連線。設定或版本更新後重開Codex及新對話載入。
+1. 解壓縮，用 Codex 開啟 `kinu-tabi-codex` 資料夾。
+2. 將官網「複製安裝指令」貼進 Codex，設定公開連線。保留其他設定，第一次依提示信任此專案。
+3. 完全關閉再開啟 Codex，建立新對話，說「幫我查京都和服方案」或「我想看圖選款」。
+4. 選款頁確認後，同一對話接續六步；正式報價與付款回官網完成。查詢、選款與草稿不保留庫存或名額。
 
-安裝用指令（可整段交給Codex執行）：
-請保留所有既有設定，將公開MCP「kinu-tabi-catalog」新增或更新為Streamable HTTP，網址https://kinu-tabi-mcp-test-231806797310.asia-east1.run.app/catalog/mcp，startup_timeout_sec=25、tool_timeout_sec=70。確認服務回報2.0.0。不要把會員憑證貼入對話；完成後提醒我重開Codex建立新對話，並依本資料夾AGENTS.md接續六步。
+## 會員草稿、照片與官網 Google 試穿：需要本人 token
+
+1. 沿用官網已建立的有效 token，不用為更新套件重建。
+2. 在本機開啟 `mcp.json`，找到 `kinu-tabi → headers → Authorization`，只將 `REPLACE_WITH_YOUR_PRIVATE_TOKEN` 換成本人 token，保留 `Bearer ` 和一個空格。不要修改公開連線 `kinu-tabi-catalog`。
+3. 用 Codex 開啟此資料夾，請它執行以下三行。設定程式需要 Python 3.11 以上；只在本機讀取 token，不會印出或重建 token。
+
+```sh
+codex plugin marketplace add .
+codex plugin add kinu-tabi@kinu-tabi-local
+python3 scripts/setup_member.py
+```
+
+4. 完全關閉再開啟 Codex，建立新對話，先說：
+
+> 只檢查 KINU TABI 會員 MCP 的 connection_status 與官網 Google 試穿工具。不要上傳照片、不要生圖、不要重建 token，也不要改用 ImageGen。
+
+必須實際看到 `connection_status` 成功、`tryOnAvailable=true`，並有照片上傳／檢查、`create_try_on`、`get_try_on_result` 等會員工具，才算連線完成。套件安裝成功或 token 格式正確，都不是連線成功證據。
+
+`setup_member.py` 建立 `kinu-tabi-member` 會員連線，由本機 helper 讀取同一份 `mcp.json` 的 token。只停用會重複啟動的套件會員入口，以及存在時的舊 `kinu-tabi-cloud` 入口；公開選款、其他 MCP、既有 Plugin 與其設定保持原樣。寫入前保留權限 600 的設定回復點；不把 token 寫進聊天或新增到 Codex 主設定。
+
+需要更新 token 時，在本機同一個 `mcp.json` 修改，重新載入連線。資料夾搬家後，在新位置重新執行上述設定。不要分享已填 token 的資料夾。
+
+官網 AI 試穿只需網站會員登入；在 Codex 呼叫會員試穿才需 MCP token。MCP 生成額度與網站分開，圖片當天日本午夜到期。上傳前另需本人照片處理同意；每次生成先展示實際人物／和服素材、目的與張數並取得確認。工具不可用時停止試穿，不能自動改用 ImageGen。
