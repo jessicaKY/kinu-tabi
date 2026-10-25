@@ -1,0 +1,19 @@
+{
+  "name": "kinu-tabi-preview-local",
+  "interface": {
+    "displayName": "KINU TABI 獨立測試版"
+  },
+  "plugins": [
+    {
+      "name": "kinu-tabi-preview",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "INSTALLED_BY_DEFAULT"
+      },
+      "category": "Travel"
+    }
+  ]
+}

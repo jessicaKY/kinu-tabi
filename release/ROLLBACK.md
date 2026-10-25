@@ -6,7 +6,7 @@
 |獨立測試服務、獨立測試套件|2.0.0-rc.1|
 |未來正式版|2.0.0，使用者完整測試核准前不發布|
 
-Git標籤backup/plugin-1.3.5-20261025保存全專案可分發來源與原ZIP；v2.0.0-rc.1保存候選。backend首次納入同一Git來源，私人.env、會員token、使用者資料、登入設定及操作備份不推送。原服務的精確可執行回復點是release/baselines/plugin-1.3.5.json內鎖定的image digest及Cloud Run revision；不能拿新版重新建置聲稱是原版。
+Git標籤backup/plugin-1.3.5-20261025保存全專案可分發來源與原ZIP；v2.0.0-rc.1保存初始候選，deploy/2.0.0-rc.1鎖定實際部署來源。backend首次納入同一Git來源，私人.env、會員token、使用者資料、登入設定及操作備份不推送。原服務的精確可執行回復點是release/baselines/plugin-1.3.5.json內鎖定的image digest及Cloud Run revision；不能拿新版重新建置聲稱是原版。
 
 私人備份目錄：`/Users/jessicalin/codex/week19/backups/mcp-1.3.5-rollback-20261025`，權限700，檔案600。含已安裝Plugin、原marketplace來源、下載ZIP、原Codex設定及正式服務設定；雜湊在private-backup-manifest.json。此目錄不能加入Git或分享。
 

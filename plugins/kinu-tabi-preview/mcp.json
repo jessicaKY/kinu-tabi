@@ -1,7 +1,8 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "kinu_tabi_preview": {
-      "type": "http",
+      "type": "streamable-http",
       "url": "https://kinu-tabi-picker-preview-231806797310.asia-east1.run.app/mcp"
     }
   }
