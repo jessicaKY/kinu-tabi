@@ -112,9 +112,9 @@ async function copySetup(){try{await navigator.clipboard.writeText(setupInstruct
 const backend=useBackend();const auth=useAuth();const metadata=usePrivateResource<{valid?:boolean;expiresAt?:string}>('/api/account/mcp-token',{});const metadataPending=metadata.loading||(!metadata.error&&metadata.data.valid===undefined);const[secret,setSecret]=useState('');const[message,setMessage]=useState('');const[action,setAction]=useState<'create'|'rotate'|'revoke'|null>(null);const[busy,setBusy]=useState(false);useEffect(()=>{setSecret('');setAction(null)},[auth.user?.uid]);async function submit(){setBusy(true);try{if(!auth.user?.emailVerified)throw new Error('請先完成 Email 驗證。');const path='/api/account/mcp-token'+(action==='rotate'?'/rotate':'');const value=unwrap(await request<{token?:string}>(path,{method:action==='revoke'?'DELETE':'POST',token:await auth.token(),body:{confirmed:true}}));setSecret(value.token??'');metadata.reload();setAction(null);setMessage(action==='revoke'?'已撤銷 token。':'新 token 只顯示這一次，請妥善保存。')}catch(e){setMessage((e as Error).message)}finally{setBusy(false)}}return <Container><PageHeading eyebrow="CONNECT YOUR AI ASSISTANT" title={t("連接自己的 AI 小幫手")} description={t("KINU TABI 2.0.3：讓小幫手介紹門市與方案、帶你看圖選款。完成六步後，回官網確認資料、取得報價與付款。")}/><AccountNav/><MemberNotice/><div className="group/mcp grid items-start gap-6 md:grid-cols-2 [&:not(:has(details[open]))]:items-stretch">
 <Panel className="flex min-w-0 flex-col">
   <h2 className="font-serif text-[21px] font-medium leading-normal">{t('不需 token')}</h2>
-  <h3 className="mb-6 mt-2 text-balance font-serif text-[28px] font-medium leading-normal">{t('公開功能下載使用區')}</h3>
+  <h3 className="mb-6 mt-2 text-balance font-serif text-[28px] font-medium leading-normal">{t('下載與使用小幫手')}</h3>
   <div className="space-y-3 text-sm leading-8 text-muted">
-    <p className="text-ink">{t('僅供查詢與看圖選款')}</p>
+    <p className="text-ink">{t('查詢資訊與協助預約')}</p>
     <p>{t('查詢門市、方案、和服、庫存、可預約時段，以及看圖選款。')}</p>
     <p>{t('此連線不會完成預約；正式預約須回官網確認與付款。')}</p>
   </div>
@@ -139,7 +139,7 @@ const backend=useBackend();const auth=useAuth();const metadata=usePrivateResourc
 </Panel>
 <Panel className="flex min-w-0 flex-col">
   <h2 className="font-serif text-[21px] font-medium leading-normal">{t('需要 token')}</h2>
-  <h3 className="mb-6 mt-2 text-balance font-serif text-[28px] font-medium leading-normal">{t('會員功能 token 管理區')}</h3>
+  <h3 className="mb-6 mt-2 text-balance font-serif text-[28px] font-medium leading-normal">{t('設定與管理小幫手 token')}</h3>
   <div className="space-y-3 text-sm leading-8 text-muted">
     <p className="text-ink">{t('啟用外部 AI 的會員功能')}</p>
     <p>{t('存取本人預約草稿、上傳與管理 MCP 照片、生成 AI 試穿及查詢生成額度。')}</p>
