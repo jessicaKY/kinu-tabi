@@ -1,0 +1,7 @@
+{
+  "version": "2.0.0-rc.1",
+  "productionVersion": "1.3.5",
+  "nextProductionVersion": "2.0.0",
+  "role": "isolated-preview",
+  "productionPromotionApproved": false
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kinu_tabi_preview": {
+      "type": "http",
+      "url": "https://kinu-tabi-picker-preview-231806797310.asia-east1.run.app/mcp"
+    }
+  }
+}

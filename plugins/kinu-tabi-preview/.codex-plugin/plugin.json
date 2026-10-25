@@ -1,0 +1,19 @@
+{
+  "name": "kinu-tabi-preview",
+  "version": "2.0.0-rc.1",
+  "description": "KINU TABI 獨立互動選款測試；正式版維持1.3.5",
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json",
+  "interface": {
+    "displayName": "KINU TABI 測試版 2.0.0-rc.1",
+    "shortDescription": "看圖逐人選款，確認後由MCP自動接續原對話",
+    "developerName": "KINU TABI",
+    "category": "Travel",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://www.jessicakylin.com",
+    "privacyPolicyURL": "https://www.jessicakylin.com/privacy",
+    "termsOfServiceURL": "https://www.jessicakylin.com/terms"
+  }
+}

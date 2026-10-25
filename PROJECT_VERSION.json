@@ -1,8 +1,8 @@
 {
   "production": "1.3.5",
-  "candidate": null,
-  "nextProduction": null,
+  "candidate": "2.0.0-rc.1",
+  "nextProduction": "2.0.0",
   "publicationApproved": false,
-  "role": "verified rollback baseline snapshot",
+  "deploymentScope": "isolated-preview-only",
   "formalMcpRevision": "kinu-tabi-mcp-test-catalog134"
 }
