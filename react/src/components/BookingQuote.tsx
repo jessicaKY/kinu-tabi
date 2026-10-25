@@ -22,7 +22,7 @@ export function BookingQuote({ accessNotice, authAction, quote, expired, failed,
     ? ready ? '正在前往付款…' : '取得報價中…'
     : ready ? '確認報價並前往付款' : expired || failed ? '重新取得正式報價' : '取得正式報價'
 
-  return <section aria-label={t("正式報價與確認")} aria-busy={busy} className="border-t border-line pt-6">
+  return <section aria-label={t("正式報價與確認")} aria-busy={busy} className="border-t border-line pt-6 [&>p]:text-right">
     <div aria-live="polite" aria-atomic="true">
       {t(ready ? <>
         {t(!!quote.lineItems?.length && <dl className="mb-5 space-y-3 border-b border-line pb-5 text-sm">
