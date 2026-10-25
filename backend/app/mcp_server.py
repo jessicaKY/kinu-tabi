@@ -24,7 +24,7 @@ def build_app(api_base=None, transport=None):
         'Use only this member token. Never request a token in chat. Photo upload requires explicit human processing consent; '
         'each create_try_on requires separate human approval. prepare_member_photo_upload gives a one-use raw PUT URL: '
         'the client uploads the selected local image directly, then validates. Never put photo bytes in tool arguments. '
-        'Poll existing jobs, never repeat an uncertain generation. Daily MCP limit 3, Japan midnight expiry. '
+        'Poll existing jobs, never repeat an uncertain generation. Daily MCP limit 3, Japan midnight expiry. Signed image URLs last at most five minutes; refresh only the same job. A native tool image is not proof of final chat delivery; present it or open the same result in the browser and verify. '
         'Results and drafts do not reserve inventory. Query stores, plans, stock and slots; '
         'draft creation requires human confirmation. Return its website URL for policy review and payment. '
         'Never pay, hold, cancel or refund through MCP. Do not offer scene generation or independent belts.'))
@@ -61,7 +61,9 @@ def build_app(api_base=None, transport=None):
     @mcp.tool(annotations=read)
     async def list_kimonos(ctx: Context) -> list[dict]:
         """Read garment IDs and images. With AI disabled, return active bookable catalog items.
-        With AI enabled, return approved Try-On references. No generation or reservation.
+        With AI enabled, outfitPreviews contains the actual paired kimono/belt imageUrl and sha256.
+        Female basic belt uses beltId=null; optional belts use their returned ID. Present that paired
+        reference before separate generation approval. No generation or reservation.
         """
         status = await api(ctx, 'GET', '/api/mcp/ping')
         if status.get('tryOnAvailable'):
@@ -153,21 +155,31 @@ def build_app(api_base=None, transport=None):
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True))
     async def create_try_on(session_id: str, photo_id: str, kimono_id: str, plan_id: str,
-                            participant_id: str, confirmed: bool, idempotency_key: str, ctx: Context) -> dict:
+                            participant_id: str, confirmed: bool, idempotency_key: str, ctx: Context,
+                            belt_id: str | None = None) -> dict:
         """After separate human confirmation, submit ONE Google Try-On (one MCP quota).
         Keep the same idempotency_key for the same operation; never replace it after a timeout.
         Returns a durable job ID. Poll get_try_on_result; do not resubmit to retrieve a result.
+        For a female outfit, belt_id=null selects the confirmed basic-belt reference;
+        a selected optional belt must use its actual catalog ID. Male outfits have no belt option.
+        The backend validates the outfit pairing and pins its reference hash.
         """
         if confirmed is not True:
             raise ToolError('Separate human confirmation is required for this generation.')
         return await api(ctx, 'POST', '/api/mcp/sessions/' + identifier(session_id) + '/generations', {
             'planId': plan_id, 'participantId': participant_id, 'photoId': identifier(photo_id),
-            'kimonoId': kimono_id, 'beltId': None, 'confirmed': True}, idempotency_key)
+            'kimonoId': kimono_id, 'beltId': belt_id, 'confirmed': True}, idempotency_key)
 
     @mcp.tool(annotations=read)
     async def get_try_on_result(job_id: str, ctx: Context, include_image: bool = False) -> CallToolResult:
         """Read only this member's MCP job; no new generation/quota. When successful, returns a private
-        result URL capped at Japan midnight. include_image=true embeds the generated image for display.
+        result with expiresAt/resultExpiresAt (retention) and imageUrlExpiresAt (signed URL, at most
+        five minutes). Refresh this same job to obtain a fresh link; never create another generation.
+        include_image=true returns a native image block. A tool image block alone is NOT proof that
+        the final chat reply displays the image. Embed the actual returned image in the final reply;
+        on clients needing a local artifact, use the package show_tryon_result.py exporter. If inline
+        display fails, open this same job's freshly returned imageUrl in the browser and verify loading.
+        Never say "shown above" or "delivered" unless the image was actually presented to the user.
         Never returns the member's original photo. Poll with include_image=false until success.
         """
         job = await api(ctx, 'GET', '/api/mcp/jobs/' + identifier(job_id))
@@ -177,19 +189,24 @@ def build_app(api_base=None, transport=None):
             parsed = urlparse(job['imageUrl'])
             if parsed.path != '/api/try-on/media/result/' + job_id:
                 raise ToolError('Unexpected generated media path')
-            async with httpx.AsyncClient(base_url=base, transport=transport, timeout=15, follow_redirects=False, trust_env=False) as client:
-                async with client.stream('GET', parsed.path + '?' + parsed.query) as response:
-                    if not response.is_success:
-                        raise ToolError('Generated result expired or unavailable; query job status again.')
-                    data = bytearray()
-                    async for chunk in response.aiter_bytes():
-                        data.extend(chunk)
-                        if len(data) > 7 * 1024 * 1024:
-                            raise ToolError('Generated media exceeds size limit')
-                    mime = response.headers.get('content-type','').split(';')[0]
-            if mime not in ('image/png','image/jpeg'):
-                raise ToolError('Unexpected generated media format')
-            contents.append(ImageContent(type='image', data=base64.b64encode(data).decode(), mimeType=mime))
+            try:
+                async with httpx.AsyncClient(base_url=base, transport=transport, timeout=15, follow_redirects=False, trust_env=False) as client:
+                    async with client.stream('GET', parsed.path + '?' + parsed.query) as response:
+                        if not response.is_success:
+                            raise ToolError('Generated result expired or unavailable; query job status again.')
+                        data = bytearray()
+                        async for chunk in response.aiter_bytes():
+                            data.extend(chunk)
+                            if len(data) > 7 * 1024 * 1024:
+                                raise ToolError('Generated media exceeds size limit')
+                        mime = response.headers.get('content-type','').split(';')[0]
+                if mime not in ('image/png','image/jpeg'):
+                    raise ToolError('Unexpected generated media format')
+                contents.append(ImageContent(type='image', data=base64.b64encode(data).decode(), mimeType=mime))
+            except (httpx.HTTPError, ToolError):
+                # Preserve successful job metadata and its fresh browser link when native media retrieval fails.
+                job = {**job, "delivery": {"inlineImageAvailable": False, "generationSucceeded": job.get("status") == "SUCCEEDED", "instruction": "Open this same job imageUrl in the browser and verify loading; refresh this job only if the signed link expired. Never generate again for delivery."}}
+                contents = [TextContent(type="text", text=json.dumps(job, ensure_ascii=False))]
         return CallToolResult(content=contents, structuredContent=job)
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=True, idempotentHint=True, openWorldHint=False))

@@ -1436,8 +1436,8 @@
   "完全關閉再開啟 Codex、建立新對話，先說「檢查會員連線與額度，不要生成圖片」。": "Fully quit and reopen Codex, start a new chat and ask to check the member connection and allowance without generating an image.",
   "token 僅存本機，不要貼進聊天或分享已設定的套件。有效期 90 天；重建後舊值立即失效，須更新設定。撤銷會停用會員連線。": "Keep the token on your device. Do not paste it into chat or share the configured package. It expires after 90 days. Regenerating invalidates the old token immediately, so update your settings. Revoking disables the member connection.",
   "官網 AI 試穿使用會員登入，不需建立 MCP token。": "AI Try-On on the website uses your member login; no MCP token is required.",
-  "下載小幫手 2.0.1": "Download assistant 2.0.1",
-  "同一份 2.0.1 套件，也可設定會員連線。": "The same 2.0.1 package also supports the member connection.",
-  "沿用左側 2.0.1 套件，填入本人 token 即可接續設定。": "Use the same 2.0.1 package from the public section and enter your token to continue setup.",
-  "KINU TABI 2.0.1：讓小幫手介紹門市與方案、帶你看圖選款。完成六步後，回官網確認資料、取得報價與付款。": "KINU TABI 2.0.1: explore stores and plans, then choose outfits from photos with your assistant. After six steps, review your details, get a quote and pay on our website."
+  "下載小幫手 2.0.2": "Download assistant 2.0.2",
+  "同一份 2.0.2 套件，也可設定會員連線。": "The same 2.0.2 package also supports the member connection.",
+  "沿用左側 2.0.2 套件，填入本人 token 即可接續設定。": "Use the same 2.0.2 package from the public section and enter your token to continue setup.",
+  "KINU TABI 2.0.2：讓小幫手介紹門市與方案、帶你看圖選款。完成六步後，回官網確認資料、取得報價與付款。": "KINU TABI 2.0.2: explore stores and plans, then choose outfits from photos with your assistant. After six steps, review your details, get a quote and pay on our website."
 }

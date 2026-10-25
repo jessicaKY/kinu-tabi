@@ -71,10 +71,10 @@ def verify_token(token, identifier, kind, now):
         fail('圖片連結已失效，請重新整理頁面。', 403)
 
 
-def media_url(identifier, kind, now, expires=None):
+def media_url(identifier, kind, now, expires=None, public_base=None):
     until = min(now + timedelta(minutes=5), expires) if expires else now + timedelta(minutes=5)
     token = signed_token(identifier, kind, until)
-    base = os.environ.get('TRY_ON_PUBLIC_BASE_URL', 'http://127.0.0.1:8000').rstrip('/')
+    base = (public_base or os.environ.get('TRY_ON_PUBLIC_BASE_URL', 'http://127.0.0.1:8000')).rstrip('/')
     return f'{base}/api/try-on/media/{kind}/{identifier}?token={token}'
 
 
@@ -88,14 +88,16 @@ def job_data(row, now):
              'productReference': row.get('product_reference'),
              'editReference': row.get('edit_reference'),
              'kind': (row.get('edit_reference') or {}).get('kind', 'TRY_ON'),
-             'expiresAt': row['expires_at'].isoformat(), 'message': row['message'],
+             'expiresAt': row['expires_at'].isoformat(), 'resultExpiresAt': row['expires_at'].isoformat(), 'message': row['message'],
              'createdAt': row['created_at'].isoformat(), 'quotaState': row.get('quota_state', 'LEGACY')}
     if row.get('participant_id') is not None:
         value['participantId'] = row['participant_id']
     if row.get('plan_id') is not None:
         value['planId'] = row['plan_id']
     if row['status'] == 'SUCCEEDED' and not expired and stored_path(row['id'], 'result').is_file():
-        value['imageUrl'] = media_url(row['id'], 'result', now, row['expires_at'])
+        public_base = os.environ.get('MCP_RESULT_PUBLIC_BASE_URL', 'https://www.jessicakylin.com') if row.get('source') == 'MCP' else None
+        value['imageUrl'] = media_url(row['id'], 'result', now, row['expires_at'], public_base)
+        value['imageUrlExpiresAt'] = min(now + timedelta(minutes=5), row['expires_at']).isoformat()
     return value
 
 
@@ -352,7 +354,7 @@ def install(app):
             if not garment or garment['gender'] != session_row['role']:
                 fail('請選擇對應角色的和服。', 422)
             product_reference = None
-            if source == 'WEBSITE' and garment['gender'] == 'FEMALE':
+            if garment['gender'] == 'FEMALE':
                 reference_id = body.beltId or 'basic'
                 variant = next((v for v in garment.get('outfitReferences', []) if v['id'] == reference_id), None)
                 if not variant:
@@ -366,7 +368,7 @@ def install(app):
                 product_reference = {'id': reference_id, 'beltId': body.beltId, 'sha256': variant['sha256']}
             else:
                 if body.beltId:
-                    fail('男生及 MCP 固定素材不提供腰帶選擇。', 422)
+                    fail('男生不提供腰帶選擇。', 422)
                 asset_path(body.kimonoId)
             if photo['session_id'] != session_id or photo['status'] != 'READY' or not stored_path(body.photoId, 'photo').is_file():
                 fail('請重新上傳並驗證這位旅客的照片。', 422)
