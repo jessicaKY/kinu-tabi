@@ -31,8 +31,8 @@ const copy: Record<string, [string, string]> = {
 }
 export function diagnosisLines(result: PhotoDiagnosis, english = false): string[] {
   const pick = (zh: string, en: string) => english ? en : zh
-  if (result.status === 'unavailable') return [pick('照片格式已通過；人物與姿態診斷暫時無法完成，可重新診斷或自行檢查。', 'Format passed; person and pose diagnosis is unavailable. Retry or check the photo yourself.')]
-  return [pick(result.status === 'clear' ? '照片診斷：未發現明顯構圖問題。' : '照片診斷：建議檢查以下項目。', result.status === 'clear' ? 'Photo diagnosis: no obvious framing issues found.' : 'Photo diagnosis: review the following items.'),
+  if (result.status === 'unavailable') return [pick('診斷失敗：照片格式已通過；人物與姿態診斷暫時無法完成，可重新診斷或自行檢查。', 'Diagnosis failed: format passed, but person and pose diagnosis is unavailable. Retry or check the photo yourself.')]
+  return [pick(result.status === 'clear' ? '照片診斷：未發現明顯構圖問題，可嘗試 AI 試穿。' : '照片診斷：建議調整照片，請檢查以下項目。', result.status === 'clear' ? 'Photo diagnosis: no obvious framing issues found. You can try AI try-on.' : 'Photo diagnosis: consider adjusting the photo. Review the following items.'),
     ...(['people', 'pose', 'completeness'] as const).map((key, i) => `${pick(['人物', '姿態', '完整度'][i], ['Person', 'Pose', 'Completeness'][i])}：${copy[result[key]][english ? 1 : 0]}`)]
 }
 
