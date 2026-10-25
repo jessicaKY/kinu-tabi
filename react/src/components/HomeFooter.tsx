@@ -16,7 +16,7 @@ export function HomeFooter() {
         <div className="home-footer-links"><div className="home-footer-back-top-anchor"><button type="button" className="home-footer-back-top" aria-label={t("回到頂端")} onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })} /></div><nav aria-label={t("頁尾導覽")} className="flex max-w-xl flex-wrap gap-x-6 gap-y-4 text-xs text-paper/75">{t(footerLinks.map(([label,path]) => <Link key={path} to={'/'+path} className="hover:text-paper">{t(label)}</Link>))}</nav></div>
       </div>
       <div className="mt-10 flex flex-wrap justify-between gap-3 border-t border-paper/22 pt-5 text-[10px] tracking-wide text-paper/58">
-        <p>© KINU TABI · TOKYO / KYOTO · {t("概念專案")}</p>
+        <p>© KINU TABI · TOKYO / KYOTO · Concept project</p>
         <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
           {access.admin && <Link to="/migration" className="hover:text-paper">{t("管理狀態")}</Link>}
           {access.staff && <Link to="/admin" className="hover:text-paper">{t("門市後台")}</Link>}
