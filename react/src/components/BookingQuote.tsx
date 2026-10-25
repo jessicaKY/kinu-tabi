@@ -1,8 +1,11 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from '../lib/i18n'
 import { money } from '../lib/domain'
 import type { Quote } from '../lib/bookingQuote'
 
 type Props = {
+  accessNotice?: ReactNode
+  authAction?: { label: string; onAction: () => void }
   quote: Quote | null
   expired: boolean
   failed: boolean
@@ -11,7 +14,7 @@ type Props = {
   onAction: () => void
 }
 
-export function BookingQuote({ quote, expired, failed, busy, disabled, onAction }: Props) {
+export function BookingQuote({ accessNotice, authAction, quote, expired, failed, busy, disabled, onAction }: Props) {
   const t = useTranslation()
 
   const ready = !!quote && !expired
@@ -37,10 +40,11 @@ export function BookingQuote({ quote, expired, failed, busy, disabled, onAction 
       </p>)}
     </div>
     <p className="mt-4 text-xs leading-6 text-muted md:text-right">{t("取得報價不會扣款。確認報價後，才會暫留商品與名額 10 分鐘，並進入信用卡付款。")}</p>
+    {accessNotice}
     <div className="mt-5 flex md:justify-end">
-      <button type="button" disabled={busy || disabled} onClick={onAction}
+      <button type="button" disabled={busy || (!authAction && disabled)} onClick={authAction?.onAction ?? onAction}
         className="inline-flex min-h-11 w-auto items-center justify-center rounded-none border border-vermilion bg-vermilion px-6 py-3 text-sm text-white transition-colors hover:bg-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-vermilion disabled:cursor-not-allowed disabled:opacity-45">
-        {t(label)}
+        {t(!busy && authAction ? authAction.label : label)}
       </button>
     </div>
   </section>
