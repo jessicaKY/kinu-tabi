@@ -39,7 +39,7 @@ async def read(ctx, params):
     return types.ReadResourceResult.model_validate(await rpc('resources/read', params.model_dump(by_alias=True, exclude_none=True)))
 
 
-server = Server('KINU TABI 58736 stdio', version='2.0.0-rc.1',
+server = Server('KINU TABI 58736 stdio', version='2.0.0',
     instructions='''Isolated local preview; production 1.3.5 remains untouched.
     For every new booking introduce all stores and plans using list_stores/list_plans; preserve the original six steps.
     For image selection call start_outfit_selection, show page_url, then wait_for_outfit_selection in THIS conversation.

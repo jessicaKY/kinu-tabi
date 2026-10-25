@@ -28,7 +28,7 @@ async def healthy():
         data = response.json()
     except ValueError:
         raise RuntimeError('58736已由其他服務使用；不會覆蓋，請回報此訊息。') from None
-    if response.status_code != 200 or data.get('version') not in ('2.0.0-rc.1', '0.2.0-preview') or data.get('mcpEndpoint') != '/mcp':
+    if response.status_code != 200 or data.get('version') not in ('2.0.0', '2.0.0-rc.1', '0.2.0-preview') or data.get('mcpEndpoint') not in ('/mcp', '/catalog/mcp'):
         raise RuntimeError('58736服務不符合本機體驗版；不會覆蓋，請回報此訊息。')
     return True
 

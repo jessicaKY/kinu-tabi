@@ -1,8 +1,7 @@
 {
-  "production": "1.3.5",
-  "candidate": "2.0.0-rc.1",
-  "nextProduction": "2.0.0",
-  "publicationApproved": false,
-  "deploymentScope": "isolated-preview-only",
-  "formalMcpRevision": "kinu-tabi-mcp-test-catalog134"
+  "production": "2.0.0",
+  "previousProduction": "1.3.5",
+  "candidate": null,
+  "publicationApproved": true,
+  "approval": "User completed testing and authorized publication after simplified AI-helper instructions"
 }

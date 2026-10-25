@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / 'plugins/kinu-tabi'
 OUTPUT = ROOT / 'react/public/assets/kinu-tabi-plugin.zip'
 PLUGIN_FILES = ['.codex-plugin/plugin.json', 'skills/kinu-tabi-booking/SKILL.md', 'skills/kinu-tabi-booking/scripts/booking_link.py', 'skills/kinu-tabi-booking/scripts/public_catalog.py', 'skills/kinu-tabi-booking/scripts/stock_check.py', 'skills/kinu-tabi-booking/scripts/catalog_images.py']
-DIST_FILES = ['README.md', 'mcp.json', '.gitignore', '.codex/config.toml', '.agents/plugins/marketplace.json']
+DIST_FILES = ['AGENTS.md', 'README.md', 'mcp.json', '.gitignore', '.codex/config.toml', '.agents/plugins/marketplace.json']
 
 def build(output=OUTPUT):
     connection = json.loads((ROOT / 'plugin-distribution/mcp.json').read_text())

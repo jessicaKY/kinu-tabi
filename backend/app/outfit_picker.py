@@ -117,7 +117,7 @@ def register_picker(mcp, get):
             if variants:
                 garments.append({'id': row['id'], 'name': row['name'], 'gender': row['gender'],
                     'remainingQuantity': None if quantities is None else quantities.get(row['id'], 0), 'variants': variants})
-        return {'pickerVersion': '2.0.0-rc.1', 'items': garments, 'stores': active_stores,
+        return {'pickerVersion': '2.0.0', 'items': garments, 'stores': active_stores,
             'storeId': store_id, 'date': day, 'partySize': party_size,
             'stockChecked': quantities is not None, 'availability': availability,
             'slotStatus': slot_status, 'availableTimes': available_times,

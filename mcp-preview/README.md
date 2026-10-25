@@ -1,17 +1,11 @@
-# KINU TABI 2.0.0-rc.1（獨立測試）
+# KINU TABI 2.0.0
 
-正式服務、原下載ZIP與本機原KINU TABI Plugin維持1.3.5。2.0.0尚未發布。此服務僅讀公開目錄、場次與庫存，建立短期選款工作階段，不建立預約／保留／報價，不接收會員token。
+經使用者完成2.0.0-rc.1測試，2026-10-25明確授權：先更新AI小幫手簡明說明，再正式發布2.0.0。實際上線狀態以共用.kinu-release/published.json與本批發布紀錄為準。
 
-## 使用
+正式公開選款MCP：https://kinu-tabi-mcp-test-231806797310.asia-east1.run.app/catalog/mcp。原會員/mcp保留原驗證及工具，未改會員、額度、照片、草稿或付款流程。公開選款不需會員token，不接收聯絡資料，不保留庫存。下載仍為原/assets/kinu-tabi-plugin.zip，Plugin名稱KINU TABI，版本2.0.0；原1.3.5備份與回復點保留。
 
-MCP Streamable HTTP：`https://kinu-tabi-picker-preview-231806797310.asia-east1.run.app/mcp`（相容`/catalog/mcp`）。健康檢查`/health`明確回傳測試版和正式版號。Plugin套件位於`artifacts/kinu-tabi-preview-2.0.0-rc.1.zip`。
+第3步start_outfit_selection→原對話開page_url→同輪wait_for_outfit_selection→使用者選圖確認→completed後接續原六步。無需複製貼上或再送訊息。內嵌iframe取決於宿主支援；其他客戶端在專用網頁選款，仍由等待呼叫接續。工作階段30分鐘到期，服務重啟會失效，從原對話重新開啟；任何查詢都不建立預約。
 
-一般MCP客戶端：start_outfit_selection → 開啟page_url → 同輪wait_for_outfit_selection → 使用者按確認 → completed後續問剩餘六步。不要讓使用者複製或再送一次。內嵌MCP Apps取決於宿主支援，不能承諾任何客戶端都有iframe。等待工具最長50秒，pending時繼續同一輪等待；工作階段30分鐘到期。單實例記憶體工作階段，服務重啟會失效，從原對話重新開啟；不會建立或遺失正式預約。Cloud Run設定max-instances=1避免跨實例狀態不一致。
+production_server.py組合原1.3.5 authenticated member app與已驗收的picker routes。正式容器以Dockerfile.production建置，從已驗收RC1不可變image延伸，只換公開互動檔與版本。設定KINU_PICKER_PUBLIC_ORIGIN為正式CloudRun服務origin，保留原會員API/host/account設定及max-instances=1。每次等待50秒，客戶端tool_timeout_sec=70。
 
-原六步不變；完整JST日期／已選同日時段、12個曆月開放範圍、全員場次和逐人合計庫存均保留。第6步僅顯示測試摘要，正式切換要使用者完整測試後另行批准。
-
-## 重現
-
-在專案根目錄以`docker build -f mcp-preview/Dockerfile .`建立同一份容器。基底鎖定已確認的1.3.5服務image digest，不升級依賴。設定KINU_PICKER_PUBLIC_ORIGIN為獨立HTTPS網址，MCP_ALLOWED_HOSTS包含該host與localhost:*、127.0.0.1:*。PORT=8001，啟動`python /app/mcp-preview/preview_server.py`。
-
-本機可用既有backend虛擬環境設定PYTHONPATH=backend:mcp-preview啟動stdio_proxy.py；不應在使用者操作既有58736時重啟服務，重啟會讓其尚未送出的工作階段失效。正式來源及本機原Plugin不變。
+獨立RC1服務保留原image、不隨正式發布變更；重現舊版請取deploy/2.0.0-rc.1 Git標籤。重現1.3.5使用backup/plugin-1.3.5-20261025標籤及release/ROLLBACK.md。

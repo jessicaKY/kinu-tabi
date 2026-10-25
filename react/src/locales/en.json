@@ -1370,5 +1370,21 @@
   "繼續付款驗證": "Continue payment verification",
   "正在前往銀行付款驗證…": "Redirecting to bank payment verification…",
   "接續原訂單，不會建立新的付款訂單。": "Continue your existing order. No new payment order will be created.",
-  "正在確認付款結果…": "Checking your payment result…"
+  "正在確認付款結果…": "Checking your payment result…",
+  "KINU TABI 2.0.0：讓小幫手介紹門市與方案、帶你看圖選款。完成六步後，回官網確認資料、取得報價與付款。": "KINU TABI 2.0.0: explore stores and plans, then choose outfits from photos with your assistant. After six steps, review your details, get a quote and pay on our website.",
+  "下載小幫手 2.0.0": "Download assistant 2.0.0",
+  "下載並解壓縮，用 Codex 開啟 kinu-tabi-codex 資料夾。": "Download and unzip the package, then open the kinu-tabi-codex folder in Codex.",
+  "交給 Codex 設定": "Let Codex set it up",
+  "按「複製安裝指令」，貼進 Codex 對話並送出，讓小幫手完成連線。看圖選款不需要會員 token。": "Select “Copy setup instructions”, paste them into a Codex chat and send. Codex will set up the connection. No member token is needed to browse outfit photos.",
+  "開啟新對話": "Start a new chat",
+  "設定完成後，完全關閉再開啟 Codex，建立新對話，說「我想預約和服體驗」。": "Once setup is complete, quit and reopen Codex, start a new chat and say “I would like to book a kimono experience.”",
+  "看圖選款，接續預約": "Choose outfits and continue",
+  "依小幫手引導選門市、方案與日期。第 3 步開啟它提供的選款連結，選好後按確認，原對話就會接續，不用複製貼上。完成六步後回官網確認與付款。": "Choose your store, plan and date with the assistant. In step 3, open its outfit link, choose each guest’s outfit and confirm. Your original chat continues without copying and pasting. Finish all six steps, then review and pay on our website.",
+  "會員專屬功能才需要設定本人 token；一般查詢與看圖選款可先開始。每人一個有效 token，90 天到期；重建後舊值立即失效。": "A personal token is only needed for member features. You can browse and choose outfits first. Each member has one active token, valid for 90 days; replacing it immediately invalidates the old one.",
+  "複製安裝指令": "Copy setup instructions",
+  "已複製安裝指令。請用 Codex 開啟解壓後的資料夾，將指令貼入對話送出。": "Setup instructions copied. Open the unzipped folder in Codex, paste the instructions into a chat and send.",
+  "目前無法複製，請開啟下載資料夾中的 README.md，使用其中的安裝指令。": "Copy is unavailable. Use the setup instructions in README.md inside the downloaded folder.",
+  "請保留這台電腦所有既有的 Codex 設定，新增或更新公開 MCP 連線「kinu-tabi-catalog」，使用 Streamable HTTP，網址 https://kinu-tabi-mcp-test-231806797310.asia-east1.run.app/catalog/mcp，startup_timeout_sec=25、tool_timeout_sec=70。請確認服務回報版本為 2.0.0。看圖選款不需要會員 token，不要刪除或覆蓋其他連線。完成後提醒我完全關閉再開啟 Codex、建立新對話，並依下載資料夾的 AGENTS.md 使用原六步預約流程。": "Keep all existing Codex settings on this computer. Add or update only the public MCP connection named kinu-tabi-catalog using Streamable HTTP at https://kinu-tabi-mcp-test-231806797310.asia-east1.run.app/catalog/mcp, with startup_timeout_sec=25 and tool_timeout_sec=70. Verify server version 2.0.0. Browsing and selecting outfits requires no member token. Do not remove or replace other connections. When finished, ask me to quit and reopen Codex, start a new chat and follow the downloaded folder’s AGENTS.md for the original six-step booking workflow.",
+  "01 下載與開始使用": "01 Download and get started",
+  "MCP 試穿生成每日 3 次，與網站額度分開；查詢與看圖選款不扣生成次數。生成圖於當天日本午夜刪除，不入收藏。外部 agent 可能保存副本，本站無法代為刪除。": "MCP try-on generation is limited to 3 per day, separately from website usage. Queries and outfit selection do not use generation credits. Generated images expire at midnight Japan time and are not saved to favorites. External agents may retain copies that this website cannot delete."
 }

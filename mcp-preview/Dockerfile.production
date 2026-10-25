@@ -1,0 +1,6 @@
+FROM asia-east1-docker.pkg.dev/project-b089868a-2341-4678-b6d/kinu-mcp-test/transport@sha256:1db2ccce3e84427649183775f398ddbf765a2fba4c962eeebe110db437803b9d
+WORKDIR /app
+COPY backend/app/outfit_picker.py backend/app/outfit_picker.html ./app/
+COPY mcp-preview/ ./mcp-preview/
+ENV PYTHONPATH=/app PORT=8001 PYTHONUNBUFFERED=1
+CMD ["python", "/app/mcp-preview/production_server.py"]

@@ -52,7 +52,7 @@ async def selection_submit(request):
         return JSONResponse({'error': str(exc)}, status_code=400)
 
 async def health(request):
-    return JSONResponse({'status': 'ok', 'version': VERSION, 'productionVersion': '1.3.5', 'deploymentScope': 'isolated-preview', 'mcpEndpoint': '/mcp', 'productionPlugin': '1.3.5 unchanged'})
+    return JSONResponse({'status': 'ok', 'version': VERSION, 'productionVersion': VERSION, 'deploymentScope': 'production', 'mcpEndpoint': '/catalog/mcp', 'productionPlugin': VERSION})
 
 async def ui(request):
     return HTMLResponse(Path(__file__).with_name('local_picker.html').read_text(), headers={'Cache-Control': 'no-store'})
@@ -68,16 +68,16 @@ async def host(request):
             pass
     page = '''<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KINU TABI 互動選款體驗</title>
 <style>body{margin:0;background:#f1f0e9;font-family:system-ui;color:#30392d}header,aside{max-width:1080px;margin:20px auto;padding:0 20px}header p{font-size:14px;line-height:1.7;color:#69735f}iframe{width:100%;height:1100px;border:0;background:#faf9f5}aside{background:#fff;border-radius:12px;padding:18px;overflow-wrap:anywhere}pre{white-space:pre-wrap;font-size:13px;line-height:1.6}h2{font-size:16px}button{padding:9px 14px;border:1px solid #b2bba4;background:#fff;border-radius:7px;cursor:pointer}</style>
-<header><h2>KINU TABI・2.0.0-rc.1 測試版（正式版 1.3.5）</h2><p>這是獨立測試容器，使用真正的 MCP 工具查詢公開資料。先體驗圖片、腰帶切換與多人選款；下方顯示交給 AI 的資料。在 AI 對話透過體驗 MCP 開啟選款後，按確認就會把結果直接送回正在等待的原對話，不必複製貼上、不經輸入框。未連接對話時僅供預覽，不建立預約、不保留名額。</p><button id="reset">重新體驗</button></header>
+<header><h2>KINU TABI・2.0.0 看圖選款</h2><p>替每位旅客選一套喜歡的搭配。按「確認搭配並送回原對話」，小幫手就會接續詢問剩餘資料，不用複製貼上。選款不保留名額；預約資料確認、正式報價與付款請回官網完成。</p><button id="reset">重新體驗</button></header>
 <iframe id="picker" title="互動和服選款" src="/ui" sandbox="allow-scripts allow-same-origin"></iframe>
-<aside><h2>選擇同步紀錄・測試容器</h2><pre id="context">選款後會顯示本次偏好。</pre><h2>交回對話・測試紀錄</h2><pre id="message">尚未送出。</pre></aside>
+<aside><h2>本次選擇</h2><pre id="context">選款後會顯示本次偏好。</pre><h2>回到原對話</h2><pre id="message">尚未送出。</pre></aside>
 <script>
 const selectionSession=__SELECTION_SESSION__;const frame=document.getElementById('picker');const draftKey='kinu-local-picker-draft-v1'+(selectionSession?':'+selectionSession.selectionId:'');let savedDraft=selectionSession?.draft||null;try{savedDraft=JSON.parse(localStorage.getItem(draftKey)||'null')||savedDraft;}catch(e){}if(savedDraft?.date&&savedDraft.date<new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date())){savedDraft.date=null;savedDraft.stockChecked=false;}let restorePending=!!savedDraft;document.getElementById('reset').onclick=()=>{localStorage.removeItem(draftKey);location.reload();};
-document.getElementById('message').textContent=selectionSession?(selectionSession.completed?'這組搭配已送回「'+selectionSession.label+'」。修改時請在原對話重新開啟選款。':'已連接「'+selectionSession.label+'」；按確認後會直接送回這個對話。'):'尚未連接 AI 對話。請在新對話呼叫 kinu_tabi_preview 的 start_outfit_selection，開啟工具回傳的專用連結，AI 會透過 wait_for_outfit_selection 等待結果。';
+document.getElementById('message').textContent=selectionSession?(selectionSession.completed?'這組搭配已送回「'+selectionSession.label+'」。修改時請在原對話重新開啟選款。':'已連接「'+selectionSession.label+'」；按確認後會直接送回這個對話。'):'尚未連接 AI 對話。請回到小幫手，開啟它提供的專用選款連結。';
 if(selectionSession){setInterval(async()=>{try{const r=await fetch('/selection/'+encodeURIComponent(selectionSession.selectionId)+'/status');const st=await r.json();if(!r.ok){document.getElementById('message').textContent=st.error||'選款連線已到期，請回原對話重新開啟。';return;}if(st.status==='completed')return;if(st.aiWaiting)document.getElementById('message').textContent='原 AI 對話正在等待。選好後按確認，即會自動接續。';}catch(e){}},3000);}
 window.addEventListener('message',async e=>{if(e.source!==frame.contentWindow)return;const m=e.data;if(!m||m.jsonrpc!=='2.0')return;
 const reply=(result,error)=>frame.contentWindow.postMessage({jsonrpc:'2.0',id:m.id,...(error?{error}:{result})},location.origin);
-try{if(m.method==='ui/initialize'){reply({protocolVersion:'2026-01-26',hostInfo:{name:'KINU TABI 測試容器',version:'2.0.0-rc.1'},hostCapabilities:{serverTools:{},updateModelContext:{},message:{}}});return;}
+try{if(m.method==='ui/initialize'){reply({protocolVersion:'2026-01-26',hostInfo:{name:'KINU TABI 測試容器',version:'2.0.0'},hostCapabilities:{serverTools:{},updateModelContext:{},message:{}}});return;}
 if(m.method==='ui/notifications/size-changed'){frame.style.height=Math.min(Math.max(m.params.height+20,600),2400)+'px';return;}
 if(m.method==='tools/call'){const isInitial=m.params.name==='read_picker_options'&&!m.params.arguments?.store_id;if(isInitial&&restorePending&&savedDraft?.participants){m.params.arguments={party_size:savedDraft.participants.length,...(savedDraft.storeId&&savedDraft.date?{store_id:savedDraft.storeId,day:savedDraft.date}:{})};}const r=await fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:m.id,method:m.method,params:m.params})});const body=await r.json();reply(body.result,body.error);if(restorePending&&body.result?.structuredContent?.items){restorePending=false;setTimeout(()=>frame.contentWindow.postMessage({jsonrpc:'2.0',method:'ui/notifications/restore-draft',params:{...savedDraft,submitted:!!selectionSession?.completed}},location.origin),0);}return;}
 if(m.method==='ui/update-model-context'){const text=m.params.content.map(x=>x.text||'').join('\\n');try{const d=JSON.parse(text.slice(text.indexOf('{')));localStorage.setItem(draftKey,JSON.stringify(d));savedDraft=d;document.getElementById('context').textContent=d.participants.map((p,i)=>'旅客 '+(i+1)+'：'+(p.kimonoName||'尚未選擇')+'＋'+(p.beltName||'尚未選擇')).join('\\n')+'\\n'+(d.stockChecked?'已重新查詢當日庫存與場次；尚未保留。':'庫存與場次尚未確認。');}catch(err){document.getElementById('context').textContent='偏好同步資料尚未完整，請重新查詢。';}reply({});return;}
