@@ -27,7 +27,10 @@ def build_app(api_base=None, transport=None):
         'Poll existing jobs, never repeat an uncertain generation. Daily MCP limit 3, Japan midnight expiry. Signed image URLs last at most five minutes; refresh only the same job. A native tool image is not proof of final chat delivery; present it or open the same result in the browser and verify. '
         'Results and drafts do not reserve inventory. Query stores, plans, stock and slots; '
         'draft creation requires human confirmation. Return its website URL for policy review and payment. '
-        'Never pay, hold, cancel or refund through MCP. Do not offer scene generation or independent belts.'))
+        'Never pay, hold, cancel or refund through MCP. For scenes first show official public get_scene_options; '
+        'these are AI background references, not booked photography locations. Check this member result with '
+        'check_scene_readiness before separate approval for create_scene_try_on. Never bypass ownership, expiry or reference validation. '
+        'Do not offer independent belt editing.'))
 
     async def api(ctx, method, path, body=None, key=None):
         headers = {'Authorization': (ctx.headers or {}).get('authorization', '')}
@@ -169,6 +172,28 @@ def build_app(api_base=None, transport=None):
         return await api(ctx, 'POST', '/api/mcp/sessions/' + identifier(session_id) + '/generations', {
             'planId': plan_id, 'participantId': participant_id, 'photoId': identifier(photo_id),
             'kimonoId': kimono_id, 'beltId': belt_id, 'confirmed': True}, idempotency_key)
+
+    @mcp.tool(annotations=read)
+    async def check_scene_readiness(source_job_id: str, ctx: Context) -> dict:
+        """Read this member's existing MCP result and per-scene readiness, without generation/quota.
+        The source must be owned, successful and unexpired, with a valid source photo and verified official scene material. ready=false means stop before
+        generation and quota; do not substitute external photos or use ImageGen.
+        """
+        return await api(ctx, 'GET', '/api/mcp/jobs/' + identifier(source_job_id) + '/scene-options')
+
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=True))
+    async def create_scene_try_on(source_job_id: str, scene_id: str, confirmed: bool,
+                                idempotency_key: str, ctx: Context) -> dict:
+        """Only after showing the actual owned source image and official scene reference and receiving
+        separate human approval, create ONE Google scene edit (1 MCP quota, shared daily limit 3).
+        Require check_scene_readiness ready=true. Preserve the full person/outfit and original job.
+        Keep the same idempotency_key after timeout. Poll the returned job with get_try_on_result;
+        fetching, refreshing or displaying this same result never calls create again. No booking changes.
+        """
+        if confirmed is not True:
+            raise ToolError('Separate human confirmation of this scene generation and one MCP quota is required.')
+        return await api(ctx, 'POST', '/api/mcp/jobs/' + identifier(source_job_id) + '/scene-generations',
+                         {'sceneId': catalog_id(scene_id), 'confirmed': True}, idempotency_key)
 
     @mcp.tool(annotations=read)
     async def get_try_on_result(job_id: str, ctx: Context, include_image: bool = False) -> CallToolResult:

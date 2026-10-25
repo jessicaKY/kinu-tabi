@@ -2,6 +2,8 @@
 import asyncio
 from collections import Counter
 import json
+import base64
+import hashlib
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -12,7 +14,7 @@ import httpx
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
-from mcp.types import CallToolResult, TextContent, ToolAnnotations
+from mcp.types import CallToolResult, TextContent, ImageContent, ToolAnnotations
 from app.outfit_picker import register_picker, WORKFLOW, READ
 from app.catalog_mcp import build_catalog_app
 
@@ -42,6 +44,47 @@ For clients without inline MCP Apps UI: call start_outfit_selection (pass any ex
 ''')
 register_picker(mcp, public_get)
 native_catalog_app = build_catalog_app()
+
+
+async def scene_image(path):
+    if not re.fullmatch(r'/api/try-on/edit-assets/[A-Za-z0-9_-]{1,128}', path):
+        raise ToolError('Unexpected official scene path')
+    async with httpx.AsyncClient(base_url=ORIGIN, timeout=25, follow_redirects=False, trust_env=False) as client:
+        async with client.stream('GET', path) as response:
+            if response.status_code != 200:
+                raise ToolError('官網場景圖片暫時無法讀取，請保留選擇。')
+            mime = response.headers.get('content-type', '').split(';')[0]
+            if mime not in ('image/png', 'image/jpeg'):
+                raise ToolError('官網場景圖片格式不符。')
+            image = bytearray()
+            async for chunk in response.aiter_bytes():
+                image.extend(chunk)
+                if len(image) > 7 * 1024 * 1024:
+                    raise ToolError('官網場景圖片超過大小上限。')
+    return bytes(image), mime
+
+
+@mcp.tool(annotations=READ)
+async def get_scene_options(scene_id: str | None = None) -> CallToolResult:
+    """Show official KINU TABI AI background scene references and native images; no token or quota.
+    Read these before external web searches when the customer asks about scenes. These are AI
+    composition backgrounds, NOT guaranteed physical photo locations, routes or booking inclusions.
+    No generation. For an owned MCP result, use member check_scene_readiness before separate approval.
+    """
+    data = (await public_get('/api/try-on/edit-options'))['data']
+    scenes = [r for r in data['assets'] if r['kind'] == 'SCENE' and (scene_id is None or r['id'] == scene_id)]
+    if not scenes or len(scenes) > 3:
+        raise ToolError('查無可展示的官網場景，請保留偏好並查看官網 AI 試穿頁。')
+    value = {'enabled': data['enabled'], 'scenes': scenes, 'kind': 'AI_BACKGROUND_REFERENCE',
+             'customerPageUrl': ORIGIN + '/try-on', 'generationCreated': False, 'quotaCost': 0,
+             'instruction': '依名稱展示實際場景圖片，說明這是AI合成背景，不是已安排的實際外拍地點。'}
+    contents = [TextContent(type='text', text=json.dumps(value, ensure_ascii=False))]
+    for row in scenes:
+        image, mime = await scene_image(row['imageUrl'])
+        if hashlib.sha256(image).hexdigest() != row['sha256']:
+            raise ToolError('官網場景素材校驗失敗，不展示替代圖片。')
+        contents.append(ImageContent(type='image', data=base64.b64encode(image).decode(), mimeType=mime))
+    return CallToolResult(content=contents, structuredContent=value)
 
 
 @mcp.tool(annotations=READ)

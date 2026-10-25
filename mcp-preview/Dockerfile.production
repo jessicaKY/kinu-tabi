@@ -1,4 +1,4 @@
-FROM asia-east1-docker.pkg.dev/project-b089868a-2341-4678-b6d/kinu-mcp-test/transport@sha256:3619095cced1d61b2a7ae8c14473d5b46ba469e189d5dd0d2570697f6e5e5e4e
+FROM asia-east1-docker.pkg.dev/project-b089868a-2341-4678-b6d/kinu-mcp-test/transport@sha256:98574f1408727c025ae78fdbaf901913f2967963091fc741b95b7245a8b7f991
 WORKDIR /app
 COPY backend/app/outfit_picker.py backend/app/outfit_picker.html ./app/
 COPY backend/app/mcp_server.py ./app/mcp_server.py

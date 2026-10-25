@@ -1,0 +1,14 @@
+[
+  {
+    "id": "scene-sakura",
+    "name": "櫻花小徑",
+    "file": "sakura-path-clean.png",
+    "sha256": "599e739bdf71a4edd93bd7063ba85d4a06f77ca54d5fe1740adb868965bba130"
+  },
+  {
+    "id": "scene-shrine",
+    "name": "寺院庭園",
+    "file": "temple-garden-clean.png",
+    "sha256": "022e84eaf0878f9981331723e8c02fefabcba2d5b337123c7fb93b3bc208edf9"
+  }
+]
