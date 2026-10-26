@@ -11,6 +11,6 @@ describe('verified payment ticket eligibility', () => {
     for (const status of ['CANCELLED','REDEEMED','NO_SHOW','RENTED','COMPLETED','UNKNOWN']) expect(canUseTicket({status,ticketEligible:true})).toBe(false)
   })
   it('describes a verified authorization as immediately usable', () => {
-    expect(paymentExplanation('AUTHORIZED')).toBe('付款已確認，預約已成立。')
+    expect(paymentExplanation('AUTHORIZED',{status:'CONFIRMED'})).toBe('付款授權已確認，預約已成立；尚未請款。')
   })
 })

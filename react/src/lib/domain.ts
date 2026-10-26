@@ -1,4 +1,4 @@
-import { type RefundRecord } from './refundPresentation'
+import { paymentDisplayLabel, paymentDisplayExplanation } from './refundPresentation'
 
 export type GarmentRole = 'FEMALE' | 'MALE'
 export type Plan = { id: string; name: string; city: string; kind: 'SINGLE' | 'COUPLE'; role: GarmentRole; price: number; image: string; description: string; kimonoId?: string; cities?: string[]; storeIds?: string[]; participantCount?: number; maxParticipants?: number; additionalGuestPrice?: number; includedServices?: string[]; includedBeltIds?: string[]; optionalBeltIds?: string[]; includedPhotographyOptionIds?: string[]; optionalPhotographyOptionIds?: string[]; isDemo?: boolean }
@@ -63,17 +63,5 @@ export function localDate() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 }
 
-export const paymentLabel = (status?: string, transaction?:{status?:string;paymentStatus?:string;refunds?:RefundRecord[];finance?:{capturedAmount:number|null}}) => {
-  const refunds=transaction?.refunds??[]
-  if(refunds.length)return refunds.some(r=>r.status!=='SUCCEEDED')?'退款處理中':'已退款'
-  if(['REFUNDED','PARTIALLY_REFUNDED','VOIDED'].includes(status??''))return '已退款'
-  if(status==='REFUND_REQUIRED')return '退款處理中'
-  if(['AUTHORIZED','PAID'].includes(status??''))return '已付款'
-  // Pre-booking payment attempts are not one of the three established-booking money states.
-  return status==='FAILED'?'付款失敗':['PAYMENT_PENDING','REVIEW_REQUIRED'].includes(status??'')?'付款確認中':status??''
-}
-
-export const paymentExplanation = (status?: string, transaction?:{status?:string}) => transaction?.status==='CANCELLED'
-  ? ''
-  : ['AUTHORIZED','PAID'].includes(status??'')?'付款已確認，預約已成立。'
-  : ['PAYMENT_PENDING','REVIEW_REQUIRED'].includes(status??'')?'付款結果確認中，尚未成立預約，請勿重複付款。':''
+export const paymentLabel = paymentDisplayLabel
+export const paymentExplanation = paymentDisplayExplanation
