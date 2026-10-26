@@ -2,7 +2,7 @@ import {describe,it,expect,vi} from 'vitest'
 import {createElement} from 'react'
 import {renderToStaticMarkup} from 'react-dom/server'
 import english from '../locales/en.json'
-import {refundPresentation,financePresentation} from './refundPresentation'
+import {refundPresentation,financePresentation,financeSummaryItems} from './refundPresentation'
 import {paymentLabel,paymentExplanation} from './domain'
 vi.mock('./i18n',()=>({useTranslation:()=> (v:unknown)=>v}))
 import {BookingTransactions,FinanceSummary,type TransactionSummary} from '../components/BookingTransactions'
@@ -60,5 +60,28 @@ describe('unified transaction wording',()=>{
    const explanation=paymentExplanation(status);if(explanation)expect(en[explanation]).toBeTruthy()
   }
   for(const flag of [true,false,null])for(const status of ['REQUESTED','PROCESSING','SUCCEEDED','FAILED','REVIEW_REQUIRED'])for(const txt of Object.values(refundPresentation({status,is_captured:flag})))expect(en[txt]).toBeTruthy()
+ })
+})
+
+describe('concise financial summary requested by user',()=>{
+ const paid={...voided,status:'CONFIRMED',paymentStatus:'PAID',total:15300,finance:{...finance,captureStatus:'CAPTURED',capturedAmount:15300},refunds:[]}
+ it('shows only charged money for paid or redeemed bookings without refunds',()=>{
+  for(const status of ['CONFIRMED','REDEEMED','COMPLETED'])expect(financeSummaryItems({...paid,status})).toEqual([{label:'已扣款',amount:15300}])
+  const html=renderToStaticMarkup(createElement(FinanceSummary,{value:paid}))
+  for(const absent of ['待查核','淨請款','商家收款','已退款'])expect(html).not.toContain(absent)
+ })
+ it('shows charged and refunded amounts for partial and full refunds',()=>{
+  for(const amount of [3000,15300])expect(financeSummaryItems({...paid,status:'REDEEMED',paymentStatus:amount===15300?'REFUNDED':'PARTIALLY_REFUNDED',refunds:[{...voided.refunds![0],is_captured:true,amount}]})).toEqual([{label:'已扣款',amount:15300},{label:'已退款',amount}])
+ })
+ it('shows zero only for confirmed zero-charge failure and keeps uncertainty explicit',()=>{
+  expect(financeSummaryItems({...paid,paymentStatus:'FAILED',finance})).toEqual([{label:'已扣款',amount:0}])
+  expect(financeSummaryItems({...paid,paymentStatus:'REVIEW_REQUIRED',finance:undefined})).toEqual([{label:'付款結果確認中'}])
+ })
+ it('does not describe authorization or redemption as a charge',()=>{
+  expect(financeSummaryItems({...paid,status:'REDEEMED',paymentStatus:'AUTHORIZED',finance})).toEqual([{label:'已授權',amount:15300},{label:'尚未扣款'}])
+  expect(financeSummaryItems(voided)).toEqual([{label:'已扣款',amount:0},{label:'授權已取消'}])
+ })
+ it('shows only an existing refund attempt as processing, failed or unknown',()=>{
+  for(const [status,label] of [['PROCESSING','退款處理中'],['FAILED','退款失敗'],['REVIEW_REQUIRED','退款結果確認中']])expect(financeSummaryItems({...paid,refunds:[{...voided.refunds![0],status,is_captured:true}]})).toEqual([{label:'已扣款',amount:15300},{label}])
  })
 })

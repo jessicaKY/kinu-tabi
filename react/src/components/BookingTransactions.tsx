@@ -1,6 +1,6 @@
 import { useTranslation } from '../lib/i18n'
 import { money, paymentLabel, paymentExplanation } from '../lib/domain'
-import { refundPresentation, financePresentation } from '../lib/refundPresentation'
+import { refundPresentation, financePresentation, financeSummaryItems } from '../lib/refundPresentation'
 
 export type RefundSummary={id:string;amount:number;currency:string;status:string;isCaptured?:boolean|null;is_captured?:boolean|null}
 export type TransactionSummary={status?:string;displayStatus?:string;ticketValidUntil?:string;total?:number;paymentStatus?:string;finance?:{captureStatus?:string;capturedAmount:number|null;refundedAmount:number|null;netCapturedAmount:number|null;settlementStatus:string};refunds?:RefundSummary[];cancellations?:{kind:string;reason:string;amount:number}[];notifications?:{kind:string;status:string}[]}
@@ -25,8 +25,8 @@ export function BookingTransactions({value,technical=false}: {value:TransactionS
 }
 
 export function FinanceSummary({value}:{value:TransactionSummary}) {
- const t=useTranslation(), f=financePresentation(value)
- const amount=(value:number|null)=>value===null?t('待查核'):value.toLocaleString()
+ const t=useTranslation()
  if(!value.finance)return null
- return <p className="mt-3 text-xs leading-7">{t('已請款')} {amount(f.capturedAmount)} {t('元／實際退款')} {amount(f.refundedAmount)} {t('元／淨請款')} {amount(f.netCapturedAmount)} {t('元。商家收款入帳：尚未接入銀行對帳資料。')}</p>
+ const items=financeSummaryItems(value)
+ return <p className="mt-3 text-xs leading-7">{items.map((item,i)=><span key={i}>{i>0&&'／'}{t(item.label)}{item.amount!==undefined&&<> {item.amount.toLocaleString()} {t('元')}</>}</span>)}</p>
 }

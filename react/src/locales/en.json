@@ -1318,7 +1318,7 @@
   "此預約已完成核銷，QR Code 與 6 位數核銷碼均不可再次使用。": "This booking has been redeemed. Its QR code and 6-digit code can no longer be used.",
   "取消預約": "Cancel booking",
   "已取消預約": "Booking cancelled",
-  "尚未扣款": "Not charged",
+  "尚未扣款": "Not yet charged",
   "預約已取消，目前未扣款；交易取消狀態仍待確認。": "The booking is cancelled and no payment has been collected. Transaction cancellation is awaiting confirmation.",
   "封存預約": "Archive booking",
   "還原預約": "Restore booking",
@@ -1464,5 +1464,9 @@
   "尚未請款": "Not captured",
   "已取消授權": "Authorization cancelled",
   "元／實際退款": "TWD / Actual refunds",
-  "元／淨請款": "TWD / Net captured"
+  "元／淨請款": "TWD / Net captured",
+  "已授權": "Authorized",
+  "付款結果確認中": "Payment result being confirmed",
+  "退款結果確認中": "Refund result being confirmed",
+  "取消授權結果確認中": "Authorization cancellation being confirmed"
 }

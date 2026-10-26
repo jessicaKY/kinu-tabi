@@ -53,3 +53,25 @@ export function financePresentation(value:MoneyContext) {
   const captureLabel=fullyVoided?'已取消授權':finance?.captureStatus==='CAPTURED'?'已請款':finance?.captureStatus==='AUTHORIZED'?'尚未請款':finance?.captureStatus==='VOIDED'?'已取消授權':'待查核'
   return {capturedAmount:captured,refundedAmount:refunded,netCapturedAmount:captured!==null&&refunded!==null&&captured>=refunded?captured-refunded:null,captureLabel}
 }
+
+export type FinanceSummaryItem = {label:string;amount?:number}
+export function financeSummaryItems(value:MoneyContext):FinanceSummaryItem[] {
+  const f=financePresentation(value), refunds=value.refunds??[], status=value.paymentStatus
+  const items:FinanceSummaryItem[]=[]
+  const voided=paymentDisplayLabel(status,value)==='授權已取消'
+  if(status==='AUTHORIZED'&&!voided&&(f.capturedAmount===0||f.capturedAmount===null)) {
+    if(typeof value.total==='number')items.push({label:'已授權',amount:value.total})
+    else items.push({label:'付款已授權'})
+    items.push({label:'尚未扣款'})
+  } else if(f.capturedAmount!==null)items.push({label:'已扣款',amount:f.capturedAmount})
+  else items.push({label:'付款結果確認中'})
+  if(f.refundedAmount!==null&&f.refundedAmount>0)items.push({label:'已退款',amount:f.refundedAmount})
+  if(voided)items.push({label:'授權已取消'})
+  const incomplete=refunds.filter(r=>r.status!=='SUCCEEDED')
+  if(incomplete.length) {
+    const subject=incomplete.every(r=>refundCaptured(r)===false)?'取消授權':'退款'
+    const suffix=incomplete.some(r=>!['REQUESTED','PROCESSING','FAILED'].includes(r.status))?'結果確認中':incomplete.some(r=>['REQUESTED','PROCESSING'].includes(r.status))?'處理中':'失敗'
+    items.push({label:subject+suffix})
+  } else if(!voided&&f.refundedAmount===null&&(refunds.length||['REFUNDED','PARTIALLY_REFUNDED'].includes(status??'')))items.push({label:'退款結果確認中'})
+  return items
+}
