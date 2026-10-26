@@ -10,7 +10,7 @@ const cancelled:TransactionSummary={status:'CANCELLED',paymentStatus:'AUTHORIZED
 const render=(value:TransactionSummary)=>renderToStaticMarkup(createElement(BookingTransactions,{value}))
 describe('cancelled booking copy',()=>{
   it('does not claim the cancelled booking is successful or retained',()=>{
-    expect(paymentLabel('AUTHORIZED',cancelled)).toBe('付款已授權')
+    expect(paymentLabel('AUTHORIZED',cancelled)).toBe('已授權，尚未請款')
     const html=render(cancelled)
     expect(html).not.toContain('預約已成立')
     expect(html).not.toMatch(/預約成功|預約資料已保留|已取消未扣款/)
@@ -24,7 +24,7 @@ describe('cancelled booking copy',()=>{
     expect(render({...cancelled,cancellations:[{kind:'MEMBER',reason:'行程變更',amount:0}]})).toContain('行程變更')
   })
   it('keeps completed transaction cancellation distinct from an unconfirmed one',()=>{
-    expect(paymentLabel('REFUNDED',{...cancelled,refunds:[{status:'SUCCEEDED',is_captured:false}]})).toBe('授權已取消')
+    expect(paymentLabel('REFUNDED',{...cancelled,refunds:[{status:'SUCCEEDED',is_captured:false}]})).toBe('授權已取消（未扣款）')
     expect(paymentExplanation('VOIDED',cancelled)).toBe('')
   })
   it('provides English for all new cancellation copy',()=>{

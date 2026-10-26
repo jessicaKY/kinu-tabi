@@ -10,9 +10,9 @@ const finance={captureStatus:'AUTHORIZED',capturedAmount:0,refundedAmount:null,n
 const voided:TransactionSummary={total:12300,status:'CANCELLED',paymentStatus:'REFUNDED',finance,refunds:[{id:'void',status:'SUCCEEDED',amount:12300,currency:'TWD',is_captured:false}]}
 describe('unified transaction wording',()=>{
  it('distinguishes a completed authorization cancellation from actual refunded funds',()=>{
-  expect(paymentLabel(voided.paymentStatus,voided)).toBe('授權已取消')
+  expect(paymentLabel(voided.paymentStatus,voided)).toBe('授權已取消（未扣款）')
   const html=renderToStaticMarkup(createElement(BookingTransactions,{value:voided,technical:true}))
-  expect(html).toContain('取消授權金額：');expect(html).toContain('已取消授權');expect(html).not.toContain('待請款');expect(html).not.toContain('退款金額：')
+  expect(html).toContain('取消授權金額：');expect(html).toContain('授權已取消（未扣款）');expect(html).not.toContain('待請款');expect(html).not.toContain('退款金額：')
   expect(financePresentation(voided)).toMatchObject({capturedAmount:0,refundedAmount:0,netCapturedAmount:0})
  })
  it('gives order and booking APIs identical totals from the same refund evidence',()=>{
@@ -42,12 +42,12 @@ describe('unified transaction wording',()=>{
   expect(paymentLabel('REFUNDED',{refunds:[{status:'SUCCEEDED',is_captured:true},{status:'FAILED',is_captured:true}]})).toBe('退款失敗')
  })
  it('does not infer cancellation just because the booking was cancelled',()=>{
-  expect(paymentLabel('AUTHORIZED',{status:'CANCELLED',refunds:[]})).toBe('付款已授權')
+  expect(paymentLabel('AUTHORIZED',{status:'CANCELLED',refunds:[]})).toBe('已授權，尚未請款')
   expect(paymentExplanation('AUTHORIZED',{status:'CANCELLED'})).toBe('')
   expect(financePresentation({...voided,paymentStatus:'AUTHORIZED',refunds:[]}).captureLabel).toBe('尚未請款')
  })
  it('only says a reservation exists when its booking status confirms it',()=>{
-  expect(paymentLabel('AUTHORIZED')).toBe('付款已授權')
+  expect(paymentLabel('AUTHORIZED')).toBe('已授權，尚未請款')
   expect(paymentLabel('REVIEW_REQUIRED')).toBe('付款結果確認中')
   expect(paymentExplanation('AUTHORIZED')).not.toContain('預約已成立')
   expect(paymentExplanation('AUTHORIZED',{status:'CONFIRMED'})).toContain('預約已成立')
@@ -63,33 +63,43 @@ describe('unified transaction wording',()=>{
  })
 })
 
-describe('concise financial summary requested by user',()=>{
+describe('merchant transaction amounts',()=>{
  const paid={...voided,status:'CONFIRMED',paymentStatus:'PAID',total:15300,finance:{...finance,captureStatus:'CAPTURED',capturedAmount:15300},refunds:[]}
- it('shows only charged money for paid or redeemed bookings without refunds',()=>{
-  for(const status of ['CONFIRMED','REDEEMED','COMPLETED'])expect(financeSummaryItems({...paid,status})).toEqual([{label:'已扣款',amount:15300}])
-  const html=renderToStaticMarkup(createElement(FinanceSummary,{value:paid}))
-  for(const absent of ['待查核','淨請款','商家收款','已退款'])expect(html).not.toContain(absent)
+ it('omits redundant charge totals and refund rows without refunds',()=>{
+  for(const status of ['CONFIRMED','REDEEMED','COMPLETED'])expect(financeSummaryItems({...paid,status})).toEqual([])
+  const html=renderToStaticMarkup(createElement(BookingTransactions,{value:paid,technical:true}))
+  expect(html).toContain('訂單總額：');expect(html).toContain('付款狀態：已付款')
+  for(const absent of ['待查核','淨請款','已扣款','商家撥款','請款進度','退款金額'])expect(html).not.toContain(absent)
  })
- it('shows charged and refunded amounts for partial and full refunds',()=>{
-  for(const amount of [3000,15300])expect(financeSummaryItems({...paid,status:'REDEEMED',paymentStatus:amount===15300?'REFUNDED':'PARTIALLY_REFUNDED',refunds:[{...voided.refunds![0],is_captured:true,amount}]})).toEqual([{label:'已扣款',amount:15300},{label:'已退款',amount}])
+ it('shows completed actual refunds once, excluding voids',()=>{
+  for(const amount of [3000,15300])expect(financeSummaryItems({...paid,paymentStatus:amount===15300?'REFUNDED':'PARTIALLY_REFUNDED',refunds:[{...voided.refunds![0],is_captured:true,amount}]})).toEqual([{label:'已退款金額：',amount}])
+  expect(financeSummaryItems(voided)).toEqual([])
  })
- it('shows zero only for confirmed zero-charge failure and keeps uncertainty explicit',()=>{
-  expect(financeSummaryItems({...paid,paymentStatus:'FAILED',finance})).toEqual([{label:'已扣款',amount:0}])
-  expect(financeSummaryItems({...paid,paymentStatus:'REVIEW_REQUIRED',finance:undefined})).toEqual([{label:'付款結果確認中'}])
+ it('renders the approved full refund and processing cards without duplicate amount rows',()=>{
+  const refund={...voided.refunds![0],is_captured:true,amount:15300}
+  const full=renderToStaticMarkup(createElement(BookingTransactions,{value:{...paid,paymentStatus:'REFUNDED',refunds:[refund]}}))
+  expect(full).toContain('付款狀態：已全額退款');expect(full.match(/已退款金額：/g)).toHaveLength(1);expect(full).not.toContain('原付款金額')
+  const pending=renderToStaticMarkup(createElement(BookingTransactions,{value:{...paid,refunds:[{...refund,status:'PROCESSING',amount:3000}]}}))
+  expect(pending).toContain('付款狀態：退款處理中');expect(pending).toContain('申請退款金額：NT$3,000');expect(pending).not.toContain('已退款金額：')
+  const authorized=renderToStaticMarkup(createElement(BookingTransactions,{value:{...paid,paymentStatus:'AUTHORIZED',finance}}))
+  expect(authorized).toContain('付款狀態：已授權，尚未請款');expect(authorized).not.toContain('已扣款')
  })
- it('does not describe authorization or redemption as a charge',()=>{
-  expect(financeSummaryItems({...paid,status:'REDEEMED',paymentStatus:'AUTHORIZED',finance})).toEqual([{label:'已授權',amount:15300},{label:'尚未扣款'}])
-  expect(financeSummaryItems(voided)).toEqual([{label:'已扣款',amount:0},{label:'授權已取消'}])
+ it('only asserts no charge when failed payment has explicit zero-charge evidence',()=>{
+  expect(paymentLabel('FAILED',{...paid,finance})).toBe('付款失敗（未扣款）')
+  expect(paymentLabel('FAILED')).toBe('付款結果確認中')
+  expect(paymentLabel('FAILED',paid)).toBe('付款結果確認中')
  })
- it('shows only an existing refund attempt as processing, failed or unknown',()=>{
-  for(const [status,label] of [['PROCESSING','退款處理中'],['FAILED','退款失敗'],['REVIEW_REQUIRED','退款結果確認中']])expect(financeSummaryItems({...paid,refunds:[{...voided.refunds![0],status,is_captured:true}]})).toEqual([{label:'已扣款',amount:15300},{label}])
+ it('keeps completed and requested refund amounts separate',()=>{
+  const refund={...voided.refunds![0],is_captured:true,amount:3000}
+  expect(financeSummaryItems({...paid,refunds:[refund,{...refund,status:'PROCESSING',amount:2000}]})).toEqual([{label:'已退款金額：',amount:3000},{label:'申請退款金額：',amount:2000}])
+  expect(financeSummaryItems({...paid,refunds:[{...refund,is_captured:null}]})).toEqual([])
  })
 })
 
 describe('payment status follows the latest summary categories',()=>{
  it.each([
-  ['PAID','已付款'],['PARTIALLY_REFUNDED','部分退款'],['REFUNDED','已退款'],
-  ['FAILED','付款失敗'],['AUTHORIZED','付款已授權'],['VOIDED','授權已取消'],
+  ['PAID','已付款'],['PARTIALLY_REFUNDED','部分退款'],['REFUNDED','已全額退款'],
+  ['FAILED','付款結果確認中'],['AUTHORIZED','已授權，尚未請款'],['VOIDED','授權已取消（未扣款）'],
   ['REFUND_REQUIRED','退款處理中'],['PAYMENT_PENDING','付款結果確認中'],['REVIEW_REQUIRED','付款結果確認中']
  ])('%s uses %s for existing and new bookings',(status,label)=>{
   expect(paymentLabel(status)).toBe(label)

@@ -28,22 +28,22 @@ describe('all eight real workspace components use the same payment copy',()=>{
   if(section==='slots')state.rows=[{slotId:'slot',storeId:'store-tokyo-asakusa',status:'OPEN',capacity:6,remaining:4,photographyCapacity:2,photographyRemaining:1,isActive:true}]
   if(section==='catalog')state.rows=[{id:'plan',name:'測試方案',priceTwd:15300,isActive:true,photographyRefundAmount:3000}]
   const {text,html}=render(section)
-  for(const old of ['已退回 待查核','扣款扣除退款','元／淨請款','商家收款入帳：',' · PAID',' · REFUNDED',' · PARTIALLY_REFUNDED'])expect(text).not.toContain(old)
+  for(const old of ['已扣款','商家撥款：','請款進度：','已退回 待查核','扣款扣除退款','元／淨請款','商家收款入帳：',' · PAID',' · REFUNDED',' · PARTIALLY_REFUNDED'])expect(text).not.toContain(old)
   for(const route of sections)expect(html).toContain('/admin/'+route)
   if(['inventory','slots','catalog'].includes(section)){
    expect(text).not.toContain('付款狀態：');expect(text).not.toContain('已扣款')
   }else{
    expect(text).toContain('付款狀態：部分退款')
-   expect(text).toContain('已扣款 15,300 元／已退款 3,000 元')
+   expect(text).toContain('已退款金額：NT$3,000')
    if(section!=='refunds'){
-    expect(text).toContain('付款狀態：已付款');expect(text).toContain('已扣款 15,300 元')
-    expect(text).toContain('付款狀態：付款失敗');expect(text).toContain('已扣款 0 元')
+    expect(text).toContain('付款狀態：已付款');expect(text).toContain('訂單總額：NT$15,300')
+    expect(text).toContain('付款狀態：付款失敗（未扣款）')
    }
-   if(section!=='bookings'){expect(text).toContain('付款狀態：授權已取消');expect(text).toContain('已扣款 0 元／授權已取消')}
+   if(section!=='bookings'){expect(text).toContain('付款狀態：授權已取消（未扣款）')}
   }
   expect(state.paths.some(p=>p.startsWith('/api/admin/'))).toBe(true)
  })
  it('booking detail uses the same authorization cancellation summary',()=>{
-  state.rows=[examples[2]];const {text}=render('bookings','/KB-AUDIT-VOID');expect(text).toContain('付款狀態：授權已取消');expect(text).toContain('已扣款 0 元／授權已取消');expect(text).not.toContain('扣款扣除退款')
+  state.rows=[examples[2]];const {text}=render('bookings','/KB-AUDIT-VOID');expect(text).toContain('付款狀態：授權已取消（未扣款）');expect(text).not.toContain('扣款扣除退款')
  })
 })

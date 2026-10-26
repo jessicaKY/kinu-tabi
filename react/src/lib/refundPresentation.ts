@@ -27,10 +27,11 @@ export function paymentDisplayLabel(status?:string, value?:MoneyContext):string 
   }
   if(refunds.length){
     if(refunds.some(r=>refundCaptured(r)===null))return '款項處理已完成'
-    if(refunds.every(r=>refundCaptured(r)===false))return status==='PARTIALLY_REFUNDED'?'部分授權已取消':'授權已取消'
-    return status==='PARTIALLY_REFUNDED'?'部分退款':'已退款'
+    if(refunds.every(r=>refundCaptured(r)===false))return status==='PARTIALLY_REFUNDED'?'部分授權已取消':'授權已取消（未扣款）'
+    return status==='PARTIALLY_REFUNDED'?'部分退款':'已全額退款'
   }
-  return ({VOIDED:'授權已取消',REFUNDED:'已退款',PARTIALLY_REFUNDED:'部分退款',REFUND_REQUIRED:'退款處理中',AUTHORIZED:'付款已授權',PAID:'已付款',PAYMENT_PENDING:'付款結果確認中',REVIEW_REQUIRED:'付款結果確認中',FAILED:'付款失敗',UNPAID:'待付款'} as Record<string,string>)[status??'']??(status?'付款結果確認中':'')
+  if(status==='FAILED')return value?.finance?.capturedAmount===0?'付款失敗（未扣款）':'付款結果確認中'
+  return ({VOIDED:'授權已取消（未扣款）',REFUNDED:'已全額退款',PARTIALLY_REFUNDED:'部分退款',REFUND_REQUIRED:'退款處理中',AUTHORIZED:'已授權，尚未請款',PAID:'已付款',PAYMENT_PENDING:'付款結果確認中',REVIEW_REQUIRED:'付款結果確認中',FAILED:'付款失敗',UNPAID:'待付款'} as Record<string,string>)[status??'']??(status?'付款結果確認中':'')
 }
 export function paymentDisplayExplanation(status?:string,value?:MoneyContext):string {
   if(value?.status==='CANCELLED'||value?.refunds?.length)return ''
@@ -49,29 +50,17 @@ export function financePresentation(value:MoneyContext) {
   // A completed refund status without its records is incomplete evidence, even if an API returns zero.
   if(!refunds?.length&&['REFUNDED','PARTIALLY_REFUNDED'].includes(value.paymentStatus??''))refunded=null
   const label=paymentDisplayLabel(value.paymentStatus,value)
-  const fullyVoided=label==='授權已取消'&&(captured===0||captured===null)
+  const fullyVoided=label==='授權已取消（未扣款）'&&(captured===0||captured===null)
   const captureLabel=fullyVoided?'已取消授權':finance?.captureStatus==='CAPTURED'?'已請款':finance?.captureStatus==='AUTHORIZED'?'尚未請款':finance?.captureStatus==='VOIDED'?'已取消授權':'待查核'
   return {capturedAmount:captured,refundedAmount:refunded,netCapturedAmount:captured!==null&&refunded!==null&&captured>=refunded?captured-refunded:null,captureLabel}
 }
 
 export type FinanceSummaryItem = {label:string;amount?:number}
 export function financeSummaryItems(value:MoneyContext):FinanceSummaryItem[] {
-  const f=financePresentation(value), refunds=value.refunds??[], status=value.paymentStatus
+  const f=financePresentation(value), refunds=value.refunds??[]
   const items:FinanceSummaryItem[]=[]
-  const voided=paymentDisplayLabel(status,value)==='授權已取消'
-  if(status==='AUTHORIZED'&&!voided&&(f.capturedAmount===0||f.capturedAmount===null)) {
-    if(typeof value.total==='number')items.push({label:'已授權',amount:value.total})
-    else items.push({label:'付款已授權'})
-    items.push({label:'尚未扣款'})
-  } else if(f.capturedAmount!==null)items.push({label:'已扣款',amount:f.capturedAmount})
-  else items.push({label:'付款結果確認中'})
-  if(f.refundedAmount!==null&&f.refundedAmount>0)items.push({label:'已退款',amount:f.refundedAmount})
-  if(voided)items.push({label:'授權已取消'})
-  const incomplete=refunds.filter(r=>r.status!=='SUCCEEDED')
-  if(incomplete.length) {
-    const subject=incomplete.every(r=>refundCaptured(r)===false)?'取消授權':'退款'
-    const suffix=incomplete.some(r=>!['REQUESTED','PROCESSING','FAILED'].includes(r.status))?'結果確認中':incomplete.some(r=>['REQUESTED','PROCESSING'].includes(r.status))?'處理中':'失敗'
-    items.push({label:subject+suffix})
-  } else if(!voided&&f.refundedAmount===null&&(refunds.length||['REFUNDED','PARTIALLY_REFUNDED'].includes(status??'')))items.push({label:'退款結果確認中'})
+  if(f.refundedAmount!==null&&f.refundedAmount>0)items.push({label:'已退款金額：',amount:f.refundedAmount})
+  const requests=refunds.filter(r=>r.status!=='SUCCEEDED'&&refundCaptured(r)===true)
+  if(requests.length&&requests.every(r=>typeof r.amount==='number'))items.push({label:'申請退款金額：',amount:requests.reduce((sum,r)=>sum+r.amount!,0)})
   return items
 }

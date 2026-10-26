@@ -17,7 +17,7 @@ describe('five reservation and three money states',()=>{
  })
  it('never restores a cancelled or used ticket regardless of refund success or failure',()=>{
   for(const status of ['CANCELLED','REDEEMED','RENTED','RETURNED','COMPLETED','NO_SHOW'])expect(canUseTicket({status,ticketEligible:true})).toBe(false)
-  expect(paymentLabel('AUTHORIZED',{status:'CANCELLED',refunds:[]})).toBe('付款已授權')
+  expect(paymentLabel('AUTHORIZED',{status:'CANCELLED',refunds:[]})).toBe('已授權，尚未請款')
   expect(paymentLabel('PAID',{refunds:[{status:'FAILED'}]})).toBe('退款失敗')
  })
 })

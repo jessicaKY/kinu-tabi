@@ -1468,5 +1468,10 @@
   "已授權": "Authorized",
   "付款結果確認中": "Payment result being confirmed",
   "退款結果確認中": "Refund result being confirmed",
-  "取消授權結果確認中": "Authorization cancellation being confirmed"
+  "取消授權結果確認中": "Authorization cancellation being confirmed",
+  "授權已取消（未扣款）": "Authorization cancelled (no charge)",
+  "付款失敗（未扣款）": "Payment failed (no charge)",
+  "已授權，尚未請款": "Authorized, not yet captured",
+  "已退款金額：": "Refunded amount: ",
+  "申請退款金額：": "Requested refund amount: "
 }
