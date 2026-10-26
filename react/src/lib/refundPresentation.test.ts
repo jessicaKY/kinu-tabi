@@ -36,7 +36,7 @@ describe('unified transaction wording',()=>{
   expect(financePresentation({...v,refunds:[]}).refundedAmount).toBeNull()
  })
  it('does not turn failed or unverified refunds into completed refunds',()=>{
-  for(const [status,label] of [['REQUESTED','退款處理中'],['PROCESSING','退款處理中'],['FAILED','退款失敗'],['REVIEW_REQUIRED','退款待查核'],['UNKNOWN','退款待查核']]){
+  for(const [status,label] of [['REQUESTED','退款處理中'],['PROCESSING','退款處理中'],['FAILED','退款失敗'],['REVIEW_REQUIRED','退款結果確認中'],['UNKNOWN','退款結果確認中']]){
    const r={status,is_captured:true};expect(refundPresentation(r).label).toBe(label);expect(paymentLabel('PAID',{refunds:[r]})).toBe(label)
   }
   expect(paymentLabel('REFUNDED',{refunds:[{status:'SUCCEEDED',is_captured:true},{status:'FAILED',is_captured:true}]})).toBe('退款失敗')
@@ -48,7 +48,7 @@ describe('unified transaction wording',()=>{
  })
  it('only says a reservation exists when its booking status confirms it',()=>{
   expect(paymentLabel('AUTHORIZED')).toBe('付款已授權')
-  expect(paymentLabel('REVIEW_REQUIRED')).toBe('付款待查核')
+  expect(paymentLabel('REVIEW_REQUIRED')).toBe('付款結果確認中')
   expect(paymentExplanation('AUTHORIZED')).not.toContain('預約已成立')
   expect(paymentExplanation('AUTHORIZED',{status:'CONFIRMED'})).toContain('預約已成立')
   expect(paymentExplanation('PAID',{status:'PAYMENT_PENDING'})).not.toContain('預約已成立')
@@ -83,5 +83,16 @@ describe('concise financial summary requested by user',()=>{
  })
  it('shows only an existing refund attempt as processing, failed or unknown',()=>{
   for(const [status,label] of [['PROCESSING','退款處理中'],['FAILED','退款失敗'],['REVIEW_REQUIRED','退款結果確認中']])expect(financeSummaryItems({...paid,refunds:[{...voided.refunds![0],status,is_captured:true}]})).toEqual([{label:'已扣款',amount:15300},{label}])
+ })
+})
+
+describe('payment status follows the latest summary categories',()=>{
+ it.each([
+  ['PAID','已付款'],['PARTIALLY_REFUNDED','部分退款'],['REFUNDED','已退款'],
+  ['FAILED','付款失敗'],['AUTHORIZED','付款已授權'],['VOIDED','授權已取消'],
+  ['REFUND_REQUIRED','退款處理中'],['PAYMENT_PENDING','付款結果確認中'],['REVIEW_REQUIRED','付款結果確認中']
+ ])('%s uses %s for existing and new bookings',(status,label)=>{
+  expect(paymentLabel(status)).toBe(label)
+  expect(paymentLabel(status,{status:'REDEEMED',refunds:[]})).toBe(label)
  })
 })

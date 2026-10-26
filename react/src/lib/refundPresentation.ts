@@ -10,7 +10,7 @@ export function refundPresentation(refund:RefundRecord, _capturedAmount?:number|
   const subject=voided?'取消授權':'退款'
   return {
     label:complete?(voided?'授權已取消':captured===true?'已退款':'款項處理已完成'):
-      refund.status==='FAILED'?subject+'失敗':['REQUESTED','PROCESSING'].includes(refund.status)?subject+'處理中':subject+'待查核',
+      refund.status==='FAILED'?subject+'失敗':['REQUESTED','PROCESSING'].includes(refund.status)?subject+'處理中':subject+'結果確認中',
     amountLabel:voided?'取消授權金額：':captured===true?'退款金額：':'款項處理金額：',
     notice:complete?(voided?'本筆以撤銷授權完成，沒有另外一筆退款；信用卡額度解除時間依銀行而定。':captured===true?'本次退款作業已確認完成；實際入帳時間依發卡銀行而定。':'款項處理已完成，退款或取消授權的類型仍待查核。')
       :refund.status==='FAILED'?'款項處理未完成，請聯絡客服；請勿重複操作。':'款項仍在處理或查核中，請勿重複申請。',
@@ -21,7 +21,7 @@ export function paymentDisplayLabel(status?:string, value?:MoneyContext):string 
   const incomplete=refunds.filter(r=>r.status!=='SUCCEEDED')
   if(incomplete.length){
     const onlyVoids=incomplete.every(r=>refundCaptured(r)===false),subject=onlyVoids?'取消授權':'退款'
-    if(incomplete.some(r=>!['REQUESTED','PROCESSING','FAILED'].includes(r.status)))return subject+'待查核'
+    if(incomplete.some(r=>!['REQUESTED','PROCESSING','FAILED'].includes(r.status)))return subject+'結果確認中'
     if(incomplete.some(r=>['REQUESTED','PROCESSING'].includes(r.status)))return subject+'處理中'
     return subject+'失敗'
   }
@@ -30,7 +30,7 @@ export function paymentDisplayLabel(status?:string, value?:MoneyContext):string 
     if(refunds.every(r=>refundCaptured(r)===false))return status==='PARTIALLY_REFUNDED'?'部分授權已取消':'授權已取消'
     return status==='PARTIALLY_REFUNDED'?'部分退款':'已退款'
   }
-  return ({VOIDED:'授權已取消',REFUNDED:'已退款',PARTIALLY_REFUNDED:'部分退款',REFUND_REQUIRED:'退款處理中',AUTHORIZED:'付款已授權',PAID:'已付款',PAYMENT_PENDING:'付款確認中',REVIEW_REQUIRED:'付款待查核',FAILED:'付款失敗',UNPAID:'待付款'} as Record<string,string>)[status??'']??(status?'付款待查核':'')
+  return ({VOIDED:'授權已取消',REFUNDED:'已退款',PARTIALLY_REFUNDED:'部分退款',REFUND_REQUIRED:'退款處理中',AUTHORIZED:'付款已授權',PAID:'已付款',PAYMENT_PENDING:'付款結果確認中',REVIEW_REQUIRED:'付款結果確認中',FAILED:'付款失敗',UNPAID:'待付款'} as Record<string,string>)[status??'']??(status?'付款結果確認中':'')
 }
 export function paymentDisplayExplanation(status?:string,value?:MoneyContext):string {
   if(value?.status==='CANCELLED'||value?.refunds?.length)return ''
