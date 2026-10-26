@@ -8,7 +8,7 @@ describe('five reservation and three money states',()=>{
  })
  it('reflects the server deadline even when a browser remains open past midnight',()=>{
   const context={ticketValidUntil:'2000-01-01T00:00:00Z',ticketEligible:true,status:'CHECKED_IN'}
-  expect(bookingStatus(context.status,context)).toBe('已逾期');expect(canUseTicket(context)).toBe(false)
+  expect(bookingStatus(context.status,context)).toBe('已到場、未完成服務');expect(canUseTicket(context)).toBe(false)
  })
  it('keeps partial refunds separate from an active booking and its shared QR/code eligibility',()=>{
   const booking={status:'CHECKED_IN',ticketEligible:true,refunds:[{status:'SUCCEEDED',is_captured:false}]}
@@ -20,4 +20,11 @@ describe('five reservation and three money states',()=>{
   expect(paymentLabel('AUTHORIZED',{status:'CANCELLED',refunds:[]})).toBe('已授權，尚未請款')
   expect(paymentLabel('PAID',{refunds:[{status:'FAILED'}]})).toBe('退款失敗')
  })
+})
+
+it('shows distinct unserved, pending handover and overdue rental states',()=>{
+ expect(bookingStatus('SERVICE_ENDED')).toBe('已到場、未完成服務（已結案）')
+ expect(bookingStatus('HANDOVER_REVIEW')).toBe('待出借・跨日待確認')
+ expect(bookingStatus('OVERDUE')).toBe('逾期未歸還')
+ expect(bookingStatus('PARTIALLY_RETURNED')).toBe('部分歸還')
 })

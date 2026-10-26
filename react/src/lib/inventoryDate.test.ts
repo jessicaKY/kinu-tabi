@@ -46,7 +46,7 @@ describe('same-style inventory',()=>{
   const result=groupInventory([...units,{...units[0],inventoryId:'kyoto',storeId:'kyoto'},{...units[0],inventoryId:'belt',kind:'BELT'}])
   expect(result.map(g=>g.units.length)).toEqual([5,1,1])
  })
- it.each([['CONFIRMED','已預約'],['CHECKED_IN','已預約'],['REDEEMED','已預約'],['RENTED','借出中'],['RETURNED','已歸還'],['COMPLETED','已歸還']])('displays %s as %s',(status,label)=>{
+ it.each([['CONFIRMED','已預約'],['CHECKED_IN','已報到、待核銷'],['REDEEMED','待出借'],['RENTED','借出中'],['RETURNED','已歸還'],['COMPLETED','已歸還']])('displays %s as %s',(status,label)=>{
   expect(inventoryBookingState({reservations:[{bookingNo:'KB1',bookingStatus:status}],allocations:[],rentals:[]},'KB1',day)).toBe(label)
  })
  it('uses selected-day allocation state',()=>{
@@ -77,5 +77,17 @@ describe('daily booking count independent of physical stock',()=>{
  })
  it('counts confirmed date-scoped orders awaiting allocation',()=>{
   expect(dailyBookingCount([{allocations:[],reservations:[{bookingNo:'KBREAL',status:'CONFIRMED',bookingStatus:'CONFIRMED'}]}],day)).toBe(1)
+ })
+})
+
+describe('per-piece rental progress',()=>{
+ const a={bookingNo:'REAL',date:day,released:false,status:'RENTED'}
+ it('one returned piece is not shown as borrowed because another piece remains out',()=>{
+  expect(inventoryBookingState({allocations:[a],reservations:[],rentals:[{bookingNo:'REAL',returnedAt:'2026-10-24T12:00:00Z'}]},'REAL',day)).toBe('已歸還')
+  expect(inventoryBookingState({allocations:[a],reservations:[],rentals:[{bookingNo:'REAL'}]},'REAL',day)).toBe('借出中')
+ })
+ it('shows pending handover only after redemption',()=>{
+  expect(inventoryBookingState({allocations:[{...a,status:'REDEEMED'}],reservations:[],rentals:[]},'REAL',day)).toBe('待出借')
+  expect(inventoryBookingState({allocations:[{...a,status:'CHECKED_IN'}],reservations:[],rentals:[]},'REAL',day)).toBe('已報到、待核銷')
  })
 })

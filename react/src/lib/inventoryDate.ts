@@ -43,9 +43,10 @@ export function inventoryBookingState(row: {
   const status=row.reservations.find(r=>r.bookingNo===id)?.bookingStatus
     ?? row.allocations.find(a=>a.bookingNo===id&&a.date===day&&!a.released)?.status
   if (status==='RETURNED'||status==='COMPLETED') return '已歸還'
-  if (status==='RENTED') return '借出中'
+  if(status==='REDEEMED') return '待出借'
+  if(status==='CHECKED_IN') return '已報到、待核銷'
   const rental=row.rentals.find(r=>r.bookingNo===id)
-  return rental ? rental.returnedAt ? '已歸還' : '借出中' : '已預約'
+  return rental ? rental.returnedAt ? '已歸還' : '借出中' : status==='RENTED' ? '借出中' : '已預約'
 }
 
 // Daily booking demand is independent of the physical unit's current state.
