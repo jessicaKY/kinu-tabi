@@ -1,0 +1,29 @@
+{
+  "sourceCommit": "63dbe7484fcbed6cd735881f1c0232ff2709297a",
+  "completedAtUTC": "2026-10-25T16:59:13.420965+00:00",
+  "deployment": "9vYSaLR1EhyBcGuoUqDiAzVJBQhH",
+  "backendImage": "kinu-tabi-release:KT-20261025-mcp-scenes-v203",
+  "backendWorkerImages": {
+    "payment-reconcile": "kinu-tabi-release:KT-20261024-same-day-v1",
+    "lifecycle-worker": "kinu-tabi-release:KT-20261024-same-day-v1",
+    "try-on-worker": "kinu-tabi-release:KT-20261024-scenes-worker-v1",
+    "hold-expiry": "kinu-tabi-release:KT-20261023-mcp-business-v2"
+  },
+  "backendRollbackDirectory": "/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z",
+  "schema": "0019_image_edits",
+  "sourceVerification": "LIVE_HASH_MATCHED",
+  "frontendMode": "shared-canonical",
+  "canonicalOrigin": "https://www.jessicakylin.com",
+  "mcpImage": "asia-east1-docker.pkg.dev/project-b089868a-2341-4678-b6d/kinu-mcp-test/transport@sha256:0f26286b5ca9204b63f7fbcc79a2d2e4f6908974ccd5718825a792a8f5e861b8",
+  "mcpSourceCommit": "6d659fcccf924eea98ae0cfc7a992d7e32057a51",
+  "privateDataInGit": false,
+  "sourceVerifiedAtUTC": "2026-10-26T06:31:31.580410+00:00",
+  "sourceManifestSha256": "f5b1b73c15e8767ebca10a459d288007a3b9312f02e34fdb0df605b796bdba25",
+  "latestPrivateBackupObserved": {
+    "prefix": "backups/kinu-test-20261025T183200Z",
+    "atTaipei": "2026-10-26 02:32:07",
+    "databaseSizeDisplayed": "309.4 KB",
+    "mediaSizeDisplayed": "44.6 MB",
+    "status": "existence-and-size-only; restore not tested this run"
+  }
+}

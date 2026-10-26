@@ -26,3 +26,9 @@ __pycache__/
 **/preview-background*
 **/preview-autostart.lock
 **/preview-address.json
+
+# Portable server private state (never commit backups or secrets)
+/server/.runtime/
+/server/.build/
+/server/*.dump
+/server/*.tar*

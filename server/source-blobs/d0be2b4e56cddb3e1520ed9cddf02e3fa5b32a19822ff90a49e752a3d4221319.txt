@@ -1,0 +1,261 @@
+"""Physical inventory, rentals and bounded store operations."""
+from datetime import date, datetime, timedelta
+import secrets
+from typing import Annotated, Literal
+
+from fastapi import Depends, Request
+from pydantic import Field, StrictBool
+from sqlalchemy import text
+
+from app.booking import Model, Id, fail, lock, usage
+from app.lifecycle import audit, locked_booking, scope, staff
+
+
+def sync_units(conn):
+    for table,key,kind in [('kimono_inventory','kimono_id','KIMONO'),('belt_inventory','belt_id','BELT')]:
+        for row in conn.execute(text(f'SELECT store_id,{key} resource_id,quantity FROM {table}')).mappings().all():
+            count=conn.execute(text('SELECT count(*) FROM inventory_units WHERE store_id=:store AND resource_id=:resource AND kind=:kind'),
+                {'store':row['store_id'],'resource':row['resource_id'],'kind':kind}).scalar_one()
+            for n in range(count,row['quantity']):
+                conn.execute(text('INSERT INTO inventory_units(id,store_id,kind,resource_id) VALUES (:id,:store,:kind,:resource)'),
+                    {'id':f"{kind}-{row['store_id']}-{row['resource_id']}-{n+1:03}",'store':row['store_id'],'kind':kind,'resource':row['resource_id']})
+
+
+def allocate_units(conn,booking):
+    if conn.execute(text('SELECT 1 FROM unit_allocations WHERE booking_no=:id'),{'id':booking['booking_no']}).first(): return
+    store=booking['snapshot']['storeId'];day=date.fromisoformat(booking['snapshot']['date'])
+    items=conn.execute(text('SELECT * FROM hold_items WHERE hold_id=:id'),{'id':booking['hold_id']}).mappings().all()
+    for item in items:
+        units=list(conn.execute(text('''SELECT id FROM inventory_units u WHERE store_id=:store AND kind=:kind
+          AND resource_id=:resource AND status='AVAILABLE' AND NOT EXISTS
+          (SELECT 1 FROM unit_allocations a WHERE a.unit_id=u.id AND a.date=:day AND NOT released)
+          ORDER BY id FOR UPDATE'''),{'store':store,'kind':item['kind'],'resource':item['resource_id'],'day':day}).scalars())
+        if len(units)<item['quantity']: fail('實體庫存分配不足，需要查核付款與退款。')
+        for unit in units[:item['quantity']]:
+            conn.execute(text('INSERT INTO unit_allocations VALUES (:booking,:unit,:day,false)'),{'booking':booking['booking_no'],'unit':unit,'day':day})
+
+
+def usable_quantity(conn,kind,resource,store,day,fallback):
+    blocked=conn.execute(text('''SELECT count(*) FROM inventory_units u WHERE kind=:kind AND resource_id=:resource
+      AND store_id=:store AND status<>'AVAILABLE' AND NOT EXISTS
+      (SELECT 1 FROM unit_allocations a WHERE a.unit_id=u.id AND a.date=:day AND NOT released)'''),
+      {'kind':kind,'resource':resource,'store':store,'day':day}).scalar_one()
+    return max(0,fallback-blocked)
+
+
+def photography_usage(conn,store,day,now):
+    from app.booking import ACTIVE
+    return dict(conn.execute(text(f'''SELECT h.slot_id,sum(h.party_size) FROM resource_holds h
+      JOIN pricing_quotes q ON q.id=h.quote_id WHERE h.store_id=:store AND h.date=:day AND {ACTIVE}
+      AND CASE WHEN q.snapshot ? 'photographyOptionIds'
+        THEN q.snapshot->'photographyOptionIds' @> '["photo-outdoor"]'::jsonb
+        ELSE (COALESCE((q.snapshot->'draft'->>'photography')::boolean,false) OR q.snapshot->'draft'->>'planId'='plan-outdoor') END
+      AND NOT EXISTS (SELECT 1 FROM bookings b JOIN booking_cancellations c ON c.booking_no=b.booking_no
+        WHERE b.hold_id=h.id AND c.kind='WEATHER') GROUP BY h.slot_id'''),{'store':store,'day':day,'now':now}).all())
+
+
+def query_day(value,now):
+    try:return date.fromisoformat(value) if value else now.date()
+    except ValueError:fail('日期格式無效。',422)
+
+
+class RentalInput(Model):
+    inventoryIds: Annotated[list[Id],Field(min_length=1,max_length=6)]
+
+
+class ReturnInput(Model):
+    returned: StrictBool
+
+
+class InventoryState(Model):
+    status: Literal['AVAILABLE','CLEANING','MAINTENANCE','INACTIVE']
+    reason: Annotated[str,Field(min_length=1,max_length=500)]
+
+
+class InventoryCreate(Model):
+    storeId: Id
+    name: Id
+    kimonoId: Id | None = None
+    beltId: Id | None = None
+    status: Literal['AVAILABLE']='AVAILABLE'
+
+
+class TransferInput(Model):
+    inventoryId: Id
+    toStoreId: Id
+    reason: Annotated[str,Field(min_length=1,max_length=500)]
+
+
+class SlotPatch(Model):
+    capacity: Annotated[int,Field(ge=0,le=100)] | None=None
+    photographyCapacity: Annotated[int,Field(ge=0,le=100)] | None=None
+    isActive: StrictBool | None=None
+
+
+def install(app):
+    from app.main import response
+    STAFF=Annotated[dict,Depends(staff)]
+
+    @app.get('/api/admin/inventory')
+    @app.get('/api/admin/inventory/{identifier}')
+    def inventory(request: Request,actor: STAFF,identifier: str|None=None,date: str|None=None):
+        day=query_day(date,request.app.state.clock())
+        stores=[g['store_id'] for g in actor['grants']]
+        with request.app.state.engine.connect() as conn:
+            rows=conn.execute(text('''SELECT u.*,COALESCE(k.name,b.name) name,s.name store_name FROM inventory_units u
+              LEFT JOIN kimonos k ON u.kind='KIMONO' AND k.id=u.resource_id
+              LEFT JOIN belts b ON u.kind='BELT' AND b.id=u.resource_id JOIN stores s ON s.id=u.store_id
+              WHERE u.store_id=ANY(:stores) AND (CAST(:id AS text) IS NULL OR u.id=:id) ORDER BY u.store_id,u.id'''),{'stores':stores,'id':identifier}).mappings().all()
+            output=[]
+            for row in rows:
+                allocations=[dict(r) for r in conn.execute(text('''SELECT a.booking_no,a.date,b.status FROM unit_allocations a
+                  JOIN bookings b ON b.booking_no=a.booking_no WHERE a.unit_id=:id AND NOT a.released ORDER BY a.date'''),{'id':row['id']}).mappings()]
+                output.append({**row,'inventoryId':row['id'],'allocations':allocations,'availableOnDate':row['status']=='AVAILABLE' and not any(a['date']==day for a in allocations)})
+            if identifier:
+                if not output: fail('查無授權門市庫存。',404)
+                return response(output[0])
+            return response(output)
+
+    @app.patch('/api/admin/inventory/{identifier}')
+    def update_inventory(identifier: str,body: InventoryState,request: Request,actor: STAFF):
+        with request.app.state.engine.begin() as conn:
+            conn.execute(text('LOCK TABLE inventory_units IN EXCLUSIVE MODE'))
+            lock(conn,'inventory:'+identifier)
+            row=conn.execute(text('SELECT * FROM inventory_units WHERE id=:id FOR UPDATE'),{'id':identifier}).mappings().first()
+            if not row: fail('查無庫存。',404)
+            scope(actor,row['store_id'])
+            if row['status']=='RENTED': fail('出借中商品必須先登記歸還。')
+            pending=conn.execute(text('''SELECT 1 FROM resource_holds h JOIN hold_items i ON i.hold_id=h.id
+              WHERE h.store_id=:store AND i.kind=:kind AND i.resource_id=:resource
+              AND h.date>=:day AND (h.status IN ('CONFIRMED','PAYMENT_PENDING') OR (h.status='HELD' AND h.expires_at>:now)) LIMIT 1'''),
+              {'store':row['store_id'],'kind':row['kind'],'resource':row['resource_id'],'day':request.app.state.clock().date(),'now':request.app.state.clock()}).first()
+            # Do not remove units while any promises for this SKU remain outstanding.
+            if body.status!='AVAILABLE' and pending: fail('此商品仍有有效預約或付款保留，不能減少可用庫存。')
+            conn.execute(text('UPDATE inventory_units SET status=:status WHERE id=:id'),{'id':identifier,'status':body.status})
+            if body.status=='AVAILABLE':
+                conn.execute(text("""UPDATE bookings b SET status='COMPLETED' WHERE status='RETURNED'
+                  AND EXISTS (SELECT 1 FROM unit_allocations a WHERE a.booking_no=b.booking_no AND a.unit_id=:id)
+                  AND NOT EXISTS (SELECT 1 FROM unit_allocations a JOIN inventory_units u ON u.id=a.unit_id
+                    WHERE a.booking_no=b.booking_no AND u.status<>'AVAILABLE')"""),{'id':identifier})
+            audit(conn,actor['uid'],row['store_id'],'INVENTORY_STATE',identifier,request.app.state.clock(),old=row['status'],new=body.status,reason=body.reason)
+            return response({'status':body.status})
+
+    @app.get('/api/admin/inventory-summary')
+    def inventory_summary(request: Request,actor: STAFF,date: str|None=None):
+        from app.booking import ACTIVE
+        day=query_day(date,request.app.state.clock());now=request.app.state.clock();output=[]
+        with request.app.state.engine.connect() as conn:
+            for grant in actor['grants']:
+                store=grant['store_id']
+                resources,_=usage(conn,store,day,now)
+                for table,key,kind,target in [('kimono_inventory','kimono_id','KIMONO','kimonos'),('belt_inventory','belt_id','BELT','belts')]:
+                    for row in conn.execute(text(f'SELECT i.{key} resource_id,i.quantity,t.name FROM {table} i JOIN {target} t ON t.id=i.{key} WHERE store_id=:store ORDER BY i.{key}'),{'store':store}).mappings():
+                        states=dict(conn.execute(text(f'''SELECT h.status,sum(i.quantity) FROM hold_items i JOIN resource_holds h ON h.id=i.hold_id
+                          WHERE h.store_id=:store AND h.date=:day AND i.kind=:kind AND i.resource_id=:resource AND {ACTIVE} GROUP BY h.status'''),
+                          {'store':store,'day':day,'kind':kind,'resource':row['resource_id'],'now':now}).all())
+                        eligible=usable_quantity(conn,kind,row['resource_id'],store,day,row['quantity'])
+                        output.append({**row,'storeId':store,'kind':kind,'held':states.get('HELD',0),'paymentPending':states.get('PAYMENT_PENDING',0),
+                          'reserved':states.get('CONFIRMED',0),'unavailable':row['quantity']-eligible,'remaining':max(0,eligible-resources.get((kind,row['resource_id']),0))})
+            return response(output)
+
+    @app.post('/api/admin/inventory')
+    def create_inventory(body: InventoryCreate,request: Request,actor: STAFF):
+        scope(actor,body.storeId,admin=True)
+        if bool(body.kimonoId)==bool(body.beltId): fail('請指定一個和服或腰帶商品。',422)
+        kind='KIMONO' if body.kimonoId else 'BELT';table='kimono_inventory' if body.kimonoId else 'belt_inventory'
+        key='kimono_id' if body.kimonoId else 'belt_id';catalog='kimonos' if body.kimonoId else 'belts';resource=body.kimonoId or body.beltId
+        with request.app.state.engine.begin() as conn:
+            lock(conn,'catalog')
+            if not conn.execute(text(f'SELECT 1 FROM {catalog} WHERE id=:id'),{'id':resource}).first(): fail('查無商品。',422)
+            if conn.execute(text('SELECT 1 FROM inventory_units WHERE id=:id'),{'id':body.name}).first(): fail('庫存編號已存在。')
+            conn.execute(text('INSERT INTO inventory_units(id,store_id,kind,resource_id) VALUES (:id,:store,:kind,:resource)'),{'id':body.name,'store':body.storeId,'kind':kind,'resource':resource})
+            conn.execute(text(f'''INSERT INTO {table}(store_id,{key},quantity) VALUES (:store,:resource,1)
+              ON CONFLICT(store_id,{key}) DO UPDATE SET quantity={table}.quantity+1'''),{'store':body.storeId,'resource':resource})
+            audit(conn,actor['uid'],body.storeId,'INVENTORY_CREATE',body.name,request.app.state.clock())
+            return response({'inventoryId':body.name,'status':'AVAILABLE'})
+
+    @app.post('/api/admin/bookings/{number}/rentals')
+    def rent(number: str,body: RentalInput,request: Request,actor: STAFF):
+        with request.app.state.engine.begin() as conn:
+            row=locked_booking(conn,number);scope(actor,row['snapshot']['storeId'])
+            prior=conn.execute(text('SELECT * FROM rental_records WHERE booking_no=:id'),{'id':number}).mappings().first()
+            if prior:
+                if set(prior['unit_ids'])!=set(body.inventoryIds): fail('已出借的庫存清單不同。')
+                return response({'rentalId':prior['id'],'status':'RETURNED' if prior['returned_at'] else 'RENTED'})
+            if row['status']!='REDEEMED': fail('核銷完成後才能出借。')
+            units=list(conn.execute(text('SELECT unit_id FROM unit_allocations WHERE booking_no=:id AND NOT released'),{'id':number}).scalars())
+            if len(set(body.inventoryIds))!=len(body.inventoryIds) or set(units)!=set(body.inventoryIds): fail('交付庫存必須與此預約分配的全部商品一致。')
+            actual=conn.execute(text("SELECT id FROM inventory_units WHERE id=ANY(:ids) AND status='AVAILABLE' FOR UPDATE"),{'ids':units}).all()
+            if len(actual)!=len(units): fail('所選庫存尚未完成整備。')
+            identifier='RL'+secrets.token_hex(10).upper();now=request.app.state.clock()
+            conn.execute(text('INSERT INTO rental_records VALUES (:id,:booking,:actor,:units,:now,NULL,NULL)'),{'id':identifier,'booking':number,'actor':actor['uid'],'units':units,'now':now})
+            conn.execute(text("UPDATE inventory_units SET status='RENTED' WHERE id=ANY(:ids)"),{'ids':units})
+            conn.execute(text("UPDATE bookings SET status='RENTED' WHERE booking_no=:id"),{'id':number})
+            audit(conn,actor['uid'],row['snapshot']['storeId'],'RENTAL_START',number,now,inventoryIds=units)
+            return response({'rentalId':identifier,'status':'RENTED'})
+
+    @app.post('/api/admin/inventory-transfers')
+    def transfer(body: TransferInput,request: Request,actor: STAFF):
+        with request.app.state.engine.begin() as conn:
+            conn.execute(text('LOCK TABLE inventory_units IN EXCLUSIVE MODE'))
+            unit=conn.execute(text('SELECT * FROM inventory_units WHERE id=:id FOR UPDATE'),{'id':body.inventoryId}).mappings().first()
+            if not unit: fail('查無庫存。',404)
+            scope(actor,unit['store_id'],admin=True);scope(actor,body.toStoreId,admin=True)
+            if unit['store_id']==body.toStoreId or unit['status']!='AVAILABLE': fail('只能調撥已整備的商品至另一門市。')
+            pending=conn.execute(text('''SELECT 1 FROM resource_holds h JOIN hold_items i ON i.hold_id=h.id
+              WHERE h.store_id=:store AND i.kind=:kind AND i.resource_id=:resource AND h.date>=:day
+              AND (h.status IN ('CONFIRMED','PAYMENT_PENDING') OR (h.status='HELD' AND h.expires_at>:now)) LIMIT 1'''),
+              {'store':unit['store_id'],'kind':unit['kind'],'resource':unit['resource_id'],'day':request.app.state.clock().date(),'now':request.app.state.clock()}).first()
+            if pending: fail('商品仍有未完成預約或保留，不能跨店調撥。')
+            table,key=('kimono_inventory','kimono_id') if unit['kind']=='KIMONO' else ('belt_inventory','belt_id')
+            conn.execute(text(f'UPDATE {table} SET quantity=quantity-1 WHERE store_id=:store AND {key}=:resource'),{'store':unit['store_id'],'resource':unit['resource_id']})
+            conn.execute(text(f'''INSERT INTO {table}(store_id,{key},quantity) VALUES (:store,:resource,1)
+              ON CONFLICT(store_id,{key}) DO UPDATE SET quantity={table}.quantity+1'''),{'store':body.toStoreId,'resource':unit['resource_id']})
+            conn.execute(text('UPDATE inventory_units SET store_id=:store WHERE id=:id'),{'id':unit['id'],'store':body.toStoreId})
+            audit(conn,actor['uid'],unit['store_id'],'INVENTORY_TRANSFER',unit['id'],request.app.state.clock(),toStoreId=body.toStoreId,reason=body.reason)
+            return response({'status':'TRANSFERRED'})
+
+    @app.post('/api/admin/rentals/{identifier}/return')
+    def returned(identifier: str,body: ReturnInput,request: Request,actor: STAFF):
+        if not body.returned: fail('請確認商品已歸還。',422)
+        with request.app.state.engine.begin() as conn:
+            rental=conn.execute(text('SELECT * FROM rental_records WHERE id=:id'),{'id':identifier}).mappings().first()
+            if not rental: fail('查無租借紀錄。',404)
+            row=locked_booking(conn,rental['booking_no']);scope(actor,row['snapshot']['storeId'])
+            rental=conn.execute(text('SELECT * FROM rental_records WHERE id=:id FOR UPDATE'),{'id':identifier}).mappings().one()
+            if rental['returned_at']: return response({'status':'RETURNED'})
+            now=request.app.state.clock()
+            conn.execute(text('UPDATE rental_records SET returned_at=:now,returned_by=:actor WHERE id=:id'),{'id':identifier,'now':now,'actor':actor['uid']})
+            conn.execute(text("UPDATE inventory_units SET status='CLEANING' WHERE id=ANY(:ids)"),{'ids':rental['unit_ids']})
+            conn.execute(text("UPDATE bookings SET status='RETURNED' WHERE booking_no=:id"),{'id':row['booking_no']})
+            audit(conn,actor['uid'],row['snapshot']['storeId'],'RENTAL_RETURN',row['booking_no'],now)
+            return response({'status':'RETURNED','message':'已歸還，商品待檢查與清潔；當日不重複出租。'})
+
+    @app.get('/api/admin/slots')
+    def slots(request: Request,actor: STAFF,date: str|None=None):
+        day=query_day(date,request.app.state.clock())
+        with request.app.state.engine.connect() as conn:
+            rows=conn.execute(text('SELECT * FROM slots WHERE store_id=ANY(:stores) AND date=:day ORDER BY store_id,start_time'),{'stores':[g['store_id'] for g in actor['grants']],'day':day}).mappings().all()
+            result=[]
+            for row in rows:
+                _,used=usage(conn,row['store_id'],day,request.app.state.clock())
+                photo=photography_usage(conn,row['store_id'],day,request.app.state.clock())
+                result.append({**row,'slotId':row['id'],'name':row['start_time'].strftime('%H:%M'),'status':'OPEN' if row['is_active'] else 'CLOSED','remaining':max(0,row['capacity']-used.get(row['id'],0)),
+                  'photographyRemaining':max(0,row['photography_capacity']-photo.get(row['id'],0))})
+            return response(result)
+
+    @app.patch('/api/admin/slots/{identifier}')
+    def patch_slot(identifier: str,body: SlotPatch,request: Request,actor: STAFF):
+        with request.app.state.engine.begin() as conn:
+            row=conn.execute(text('SELECT * FROM slots WHERE id=:id'),{'id':identifier}).mappings().first()
+            if not row: fail('查無場次。',404)
+            scope(actor,row['store_id']);lock(conn,'day:'+row['store_id']+':'+row['date'].isoformat())
+            _,used=usage(conn,row['store_id'],row['date'],request.app.state.clock())
+            photo_used=photography_usage(conn,row['store_id'],row['date'],request.app.state.clock())
+            if body.capacity is not None and body.capacity<used.get(identifier,0) or body.isActive is False and used.get(identifier,0)>0: fail('不能縮減或關閉已有保留的場次。')
+            if body.photographyCapacity is not None and body.photographyCapacity<photo_used.get(identifier,0): fail('不能縮減已有保留的攝影名額。')
+            fields={k:v for k,v in [('capacity',body.capacity),('photography_capacity',body.photographyCapacity),('is_active',body.isActive)] if v is not None}
+            if not fields: fail('沒有可更新的欄位。',422)
+            conn.execute(text('UPDATE slots SET '+','.join(k+'=:'+k for k in fields)+' WHERE id=:id'),{'id':identifier,**fields})
+            audit(conn,actor['uid'],row['store_id'],'SLOT_UPDATE',identifier,request.app.state.clock(),changes=fields)
+            return response({'status':'UPDATED'})

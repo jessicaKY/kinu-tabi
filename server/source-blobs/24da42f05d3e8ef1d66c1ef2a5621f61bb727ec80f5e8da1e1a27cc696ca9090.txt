@@ -1,0 +1,65 @@
+"""Managed backup retention and deletion journal kept outside PostgreSQL restores."""
+from datetime import datetime,timedelta,timezone
+import fcntl
+import json
+import os
+from pathlib import Path
+from sqlalchemy import text
+
+
+def directory():return Path(os.environ.get('RETENTION_DIRECTORY','/app/data/retention'))
+
+
+def record_deletion(uid,identifier,status,now):
+    root=directory();root.mkdir(parents=True,exist_ok=True);root.chmod(0o700)
+    record={'uid':uid,'id':identifier,'status':status,'requestedAt':now.isoformat()}
+    descriptor=os.open(root/'deletions.ndjson',os.O_WRONLY|os.O_CREAT|os.O_APPEND,0o600)
+    with os.fdopen(descriptor,'a') as output:
+        fcntl.flock(output,fcntl.LOCK_EX)
+        output.write(json.dumps(record,separators=(',',':'))+'\n');output.flush();os.fsync(output.fileno())
+
+
+def apply_deletions(engine):
+    path=directory()/'deletions.ndjson'
+    if not path.exists():return 0
+    records={}
+    with path.open() as source:
+        fcntl.flock(source,fcntl.LOCK_SH)
+        for line in source:
+            if not line.strip():continue
+            row=json.loads(line)
+            if row.get('status') not in ('REQUESTED','FIREBASE_PENDING','COMPLETED') or not isinstance(row.get('uid'),str):
+                raise RuntimeError('Deletion journal is invalid; do not serve restored member data.')
+            records[row['uid']]=row
+    from app.accounts import purge
+    from app.booking import lock
+    with engine.begin() as conn:
+        for uid,row in records.items():
+            lock(conn,'owner:'+uid,allow_deleted=True)
+            requested=datetime.fromisoformat(row['requestedAt'])
+            conn.execute(text('''INSERT INTO account_deletions(uid,id,status,requested_at,backup_deadline)
+              VALUES (:uid,:id,:status,:now,:deadline) ON CONFLICT(uid) DO NOTHING'''),
+              {'uid':uid,'id':row['id'],'status':row['status'],'now':requested,'deadline':requested+timedelta(days=10)})
+            if row['status']=='COMPLETED':purge(conn,uid,datetime.now(timezone.utc))
+    return len(records)
+
+
+def expire_backups(now):
+    root=directory()/'backups'
+    if not root.exists():return 0
+    deleted=0
+    for path in root.iterdir():
+        if path.is_symlink() or not path.is_file() or path.suffix!='.dump':continue
+        if datetime.fromtimestamp(path.stat().st_mtime,timezone.utc)<=now-timedelta(days=10):
+            path.unlink();deleted+=1
+    return deleted
+
+
+def main():
+    from app.database import get_engine
+    count=apply_deletions(get_engine())
+    removed=expire_backups(datetime.now(timezone.utc))
+    print(f'已重套 {count} 筆刪除紀錄；清理 {removed} 份過期的本站受管備份。')
+
+
+if __name__=='__main__':main()

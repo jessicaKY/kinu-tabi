@@ -1,0 +1,82 @@
+# Managed by manage.py. No public DB or API port; gateway binds loopback.
+x-app: &app
+  restart: unless-stopped
+  env_file:
+    - path: ${KINUTABI_STATE:?}/app.env
+      format: raw
+  volumes:
+    - ${KINUTABI_STATE:?}/media:/app/data/try-on-private
+    - ${KINUTABI_STATE:?}/retention:/app/data/retention
+    - ${KINUTABI_STATE:?}/assets:/app/data/try-on-assets:ro
+    - ${KINUTABI_STATE:?}/edit-assets:/app/data/try-on-edit-assets:ro
+    - ${KINUTABI_STATE:?}/credentials:/app/credentials:ro
+  logging:
+    driver: json-file
+    options: {max-size: 5m, max-file: '3'}
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    env_file:
+      - path: ${KINUTABI_STATE:?}/app.env
+        format: raw
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  api:
+    <<: *app
+    image: ${KINUTABI_IMAGE:?}-api
+    command: [uvicorn, app.main:app, --host, 0.0.0.0, --port, '8000']
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3)"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+  migrate:
+    <<: *app
+    image: ${KINUTABI_IMAGE:?}-api
+    restart: 'no'
+    profiles: [tools]
+    command: [alembic, upgrade, head]
+  gateway:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports: ['127.0.0.1:${KINUTABI_PORT:-8080}:8080']
+    volumes: ['./nginx.conf:/etc/nginx/conf.d/default.conf:ro']
+    depends_on:
+      api: {condition: service_healthy}
+  hold-expiry:
+    <<: *app
+    image: ${KINUTABI_IMAGE:?}-hold-expiry
+    profiles: [workers]
+    command: [python, -m, app.expire_holds, --loop]
+    depends_on:
+      api: {condition: service_healthy}
+  payment-reconcile:
+    <<: *app
+    image: ${KINUTABI_IMAGE:?}-payment-reconcile
+    profiles: [workers]
+    command: [python, -m, app.reconcile_payments]
+    depends_on:
+      api: {condition: service_healthy}
+  lifecycle-worker:
+    <<: *app
+    image: ${KINUTABI_IMAGE:?}-lifecycle-worker
+    profiles: [workers]
+    command: [python, -m, app.lifecycle_worker]
+    depends_on:
+      api: {condition: service_healthy}
+  try-on-worker:
+    <<: *app
+    image: ${KINUTABI_IMAGE:?}-try-on-worker
+    profiles: [ai]
+    command: [python, -m, app.try_on_worker]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  database:

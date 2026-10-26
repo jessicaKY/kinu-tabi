@@ -1,3 +1,9 @@
+# KINU TABI｜現行服務來源與伺服器建置
+
+新電腦／伺服器請先讀 [建置與移轉流程](server/README.md)。首次 clone 指定 `server/current`；既有 `main` 保留早期原型，不能拿來建立現行服務。
+
+[現行版本](server/release.json) · [每次更新規則](server/MAINTENANCE.md) · [完整資料移轉清單](server/MIGRATION.md)
+
 # KINU TABI｜AI 和服風格預覽＋門市預約
 
 KINU TABI 是面向首次赴日旅客的虛構和服租借服務。本專案以「三分鐘內找到適合方案並開始預約」為核心，透過 AI 和服風格預覽降低款式選擇焦慮，並把收藏的造型直接帶入門市預約流程。
