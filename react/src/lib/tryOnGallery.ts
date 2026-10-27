@@ -7,8 +7,11 @@ export function tryOnGallery(history: Job[], live: Job | undefined, planId: stri
   const completed = (job: Job) => isJobDone(job.status) && !!(job.imageUrl || job.resultUrl)
   const lastBase = matching.find(job => outfit(job) && completed(job) && job.kind !== 'SCENE')
   const lastScene = matching.find(job => outfit(job) && completed(job) && job.kind === 'SCENE')
-  const sessionId = activeSessionId ?? lastBase?.sessionId ?? lastScene?.sessionId
-  const jobs = [live, ...matching].filter((job): job is Job => !!job && !!sessionId && job.sessionId === sessionId && outfit(job))
+  const sessionId = activeSessionId ?? live?.sessionId ?? lastBase?.sessionId ?? lastScene?.sessionId
+  // Refreshed history renews signed image URLs; a completed local job may have
+  // retained an expired URL. Pending live jobs still take precedence.
+  const freshLive = live && completed(live) ? matching.find(job => job.jobId === live.jobId) ?? live : live
+  const jobs = [freshLive, ...matching].filter((job): job is Job => !!job && !!sessionId && job.sessionId === sessionId && outfit(job))
     .filter((job, index, all) => all.findIndex(other => other.jobId === job.jobId) === index)
   const base = jobs.find(job => completed(job) && job.kind !== 'SCENE')
   const scenes = new Map<string, Job>()

@@ -26,3 +26,13 @@ describe('try-on result gallery', () => {
     expect(gallery.scenes.size).toBe(0)
   })
 })
+
+it('uses refreshed signed URLs rather than a stale completed live job', () => {
+  const old=job('cherry','SCENE','scene-sakura')
+  const refreshed={...old,imageUrl:'/fresh-url'}
+  expect(tryOnGallery([refreshed],old,'plan-couple',person).scenes.get('scene-sakura')?.imageUrl).toBe('/fresh-url')
+})
+it('keeps a newly completed live session visible before history catches up', () => {
+  const live={...job('new','SCENE','scene-sakura'),sessionId:'new-session'}
+  expect(tryOnGallery([job('old','TRY_ON')],live,'plan-couple',person).scenes.get('scene-sakura')?.jobId).toBe('new')
+})
