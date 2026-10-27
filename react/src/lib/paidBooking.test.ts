@@ -11,9 +11,9 @@ describe('verified authorization confirms reservation', () => {
   })
   it('keeps capture polling while reporting a confirmed authorization', () => {
     expect(isPending('AUTHORIZED')).toBe(true)
-    expect(paymentLabel('AUTHORIZED')).toBe('已付款')
-    expect(paymentExplanation('AUTHORIZED')).toContain('預約已成立')
-    expect(paymentExplanation('AUTHORIZED')).not.toContain('預約資料已保留')
+    expect(paymentLabel('AUTHORIZED')).toBe('已授權，尚未請款')
+    expect(paymentExplanation('AUTHORIZED',{status:'CONFIRMED'})).toContain('預約已成立')
+    expect(paymentExplanation('AUTHORIZED',{status:'CONFIRMED'})).not.toContain('預約資料已保留')
     expect(bookingStatus('PAYMENT_PENDING')).toBe('尚未成立預約')
   })
 })
