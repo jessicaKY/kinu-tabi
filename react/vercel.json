@@ -15,7 +15,12 @@
   "headers": [
     {
       "source": "/((?!assets/|api/).*)",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache, max-age=0, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, max-age=0, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/assets/(.*)",
@@ -35,5 +40,10 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "ci/independent-services-20261030": false
+    }
+  }
 }
