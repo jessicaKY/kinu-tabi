@@ -1,0 +1,9 @@
+{
+  "backend/requirements.txt": "da4fc5e7db4a877aa4c7a60b9fe4325dccb85bf955b5c420924424780cf84599",
+  "backend/requirements-mcp.txt": "2427db325b261191be41cd6bd8a3967371289d71c03d564982efac76c684a903",
+  "mcp-preview/requirements.txt": "2427db325b261191be41cd6bd8a3967371289d71c03d564982efac76c684a903",
+  "tools/ci/requirements-backend.in": "76eca58b779e37fd59845fe7280e01eaf1b77c93dfc398266c2a1c3d7b956922",
+  "tools/ci/requirements-mcp.in": "b8cdb99ae1c4fccc711166d2fc0a1c2add6f5aa957bc9b3929fcead1602fd1e6",
+  "tools/ci/requirements-backend.lock": "e66131aafb617509f0559a9ef111bb3211e6fddf9c78dcbd9d2093002c18da9c",
+  "tools/ci/requirements-mcp.lock": "18ba3799271a091e318620239af859bd9c72213754268c12579b335f9433d293"
+}

@@ -1,0 +1,30 @@
+{
+  "backend": {
+    "include": [
+      "test_catalog_mcp.py",
+      "test_edit_regions.py",
+      "test_edit_segmentation.py",
+      "test_four_entry_verifier.py",
+      "test_image_edit.py",
+      "test_member_verification.py",
+      "test_nginx_security.py",
+      "test_notification_content.py",
+      "test_shared_frontend.py",
+      "test_tappay_environments.py",
+      "test_tappay_redirect.py",
+      "test_try_on_photos.py",
+      "test_virtual_try_on.py"
+    ],
+    "deferred": {
+      "test_scene_backgrounds.py": "Legacy candidate-only test: imports ignored output/scene-website-20261024 backend module and absent scene assets. Tracked ImageEditor has no scene_instruction API. Source reconciliation is required; do not copy unpublished business code to make CI pass."
+    }
+  },
+  "mcp": {
+    "include": [
+      "test_local_service.py",
+      "test_selection_bridge.py",
+      "test_production_server.py"
+    ],
+    "deferred": {}
+  }
+}

@@ -10,7 +10,7 @@ spec.loader.exec_module(release)
 
 class HeaderTests(unittest.TestCase):
     def setUp(self):
-        self.before=(ROOT.parent/'output/step7-security-2026-10-23/nginx.conf.template.before').read_text()
+        self.before=(ROOT/'tests/fixtures/nginx.before-security.conf').read_text()
 
     def test_restores_headers_to_both_api_locations(self):
         after=release.patch_headers(self.before)
@@ -18,7 +18,7 @@ class HeaderTests(unittest.TestCase):
             block=after.split(marker,1)[1].split('    location ',1)[0]
             for header in ('X-Content-Type-Options nosniff always;', 'Referrer-Policy strict-origin-when-cross-origin always;', 'Cache-Control no-store always;'):
                 self.assertIn('add_header '+header,block)
-        self.assertEqual(after,(ROOT/'deploy/aws/nginx.conf.template').read_text())
+        self.assertEqual(after,(ROOT/'tests/fixtures/nginx.after-security.conf').read_text())
 
     def test_only_adds_headers(self):
         after=release.patch_headers(self.before)

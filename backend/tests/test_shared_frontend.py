@@ -4,15 +4,15 @@ from pathlib import Path
 import subprocess
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('shared_host', ROOT / 'kinu-tabi-backend/deploy/aws/share-frontend-host.py')
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('shared_host', ROOT / 'deploy/aws/share-frontend-host.py')
 host = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(host)
 
 
 class SharedFrontendTests(unittest.TestCase):
     def test_api_and_tls_unchanged(self):
-        source = (ROOT / 'kinu-tabi-backend/deploy/aws/nginx.conf.template').read_text()
+        source = (ROOT / 'tests/fixtures/nginx.shared.conf').read_text()
         source = source.replace(host.NEW, host.OLD)
         revised = host.patch(source)
         self.assertEqual(source.split('    location /assets/')[0], revised.split(host.NEW)[0])
@@ -24,7 +24,7 @@ class SharedFrontendTests(unittest.TestCase):
             host.patch('location / { proxy_pass http://other; }')
 
     def test_local_redirect_preserves_path_query_and_ignores_host(self):
-        module = (ROOT / 'kinu-tabi-backend/tools/shared_frontend_proxy.mjs').as_uri()
+        module = (ROOT / 'tools/shared_frontend_proxy.mjs').as_uri()
         script = '''
 import assert from 'node:assert/strict';
 import { createServer } from MODULE;

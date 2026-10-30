@@ -1,0 +1,2 @@
+-r ../../mcp-preview/requirements.txt
+google-auth[requests]==2.62.0
