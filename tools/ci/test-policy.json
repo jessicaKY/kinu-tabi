@@ -1,6 +1,7 @@
 {
   "backend": {
     "include": [
+      "test_booking_contract.py",
       "test_catalog_mcp.py",
       "test_edit_regions.py",
       "test_edit_segmentation.py",

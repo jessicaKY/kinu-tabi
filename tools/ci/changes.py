@@ -13,6 +13,8 @@ def classify(paths):
     for path in paths:
         if path.startswith("react/"):
             selected.add("frontend")
+        elif path in ("tools/contracts/booking-openapi.json", "tools/contracts/booking_schema.py"):
+            selected.add("backend")
         elif path.startswith("backend/"):
             selected.update(("backend", "mcp"))
         elif path.startswith("mcp-preview/"):

@@ -12,7 +12,7 @@ Base: `d86cf60a1063b18cf74d867e331d917269e3098b`. This is the verified Git sourc
 | changes | Compare all changed paths with a complete local Git history. Missing base, new branch, manual run or unknown path runs all services. Rename detection is disabled so both old and new paths are included. |
 | ci-policy | Test path selection, missing-base fallback, dependency-input fingerprints, test inventory, sanitized environment and failure/cancellation handling. Runs even for documentation-only changes. |
 | frontend-ci | Node 24; npm ci from package-lock with install scripts disabled; 23 Vitest files, then existing build script (route-module checks, TypeScript, Vite). |
-| backend-ci | Python 3.13; a hash-locked environment; 13 reviewed unit-test files (78 tests), including fake providers/DB and ephemeral local redirect fixtures. |
+| backend-ci | Python 3.13; a hash-locked environment; Reviewed unit tests, including fake providers/DB, loopback redirect fixtures, and the four booking POST request contracts from the Phase 2A snapshot. The schema check uses FastAPI in process, inside the existing backend job. |
 | mcp-ci | Python 3.13; a separate hash-locked environment; 3 test files (16 tests) with MockTransport/ASGI, including public/member auth and selection isolation. |
 | ci-gate | Always runs after all jobs; fails if selection/policy failed, outputs are missing, a selected service failed/cancelled/skipped, or an unselected job unexpectedly failed/cancelled. |
 

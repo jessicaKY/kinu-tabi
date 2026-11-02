@@ -24,6 +24,10 @@ class SelectionTests(unittest.TestCase):
         self.assertTrue(all(classify([".github/workflows/ci.yml"]).values()))
         self.assertTrue(all(classify(["unexpected/new-file"]).values()))
         self.assertFalse(any(classify(["docs/ci.md"]).values()))
+    def test_booking_contract_selects_its_backend_check(self):
+        for name in ("booking_schema.py", "booking-openapi.json"):
+            self.assertEqual(classify(["tools/contracts/" + name]), dict(frontend=False, backend=True, mcp=False))
+
     def test_missing_base_manual_and_empty_select_all(self):
         for name, event in [("workflow_dispatch", {}), ("push", {"before": "0" * 40}), ("pull_request", {})]:
             self.assertTrue(all(selection(name, event).values()))

@@ -74,7 +74,8 @@ jobs:
           node-version: '24'
       - run: python -m pip install --require-hashes -r tools/ci/requirements-backend.lock
       - run: python tools/ci/run_python.py backend --check-isolation
-      - run: python tools/ci/run_python.py backend
+      - name: Check backend units and booking OpenAPI contract
+        run: python tools/ci/run_python.py backend
 
   mcp-ci:
     needs: changes
