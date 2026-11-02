@@ -43,6 +43,7 @@
   ],
   "git": {
     "deploymentEnabled": {
+      "main": false,
       "ci/independent-services-20261030": false
     }
   }

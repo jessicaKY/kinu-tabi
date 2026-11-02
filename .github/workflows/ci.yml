@@ -5,7 +5,8 @@ name: Independent CI
 on:
   pull_request:
   push:
-    branches: [main, deploy/react-20261023, 'ci/**']
+    # main mirrors an already accepted release.
+    branches: [deploy/react-20261023, 'ci/**']
   workflow_dispatch:
 
 permissions:
