@@ -1,0 +1,395 @@
+{
+  "operations": {
+    "POST /api/availability/holds": {
+      "body": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HoldInput"
+            }
+          }
+        },
+        "required": true
+      },
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency-Key"
+          }
+        }
+      ]
+    },
+    "POST /api/booking-drafts": {
+      "body": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/DraftInput"
+            }
+          }
+        },
+        "required": true
+      },
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency-Key"
+          }
+        }
+      ]
+    },
+    "POST /api/bookings": {
+      "body": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/PaymentInput"
+            }
+          }
+        },
+        "required": true
+      },
+      "parameters": [
+        {
+          "in": "header",
+          "name": "Idempotency-Key",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency-Key"
+          }
+        }
+      ]
+    },
+    "POST /api/pricing/quote": {
+      "body": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/QuoteInput"
+            }
+          }
+        },
+        "required": true
+      },
+      "parameters": []
+    }
+  },
+  "schemas": {
+    "Contact": {
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "maxLength": 40,
+          "minLength": 3,
+          "title": "Email",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "phone": {
+          "maxLength": 16,
+          "minLength": 4,
+          "pattern": "^\\+?[1-9][0-9]{3,14}$",
+          "title": "Phone",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone"
+      ],
+      "title": "Contact",
+      "type": "object"
+    },
+    "DraftInput": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptedPolicy": {
+          "title": "Acceptedpolicy",
+          "type": "boolean"
+        },
+        "city": {
+          "enum": [
+            "tokyo",
+            "kyoto"
+          ],
+          "title": "City",
+          "type": "string"
+        },
+        "date": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Date",
+          "type": "string"
+        },
+        "draftId": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Draftid"
+        },
+        "email": {
+          "maxLength": 254,
+          "minLength": 3,
+          "title": "Email",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "participants": {
+          "items": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Participants",
+          "type": "array"
+        },
+        "phone": {
+          "maxLength": 40,
+          "minLength": 3,
+          "title": "Phone",
+          "type": "string"
+        },
+        "photography": {
+          "default": false,
+          "title": "Photography",
+          "type": "boolean"
+        },
+        "planId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Planid",
+          "type": "string"
+        },
+        "slot": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Slot",
+          "type": "string"
+        },
+        "storeId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Storeid",
+          "type": "string"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Version"
+        }
+      },
+      "required": [
+        "planId",
+        "city",
+        "storeId",
+        "date",
+        "slot",
+        "participants",
+        "name",
+        "email",
+        "phone",
+        "acceptedPolicy"
+      ],
+      "title": "DraftInput",
+      "type": "object"
+    },
+    "HoldInput": {
+      "additionalProperties": false,
+      "properties": {
+        "draftId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Draftid",
+          "type": "string"
+        },
+        "quoteToken": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Quotetoken",
+          "type": "string"
+        }
+      },
+      "required": [
+        "draftId",
+        "quoteToken"
+      ],
+      "title": "HoldInput",
+      "type": "object"
+    },
+    "PaymentInput": {
+      "additionalProperties": false,
+      "properties": {
+        "acceptedCancellationPolicy": {
+          "title": "Acceptedcancellationpolicy",
+          "type": "boolean"
+        },
+        "cancellationPolicyVersion": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Cancellationpolicyversion",
+          "type": "string"
+        },
+        "contact": {
+          "$ref": "#/components/schemas/Contact"
+        },
+        "holdId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Holdid",
+          "type": "string"
+        },
+        "paymentEnvironment": {
+          "default": "sandbox",
+          "enum": [
+            "sandbox",
+            "production"
+          ],
+          "title": "Paymentenvironment",
+          "type": "string"
+        },
+        "prime": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Prime",
+          "type": "string"
+        },
+        "quoteToken": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Quotetoken",
+          "type": "string"
+        }
+      },
+      "required": [
+        "holdId",
+        "quoteToken",
+        "prime",
+        "contact",
+        "cancellationPolicyVersion",
+        "acceptedCancellationPolicy"
+      ],
+      "title": "PaymentInput",
+      "type": "object"
+    },
+    "Person": {
+      "additionalProperties": false,
+      "properties": {
+        "beltId": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Beltid"
+        },
+        "kimonoId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Kimonoid",
+          "type": "string"
+        },
+        "participantId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Participantid",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "FEMALE",
+            "MALE"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "participantId",
+        "role",
+        "kimonoId"
+      ],
+      "title": "Person",
+      "type": "object"
+    },
+    "QuoteInput": {
+      "additionalProperties": false,
+      "properties": {
+        "draftId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Draftid",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1.0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "draftId",
+        "version"
+      ],
+      "title": "QuoteInput",
+      "type": "object"
+    }
+  }
+}

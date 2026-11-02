@@ -1,0 +1,40 @@
+name: Review release evidence
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service under review
+        required: true
+        type: choice
+        options: [react, mcp, fastapi, hold-expiry, payment-reconcile, lifecycle-worker, try-on-worker]
+      source_sha:
+        description: Full source commit covered by independent CI
+        required: true
+        type: string
+      ci_run_id:
+        description: Successful Independent CI push run
+        required: true
+        type: string
+      artifact_sha256:
+        description: SHA-256 of the candidate artifact
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify CI and record the proposed artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          SERVICE: ${{ inputs.service }}
+          ARTIFACT_SHA256: ${{ inputs.artifact_sha256 }}
+        run: python3 tools/release-evidence/review.py

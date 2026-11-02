@@ -43,6 +43,8 @@
   ],
   "git": {
     "deploymentEnabled": {
+      "main": false,
+      "ci/independent-services-20261030": false,
       "server/current": false,
       "feat/server-portability-20261026": false
     }

@@ -1,0 +1,2 @@
+-r ../../backend/requirements.txt
+-r ../../backend/requirements-mcp.txt
