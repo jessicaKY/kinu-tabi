@@ -1,7 +1,7 @@
 {
-  "sourceCommit": "f194f234744b73baaa61830b2cf2dcfc26ec6279",
-  "completedAtUTC": "2026-11-02T17:00:41.043525+00:00",
-  "deployment": "13hLBNdGARdhyNBETeRJMAUene6y",
+  "sourceCommit": "8ad2564a5f828c6bdf950f8c2a0fc18328ac298d",
+  "completedAtUTC": "2026-11-03T12:44:27.902654+00:00",
+  "deployment": "DzLvF1J46h69ZvFg2d8wh4226mvc",
   "backendImage": "kinu-tabi-release:KT-20261025-mcp-scenes-v203",
   "backendWorkerImages": {
     "payment-reconcile": "kinu-tabi-release:KT-20261024-same-day-v1",
@@ -30,7 +30,7 @@
   "knownGaps": [
     "Backend inventory manifest predates rental-states publication; do not treat server/current as fully current API/worker snapshot. Latest backend recovery evidence: backups/releases/KT-RENTAL-STATES-20261027 and ops/task-notes/KT-RENTAL-STATES-20261027.md"
   ],
-  "frontendEvidence": "output/ci-publish-gate-20261103/four-entry.json",
+  "frontendEvidence": "output/main-production-20261103/four-entry.json",
   "runningBackendAsRecorded": {
     "backendImage": "kinu-tabi-release:KT-20261027-rental-states-v1",
     "backendRollbackDirectory": "/opt/kinu/runtime/rental-states-release/20261026T171906Z",
@@ -41,6 +41,7 @@
       "hold-expiry": "kinu-tabi-release:KT-20261023-mcp-business-v2"
     }
   },
-  "productionCiRun": 41486613203,
-  "previousFrontendDeployment": "GJnoRjpETTmNwt7UnEBgDQ8x1C2Z"
+  "productionCiRun": 41637706315,
+  "previousFrontendDeployment": "13hLBNdGARdhyNBETeRJMAUene6y",
+  "productionBranch": "main"
 }
