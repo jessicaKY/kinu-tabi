@@ -15,7 +15,7 @@ def evidence(service, sha, digest, run, jobs):
         raise ValueError("Invalid service, source SHA or artifact digest")
     if not (run["repository"]["full_name"] == run["head_repository"]["full_name"] == REPO
             and run["path"] == ".github/workflows/ci.yml" and run["head_sha"] == sha
-            and run["event"] == "push" and run["head_branch"] in {"deploy/react-20261023", "ci/independent-services-20261030"}
+            and run["event"] == "push" and run["head_branch"] == "ci/independent-services-20261030"
             and run["status"] == "completed" and run["conclusion"] == "success"):
         raise ValueError("CI evidence does not match the candidate")
     if (len(jobs) != len(JOBS) or {j["name"] for j in jobs} != JOBS or

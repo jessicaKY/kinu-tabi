@@ -5,8 +5,8 @@ name: Independent CI
 on:
   pull_request:
   push:
-    # main mirrors an already accepted release.
-    branches: [deploy/react-20261023, 'ci/**']
+    # main receives the exact commit already tested on the CI branch.
+    branches: ['ci/**']
   workflow_dispatch:
 
 permissions:

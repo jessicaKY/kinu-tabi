@@ -5,9 +5,9 @@ Base: `d86cf60a1063b18cf74d867e331d917269e3098b`. This is the verified Git sourc
 
 ## Jobs and triggers
 
-The release coordinator fast-forwards main to an accepted production SHA. That mirror push is excluded from automatic CI and Vercel deployment. Pull request checks still run. Production continues to track deploy/react-20261023.
+For a release, push the whole batch to ci/independent-services-20261030 and wait for Independent CI. The coordinator fast-forwards main to that exact successful SHA. Vercel deploys main to production. The main push does not repeat CI. Keep the release CI branch free of open pull requests to avoid duplicate runs.
 
-`.github/workflows/ci.yml` runs on pull requests, pushes to deploy/react-20261023 / ci/**, and workflow_dispatch (available after the workflow exists on the default branch). It has read-only contents permission, no deployment environment, no secrets, no OIDC, no artifact upload and no deployment job. Do not push until the activation conditions below are met.
+`.github/workflows/ci.yml` runs on pull requests, pushes to ci/**, and workflow_dispatch (available after the workflow exists on the default branch). It has read-only contents permission, no deployment environment, no secrets, no OIDC, no artifact upload and no deployment job. Do not push until the activation conditions below are met.
 
 | Job | Work |
 |---|---|
@@ -60,7 +60,7 @@ Node24 is the chosen CI runtime, tested locally with 24.22.2 (see recorded runti
 CI branch: `ci/independent-services-20261030`. The previous remote run 41472930989 passed all six jobs on 454c1e0.
 
 1. Confirm the connected Vercel project and root directory before pushing.
-2. Verify the exact candidate disables deployments on the CI branch and on main, and that the production branch still tracks deploy/react-20261023. Recheck other projects connected to the repository.
+2. Verify the exact candidate disables deployments on the CI branch and on the retired deploy/react-20261023 branch, enables main, and that the Vercel production branch tracks main. Recheck other projects connected to the repository.
 3. Confirm GitHub Actions available allowance / spending policy and authorize the precise branch/run count. The suggested first validation is one run, maximum 60 runner-minutes, no paid overage, no PR or merge; if allowance cannot be verified, stop.
 4. Push the reviewed fixed candidate; verify three results and ci-gate on GitHub. A local pass is not evidence of a Linux GitHub-hosted run. Test controlled failures remotely only with a separate bounded run allowance.
 5. Protection API currently returns 403 with an upgrade message. Do not change the plan, visibility or billing, and do not claim required checks are active. Phase 1C needs supported capability and an explicit branch/bypass policy.
