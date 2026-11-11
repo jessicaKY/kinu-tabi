@@ -1,0 +1,51 @@
+{
+  "sourceCommit": "8ad2564a5f828c6bdf950f8c2a0fc18328ac298d",
+  "checkedAtUTC": "2026-11-03T12:43:20.030274+00:00",
+  "googleCalls": 0,
+  "payments": 0,
+  "newPorts": [],
+  "entries": [
+    {
+      "origin": "https://www.jessicakylin.com",
+      "buildFilesMatched": 95,
+      "looksRouteMatched": true,
+      "schema": "0019_image_edits",
+      "routesMatched": {
+        "/looks": true,
+        "/booking": true
+      }
+    },
+    {
+      "origin": "https://kinu-tabi.vercel.app",
+      "buildFilesMatched": 95,
+      "looksRouteMatched": true,
+      "schema": "0019_image_edits",
+      "routesMatched": {
+        "/looks": true,
+        "/booking": true
+      }
+    },
+    {
+      "origin": "https://43.213.13.28",
+      "buildFilesMatched": 95,
+      "looksRouteMatched": true,
+      "schema": "0019_image_edits",
+      "routesMatched": {
+        "/looks": true,
+        "/booking": true
+      }
+    },
+    {
+      "origin": "http://127.0.0.1:5173",
+      "buildFilesMatched": 95,
+      "looksRouteMatched": true,
+      "schema": "0019_image_edits",
+      "routesMatched": {
+        "/looks": true,
+        "/booking": true
+      }
+    }
+  ],
+  "passed": true,
+  "durationSeconds": 54.62
+}
