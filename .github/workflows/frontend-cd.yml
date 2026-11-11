@@ -1,0 +1,71 @@
+name: 前端發布
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 這次要做什麼
+        required: true
+        type: choice
+        options: [準備上線, 正式上線, 檢查上線結果, 取消尚未上線的準備]
+      confirm:
+        description: 我已確認這次版本及剩餘額度，不新增付費資源
+        required: true
+        default: false
+        type: boolean
+      source_sha:
+        description: 準備上線時填寫：這次的完整版本號
+        required: false
+        type: string
+      ci_run_id:
+        description: 準備上線時填寫：測試成功的執行編號
+        required: false
+        type: string
+      deployment_id:
+        description: 準備上線時填寫：Vercel已建好的待上線版本ID
+        required: false
+        type: string
+      ticket:
+        description: 正式上線或檢查時填寫：準備完成後顯示的核對碼
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: kinu-single-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.actor == 'jessicaKY' && vars.FRONTEND_CD_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: 檢查發布程式
+        run: python3 -B -m unittest discover -s tools/github-cd -p test_cloud.py -v
+      - name: 執行選擇的發布步驟
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_CONFIRM: ${{ inputs.confirm }}
+          INPUT_SOURCE: ${{ inputs.source_sha }}
+          INPUT_CI_RUN: ${{ inputs.ci_run_id }}
+          INPUT_DEPLOYMENT: ${{ inputs.deployment_id }}
+          INPUT_TICKET: ${{ inputs.ticket }}
+        run: python3 -B tools/github-cd/run.py
+      - name: 保存本次結果
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frontend-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: cd-output/
+          if-no-files-found: ignore
+          retention-days: 30
+          compression-level: 6
