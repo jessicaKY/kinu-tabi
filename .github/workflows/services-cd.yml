@@ -1,0 +1,44 @@
+name: 服務身分查核
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 這次只確認GitHub能取得短期身分
+        required: true
+        type: choice
+        options: [只查身分，不部署]
+      confirm:
+        description: 我已確認本次GitHub額度，不部署、不切流量、不新增付費資源
+        required: true
+        default: false
+        type: boolean
+      quota:
+        description: 本次GitHub額度JSON，不含憑證
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: kinu-single-publication
+  cancel-in-progress: false
+jobs:
+  identity:
+    if: github.ref == 'refs/heads/main' && github.actor_id == '55948621' && github.triggering_actor == 'jessicaKY'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: 檢查限定範圍與失敗保護
+        run: python3 -B -m unittest discover -s tools/github-services -p 'test_*.py' -v
+      - name: 取得短期身分並讀取現有服務
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_ACTION: ${{ inputs.action }}
+          INPUT_CONFIRM: ${{ inputs.confirm }}
+          INPUT_QUOTA: ${{ inputs.quota }}
+        run: python3 -B tools/github-services/identity_check.py

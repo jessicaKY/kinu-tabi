@@ -1,0 +1,15 @@
+test_changed_lock_is_never_released (test_identity_check.Tests.test_changed_lock_is_never_released) ... ok
+test_context_rejects_wrong_identity_source_replay_and_action (test_identity_check.Tests.test_context_rejects_wrong_identity_source_replay_and_action) ... ok
+test_error_output_never_contains_raw_exception_or_token (test_identity_check.Tests.test_error_output_never_contains_raw_exception_or_token) ... ok
+test_exchange_only_calls_token_endpoints_and_fixed_gets (test_identity_check.Tests.test_exchange_only_calls_token_endpoints_and_fixed_gets) ... ok
+test_network_failure_keeps_lock_without_retry (test_identity_check.Tests.test_network_failure_keeps_lock_without_retry) ... ok
+test_occupied_or_unverified_state_never_contacts_google (test_identity_check.Tests.test_occupied_or_unverified_state_never_contacts_google) ... ok
+test_revision_image_runtime_traffic_and_registry_drift (test_identity_check.Tests.test_revision_image_runtime_traffic_and_registry_drift) ... ok
+test_success_preserves_publication_and_releases_own_lock (test_identity_check.Tests.test_success_preserves_publication_and_releases_own_lock) ... ok
+test_unknown_stale_future_or_excess_quota_stops (test_identity_check.Tests.test_unknown_stale_future_or_excess_quota_stops) ... ok
+test_untrusted_oidc_url_cannot_receive_credential (test_identity_check.Tests.test_untrusted_oidc_url_cannot_receive_credential) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+OK

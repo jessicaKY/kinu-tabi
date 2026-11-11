@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "status": "gcp-applied-verified-aws-not-applied",
+  "github": {
+    "repository": "jessicaKY/kinu-tabi",
+    "repositoryId": 1410039264,
+    "ownerId": 55948621,
+    "oidcConfigurationObserved": {
+      "use_default": true,
+      "use_immutable_subject": true,
+      "sub_claim_prefix": "repo:jessicaKY@55948621/kinu-tabi@1410039264"
+    }
+  },
+  "aws": {
+    "account": "478815938270",
+    "region": "ap-east-2",
+    "instance": "i-0822339ee16c1a738",
+    "proposedRole": "kinu-github-services-publisher",
+    "proposedDocument": "KinuPublishApprovedService",
+    "trustPolicy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {
+            "Federated": "arn:aws:iam::478815938270:oidc-provider/token.actions.githubusercontent.com"
+          },
+          "Action": "sts:AssumeRoleWithWebIdentity",
+          "Condition": {
+            "StringEquals": {
+              "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+              "token.actions.githubusercontent.com:sub": "repo:jessicaKY@55948621/kinu-tabi@1410039264:ref:refs/heads/main"
+            }
+          }
+        }
+      ]
+    },
+    "permissionsCandidate": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": "ssm:SendCommand",
+          "Resource": [
+            "arn:aws:ssm:ap-east-2:478815938270:document/KinuPublishApprovedService",
+            "arn:aws:ec2:ap-east-2:478815938270:instance/i-0822339ee16c1a738"
+          ]
+        },
+        {
+          "Effect": "Allow",
+          "Action": [
+            "ssm:GetCommandInvocation"
+          ],
+          "Resource": "*"
+        }
+      ]
+    },
+    "excluded": [
+      "AWS-RunShellScript",
+      "iam:*",
+      "ec2:RunInstances",
+      "rds:*",
+      "secretsmanager:GetSecretValue"
+    ],
+    "unverified": [
+      "fixed document and host executable digest",
+      "image availability and package/config fingerprints"
+    ],
+    "observed": {
+      "oidcProviders": [],
+      "matchingRoles": [
+        "kinu-tabi-test-r2-AppRole-ehPqKcGDRsf1"
+      ],
+      "customSSMDocuments": [],
+      "ssmAgentVersion": "3.3.5390.0",
+      "instanceStatus": "Online"
+    },
+    "status": "candidate-not-authorized-not-applied"
+  },
+  "gcp": {
+    "project": "project-b089868a-2341-4678-b6d",
+    "projectNumber": "231806797310",
+    "region": "asia-east1",
+    "service": "kinu-tabi-mcp-test",
+    "runtimeAccount": "kinu-mcp-runtime@project-b089868a-2341-4678-b6d.iam.gserviceaccount.com",
+    "registry": "kinu-mcp-test",
+    "proposedPublisherAccount": "kinu-github-publisher",
+    "attributeCondition": "assertion.repository_owner_id == '55948621' && assertion.repository_id == '1410039264' && assertion.ref == 'refs/heads/main' && assertion.workflow_ref == 'jessicaKY/kinu-tabi/.github/workflows/services-cd.yml@refs/heads/main' && assertion.event_name == 'workflow_dispatch' && assertion.actor_id == '55948621'",
+    "scopes": [
+      {
+        "resource": "existing Cloud Run kinu-tabi-mcp-test",
+        "candidateRole": "projects/project-b089868a-2341-4678-b6d/roles/kinuMcpServiceUpdater",
+        "permissions": [
+          "run.services.get",
+          "run.services.update"
+        ]
+      },
+      {
+        "resource": "runtime account only",
+        "candidateRole": "roles/iam.serviceAccountUser"
+      },
+      {
+        "resource": "kinu-mcp-test repository only",
+        "candidateRole": "roles/artifactregistry.reader"
+      },
+      {
+        "resource": "project operation metadata only",
+        "candidateRole": "projects/project-b089868a-2341-4678-b6d/roles/kinuMcpOperationReader",
+        "permissions": [
+          "run.operations.get"
+        ]
+      }
+    ],
+    "unverified": [
+      "GitHub OIDC exchange and authorization",
+      "current registry quota for future deployment",
+      "image upload/build path; writer not authorized"
+    ],
+    "observedPools": [
+      {
+        "id": "kinu-aws-test",
+        "purpose": "existing AWS prediction identity; do not reuse for deployment",
+        "providers": 1
+      }
+    ],
+    "proposedPool": "kinu-github-cd",
+    "reviewableSetup": "GCP-CD-01.md",
+    "planSha256": "04842dcfb74292963cc099e505c78156f18d5630465b7165458269ff6f7553d8",
+    "status": "applied-readback-verified",
+    "verification": "output/cd-services-20261112/gcp-identity-verified.json"
+  },
+  "newPaidResourcesAllowed": false,
+  "credentialValuesIncluded": false,
+  "applied": {
+    "gcp": true,
+    "aws": false
+  }
+}

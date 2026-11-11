@@ -1,0 +1,20 @@
+{
+  "bindingsVerified": 5,
+  "customRolesVerified": 2,
+  "deployed": false,
+  "githubOidcExchangeTested": false,
+  "newPaidResources": 0,
+  "passed": true,
+  "plan": "GCP-CD-01",
+  "planSha256": "04842dcfb74292963cc099e505c78156f18d5630465b7165458269ff6f7553d8",
+  "pool": "kinu-github-cd",
+  "project": "project-b089868a-2341-4678-b6d",
+  "provider": "github",
+  "publisher": "kinu-github-publisher@project-b089868a-2341-4678-b6d.iam.gserviceaccount.com",
+  "revision": "kinu-tabi-mcp-test-scenes203-6d659fc",
+  "scope": "Exact roles and bindings read back; GitHub exchange/authorization tests remain",
+  "service": "kinu-tabi-mcp-test",
+  "trafficPercent": 100,
+  "userManagedKeys": 0,
+  "verifiedAtUTC": "2026-11-11T20:20:51.204595+00:00"
+}
