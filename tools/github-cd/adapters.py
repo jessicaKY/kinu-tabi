@@ -1,0 +1,217 @@
+"""Fixed-host adapters for the installed publisher. Credentials never reach logs.
+
+No deployment creation, IAM, secrets APIs, arbitrary command or rollback action.
+Only the explicit promote method writes to Vercel. No HTTP write retries.
+"""
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import hashlib
+import json
+from pathlib import Path
+import re
+import ssl
+import subprocess
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from core import PROJECT, TEAM, DOMAINS, ORIGINS, NAMESPACE, Stop, need, canonical, digest, atomic
+import github_ci
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise Stop('Unexpected HTTP redirect refused')
+
+
+class InspectRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def request(url, headers=None, method='GET', limit=16 * 1024 * 1024, data=None):
+    # No ambient proxy or redirect can receive an API credential.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect(),
+                                        urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+    try:
+        req = urllib.request.Request(url, headers=headers or {}, method=method, data=data)
+        with opener.open(req, timeout=30) as response:
+            data = response.read(limit + 1)
+        need(len(data) <= limit, 'Response exceeds bound')
+        return data
+    except (urllib.error.URLError, TimeoutError) as exc:
+        # Do not include signed URLs, request headers, or response bodies in errors.
+        raise Stop('HTTP request failed; inspect platform state before retrying writes') from None
+
+
+class Adapters:
+    def __init__(self, credentials, policy, allowed_signers, state_dir):
+        self.credentials = Path(credentials)
+        self.policy = policy
+        self.allowed_signers = Path(allowed_signers)
+        self.state_dir = Path(state_dir)
+
+    def token(self, name):
+        path = self.credentials / name
+        st = path.lstat()
+        import os, stat
+        need(stat.S_ISREG(st.st_mode) and st.st_uid == os.getuid() and st.st_mode & 0o077 == 0,
+             'Credential file must be publisher-owned mode 0600')
+        value = path.read_text().strip()
+        need(10 <= len(value) <= 4096 and not any(c.isspace() for c in value), 'Invalid credential format')
+        return value
+
+    def github(self, endpoint):
+        prefix = 'repos/' + github_ci.REPO + '/'
+        tail = endpoint[len(prefix):] if endpoint.startswith(prefix) else ''
+        need(any(re.fullmatch(p, tail) for p in (
+            r'actions/runs/[1-9][0-9]*', r'actions/runs/[1-9][0-9]*/attempts/[1-9][0-9]*/jobs\?per_page=100',
+            r'actions/runs/[1-9][0-9]*/artifacts\?per_page=100',
+            r'git/commits/[0-9a-f]{40}', r'git/trees/[0-9a-f]{40}\?recursive=1', r'git/ref/heads/main')),
+             'GitHub endpoint outside fixed read allowlist')
+        return json.loads(request('https://api.github.com/' + endpoint,
+                          {'Authorization': 'Bearer ' + self.token('github-token'),
+                           'Accept': 'application/vnd.github+json', 'User-Agent': 'kinu-controlled-publisher'}))
+
+    def vercel(self, path, method='GET'):
+        patterns = [r'/v13/deployments/dpl_[A-Za-z0-9]{10,80}', '/v9/projects/' + PROJECT,
+                    r'/v4/aliases/(?:www\.jessicakylin\.com|kinu-tabi\.vercel\.app)']
+        if method == 'POST':
+            patterns = [r'/v10/projects/' + PROJECT + r'/promote/dpl_[A-Za-z0-9]{10,80}']
+        need(method in ('GET', 'POST') and any(re.fullmatch(p, path) for p in patterns), 'Vercel endpoint outside allowlist')
+        raw = request('https://api.vercel.com' + path + '?teamId=' + TEAM,
+                      {'Authorization': 'Bearer ' + self.token('vercel-token')}, method)
+        return json.loads(raw) if raw else {}
+
+    def observe(self, candidate):
+        ci = github_ci.collect(self.policy, candidate['sourceCommit'], candidate['ciRun'],
+                               candidate['ciAttempt'], api=self.github)
+        ref = self.github('repos/' + github_ci.REPO + '/git/ref/heads/main')
+        project = self.vercel('/v9/projects/' + PROJECT)
+        deployment = self.vercel('/v13/deployments/' + candidate['deployment'])
+        aliases = {domain: self.vercel('/v4/aliases/' + domain) for domain in DOMAINS}
+        need(project.get('id') == PROJECT and project.get('accountId') == TEAM, 'Wrong Vercel project/team')
+        need(all(a.get('projectId') == PROJECT for a in aliases.values()), 'Alias belongs to another project')
+        project_id = deployment.get('projectId') or (deployment.get('project') or {}).get('id')
+        need(project_id == PROJECT, 'Deployment belongs to another project')
+        hostname = deployment.get('url')
+        need(type(hostname) is str and re.fullmatch(r'kinu-tabi-[a-zA-Z0-9-]+\.vercel\.app', hostname), 'Unexpected deployment hostname')
+        meta = deployment.get('meta') or {}
+        need(type(deployment.get('projectSettings')) is dict, 'Deployment build settings unavailable')
+        # Fingerprint only non-secret build/routing metadata. It is not an env-value attestation.
+        config = {k: deployment.get(k) for k in ('id', 'url', 'target', 'projectSettings', 'routes', 'regions')}
+        config['sha'] = meta.get('githubCommitSha')
+        config['currentProjectSettings'] = {k: project.get(k) for k in
+            ('framework', 'rootDirectory', 'nodeVersion', 'buildCommand', 'installCommand', 'outputDirectory')}
+        return {'project': PROJECT, 'team': TEAM,
+                'autoAssignCustomDomains': project.get('autoAssignCustomDomains'),
+                'aliases': {d: aliases[d].get('deploymentId') for d in DOMAINS},
+                'candidateReady': deployment.get('readyState') == 'READY',
+                'candidateTarget': deployment.get('target'), 'candidateSha': meta.get('githubCommitSha'),
+                'candidateBranch': meta.get('githubCommitRef'), 'candidateDeployment': deployment.get('id'),
+                'mainSha': (ref.get('object') or {}).get('sha'), 'ciPassed': ci['passed'],
+                'fingerprint': digest(config), 'origin': 'https://' + hostname}
+
+    def asset(self, origin, path, size, staged=False):
+        need(origin in ORIGINS or re.fullmatch(r'https://kinu-tabi-[A-Za-z0-9-]+\.vercel\.app', origin), 'Unapproved origin')
+        url = origin + '/' + urllib.parse.quote(path, safe='/@+-._')
+        headers = {}
+        if staged:
+            # Deployment protection access, not a deployment permission.
+            headers['x-vercel-protection-bypass'] = self.token('vercel-bypass')
+        if origin == 'https://43.213.13.28' and not path.startswith('api/'):
+            # Verify exactly one expected 307, preserving path, without disabling TLS.
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), InspectRedirect())
+            try:
+                with opener.open(url, timeout=30):
+                    raise Stop('Expected canonical redirect')
+            except urllib.error.HTTPError as exc:
+                need(exc.code == 307 and exc.headers.get('Location') == 'https://' + DOMAINS[0] + '/' + urllib.parse.quote(path, safe='/@+-._'),
+                     'Redirect target/status mismatch')
+            url = 'https://' + DOMAINS[0] + '/' + urllib.parse.quote(path, safe='/@+-._')
+        return request(url, headers, limit=size)
+
+    def check_assets(self, origin, candidate, archive):
+        staged = origin not in ORIGINS
+        def check(path, meta):
+            data = self.asset(origin, path, meta['bytes'], staged=staged)
+            need(len(data) == meta['bytes'] and hashlib.sha256(data).hexdigest() == meta['sha256'], 'Served file mismatch: ' + path)
+            if archive is not None:
+                dest = Path(archive) / 'files' / path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with dest.open('xb') as f:
+                    f.write(data); f.flush()
+                    import os
+                    os.fsync(f.fileno())
+            return path
+        errors = []
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futures = [pool.submit(check, path, meta) for path, meta in candidate['files'].items()]
+            for future in as_completed(futures):
+                try:
+                    future.result()
+                except Exception as exc:
+                    errors.append(type(exc).__name__)
+        need(not errors, 'One or more served files failed verification')
+
+    def promote(self, deployment_id):
+        return self.vercel('/v10/projects/' + PROJECT + '/promote/' + deployment_id, method='POST')
+
+    def keep_manual_publication(self):
+        # Vercel promotion can restore auto-assignment. Restore only the approved
+        # false value, never retry a promotion and never change another setting.
+        project = self.vercel('/v9/projects/' + PROJECT)
+        need(project.get('id') == PROJECT and project.get('accountId') == TEAM, 'Wrong Vercel project/team')
+        if project.get('autoAssignCustomDomains') is True:
+            request('https://api.vercel.com/v9/projects/' + PROJECT + '?teamId=' + TEAM,
+                    {'Authorization': 'Bearer ' + self.token('vercel-token'), 'Content-Type': 'application/json'},
+                    method='PATCH', data=b'{"autoAssignCustomDomains":false}')
+            project = self.vercel('/v9/projects/' + PROJECT)
+        need(project.get('autoAssignCustomDomains') is False, '自動上線尚未關閉，保留發布鎖')
+
+    def archive_ready(self, run, candidate):
+        prefix = 'repos/' + github_ci.REPO + '/actions/runs/' + str(run['id'])
+        value = self.github(prefix)
+        need(value.get('status') == 'completed' and value.get('conclusion') == 'success' and
+             value.get('event') == 'workflow_dispatch' and value.get('path') == '.github/workflows/frontend-cd.yml' and
+             value.get('head_sha') == candidate['sourceCommit'] and value.get('run_attempt') == 1 and
+             (value.get('repository') or {}).get('full_name') == github_ci.REPO,
+             '準備工作尚未成功完成，不能上線')
+        listing = self.github(prefix + '/artifacts?per_page=100')
+        expected = 'frontend-release-' + str(run['id']) + '-1'
+        items = listing.get('artifacts', [])
+        need(listing.get('total_count') == len(items) and len(items) == 1, '封存檔案不完整')
+        item = items[0]
+        need(item.get('name') == expected and item.get('expired') is False and
+             0 < item.get('size_in_bytes', 0) < 200 * 1024 * 1024 and
+             re.fullmatch(r'sha256:[0-9a-f]{64}', item.get('digest', '')), '封存檔案尚未保存或已失效')
+        return {k: item[k] for k in ('id', 'name', 'digest', 'size_in_bytes', 'expires_at')}
+
+    def check_four(self, candidate):
+        # All entries use one bounded pool; redirects are explicitly checked below.
+        tasks = [(origin, path, meta) for origin in ORIGINS for path, meta in candidate['files'].items()]
+        routes = sorted(set(['/looks'] + candidate['routes']))
+        tasks += [(origin, route.lstrip('/'), candidate['files']['index.html']) for origin in ORIGINS for route in routes]
+        tasks += [(origin, 'api/health', None) for origin in ORIGINS]
+        failures = []
+        def check(origin, path, meta):
+            data = self.asset(origin, path, meta['bytes'] if meta else 65536)
+            if meta:
+                need(len(data) == meta['bytes'] and hashlib.sha256(data).hexdigest() == meta['sha256'], 'File/route mismatch')
+            else:
+                health = json.loads(data)
+                body = health.get('data', health)
+                need(body.get('schemaVersion') == candidate['schema'] and body.get('database') == 'connected', 'API health mismatch')
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futures = {pool.submit(check, *t): t[:2] for t in tasks}
+            for future in as_completed(futures):
+                try:
+                    future.result()
+                except Exception:
+                    failures.append(futures[future])
+        return {'sourceCommit': candidate['sourceCommit'], 'passed': not failures,
+                'failures': failures, 'entries': [
+                    {'origin': origin, 'buildFilesMatched': sum((origin, p) not in failures for p in candidate['files']),
+                     'looksRouteMatched': (origin, 'looks') not in failures,
+                     'schema': candidate['schema'] if (origin, 'api/health') not in failures else None}
+                    for origin in ORIGINS]}

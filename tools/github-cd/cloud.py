@@ -1,0 +1,129 @@
+"""GitHub-hosted release transaction; no dependency on a personal computer.
+
+The repository's Contents API conditional SHA is the durable publication lock.
+This is an operational guard, not protection against repository administrators.
+"""
+import copy
+import time
+from core import need, digest, validate_request, PROJECT, TEAM, DOMAINS, ORIGINS
+
+
+def validate_quota(quota, now):
+    need(type(quota) is dict and set(quota) == {'checkedAt', 'storageUsedGB', 'storageLimitGB',
+         'transferUsedGB', 'transferLimitGB', 'githubComputeUsedUSD', 'githubComputeLimitUSD',
+         'githubStorageUsedGB', 'githubStorageLimitGB', 'noPaidOverage'}, '先確認額度')
+    need(type(quota['checkedAt']) is int and 0 <= now - quota['checkedAt'] <= 3600, '額度資料超過一小時，請先更新')
+    for field in set(quota) - {'checkedAt', 'noPaidOverage'}:
+        need(type(quota[field]) in (int, float) and 0 <= quota[field] < 1000000, '額度格式錯誤')
+    need(quota['noPaidOverage'] is True, '不能新增付費用量')
+    need(quota['storageLimitGB'] == 10 and quota['githubComputeLimitUSD'] == 12 and
+         quota['githubStorageLimitGB'] == .5 and quota['transferLimitGB'] == 100, '方案額度有變，先停止')
+    # Conservative reservations: <=1GB storage, 2GB transfer, $1 compute, 200MB Actions artifacts.
+    need(quota['storageUsedGB'] + 1 < .8 * quota['storageLimitGB'] and
+         quota['transferUsedGB'] + 2 < .8 * quota['transferLimitGB'] and
+         quota['githubComputeUsedUSD'] + 1 < .8 * quota['githubComputeLimitUSD'] and
+         quota['githubStorageUsedGB'] + .2 < .8 * quota['githubStorageLimitGB'], '本次預留用量會超過80%，先停止')
+
+
+class CloudPublisher:
+    def __init__(self, store, adapter, clock=time.time):
+        self.store, self.adapter, self.clock = store, adapter, clock
+
+    def read(self):
+        state, revision = self.store.read()
+        need(state.get('version') == 1 and state.get('enabled') is True, 'GitHub 發布尚未啟用')
+        need(state.get('authority') == 'github' and state.get('macPublisherEnabled') is False, '只能有一個發布入口')
+        return state, revision
+
+    def live(self, request, expected):
+        value = self.adapter.observe(request)
+        need(value['project'] == PROJECT and value['team'] == TEAM and value['autoAssignCustomDomains'] is False,
+             'Vercel 自動上線設定有變，停止發布')
+        need(value['aliases'] == {d: expected for d in DOMAINS}, '正式站版本有變，先確認')
+        need(value['candidateReady'] is True and value['candidateTarget'] == 'production' and
+             value['candidateSha'] == request['sourceCommit'] and value['candidateBranch'] == 'main' and
+             value['candidateDeployment'] == request['deployment'] and value['mainSha'] == request['sourceCommit'] and
+             value['ciPassed'] is True, '測試結果或待上線版本不符')
+        return value
+
+    def prepare(self, request, run, archive):
+        validate_request(request)
+        state, rev = self.read()
+        need(not state['active'] and not state['published'].get('recoveryRequired'), '已有發布或未處理的異常，不能另開一批')
+        validate_quota(state['quota'], int(self.clock()))
+        previous = state['published']['deployment']
+        previous = previous if previous.startswith('dpl_') else 'dpl_' + previous
+        need(request['deployment'] != previous, '這個版本已經在線上')
+        state['active'] = {'phase': 'checking', 'request': copy.deepcopy(request), 'prepareRun': run,
+                           'previousDeployment': previous, 'previousCommit': state['published']['sourceCommit'],
+                           'startedAt': int(self.clock())}
+        # Store first. Cancellation or runner loss leaves a visible lock.
+        rev = self.store.write(rev, state, 'Reserve frontend publication')
+        observed = self.live(request, previous)
+        self.adapter.check_assets(observed['origin'], request, archive)
+        after = self.live(request, previous)
+        need(after['fingerprint'] == observed['fingerprint'], '檢查期間待上線版本有變')
+        ticket = {'request': copy.deepcopy(request), 'previousDeployment': previous,
+                  'previousCommit': state['published']['sourceCommit'], 'fingerprint': after['fingerprint'],
+                  'prepareRun': run, 'issuedAt': int(self.clock()), 'expiresAt': int(self.clock()) + 3600}
+        state['active'].update(phase='prepared', ticket=ticket, ticketDigest=digest(ticket))
+        self.store.write(rev, state, 'Frontend ready for manual publication')
+        return {'ready': True, 'ticketDigest': digest(ticket), 'deployment': request['deployment']}
+
+    def publish(self, ticket_digest, run):
+        state, rev = self.read()
+        a = state['active']
+        need(a and a['phase'] == 'prepared' and ticket_digest == a['ticketDigest'] == digest(a['ticket']), '請選擇已準備好的這一批版本')
+        t = a['ticket']; request = t['request']
+        need(t['issuedAt'] <= self.clock() < t['expiresAt'], '這批準備資料已過期，先核對再重新準備')
+        validate_quota(state['quota'], int(self.clock()))
+        archive = self.adapter.archive_ready(a['prepareRun'], request)
+        observed = self.live(request, a['previousDeployment'])
+        need(observed['fingerprint'] == t['fingerprint'], '待上線版本設定有變')
+        self.adapter.check_assets(observed['origin'], request, None)
+        after = self.live(request, a['previousDeployment'])
+        need(after['fingerprint'] == t['fingerprint'] and self.clock() < t['expiresAt'], '最後檢查未通過')
+        # Durable intent must be committed before the one remote write. No automatic resend.
+        a.update(phase='promotion-requested', publishRun=run, requestedAt=int(self.clock()), artifact=archive)
+        state['published']['recoveryRequired'] = True
+        self.store.write(rev, state, 'Record promotion intent before sending it once')
+        self.adapter.promote(request['deployment'])
+        return {'requestSent': True, 'completed': False, 'next': '檢查上線結果；不要再按正式上線'}
+
+    def finish(self, ticket_digest):
+        state, rev = self.read(); a = state['active']
+        need(a and a['phase'] == 'promotion-requested' and a['ticketDigest'] == ticket_digest == digest(a['ticket']), '沒有相符的已送出發布')
+        t = a['ticket']; request = t['request']
+        self.adapter.keep_manual_publication()
+        observed = self.live(request, request['deployment'])
+        need(observed['fingerprint'] == t['fingerprint'], '上線的版本設定不同')
+        report = self.adapter.check_four(request)
+        need(report.get('passed') is True and report.get('sourceCommit') == request['sourceCommit'] and
+             {x.get('origin') for x in report.get('entries', [])} == set(ORIGINS) and
+             len(report['entries']) == len(ORIGINS) and all(x.get('buildFilesMatched') == len(request['files']) and
+             x.get('looksRouteMatched') is True and x.get('schema') == request['schema'] for x in report['entries']), '雲端入口尚未全部通過')
+        after = self.live(request, request['deployment'])
+        need(after['fingerprint'] == t['fingerprint'], '檢查期間正式版本有變')
+        inherited = state.get('localRedirectEvidence', {})
+        need(inherited.get('verified') is True and inherited.get('mode') == '307-to-canonical-preserve-uri' and
+             inherited.get('report') and inherited.get('reportSha256'), '缺少既有5173轉址證據')
+        report['local5173'] = dict(inherited, testedThisRun=False, reason='GitHub cannot access the personal Mac; unchanged redirect evidence inherited')
+        completed = {'ticket': t, 'ticketDigest': ticket_digest, 'report': report, 'prepareRun': a['prepareRun'],
+                     'publishRun': a['publishRun'], 'artifact': a['artifact'], 'completedAt': int(self.clock())}
+        state['published'].update(sourceCommit=request['sourceCommit'], deployment=request['deployment'],
+             previousCommit=t['previousCommit'], previousDeployment=t['previousDeployment'], recoveryRequired=False,
+             completedAt=int(self.clock()), ciEvidence={'runId': request['ciRun'], 'attempt': request['ciAttempt']})
+        state['history'].append(completed)
+        state['active'] = None
+        self.store.write(rev, state, 'Complete verified frontend publication')
+        return {'completed': True, 'deployment': request['deployment'], 'onlineEntriesVerified': len(ORIGINS),
+                'local5173EvidenceInherited': True}
+
+    def cancel_before_publish(self):
+        state, rev = self.read(); a = state['active']
+        need(a and a['phase'] in ('checking', 'prepared') and not state['published'].get('recoveryRequired'), '已開始上線，不能取消紀錄')
+        self.live(a['request'], a['previousDeployment'])
+        state['history'].append({'cancelled': a, 'at': int(self.clock())})
+        state['active'] = None
+        self.store.write(rev, state, 'Cancel before promotion; keep deployment and evidence')
+        return {'cancelledBeforePublication': True, 'cloudDeploymentDeleted': False}
