@@ -6,7 +6,7 @@ on:
         description: 這次要做什麼
         required: true
         type: choice
-        options: [準備上線, 正式上線, 檢查上線結果, 取消尚未上線的準備]
+        options: [登記新版本, 檢查新版本登記, 準備上線, 正式上線, 檢查上線結果, 取消尚未上線的準備]
       confirm:
         description: 我已確認這次版本及剩餘額度，不新增付費資源
         required: true
@@ -28,6 +28,14 @@ on:
         description: 正式上線或檢查時填寫：準備完成後顯示的核對碼
         required: false
         type: string
+      quota:
+        description: 登記或準備時填寫：本次已核對的額度JSON（不含憑證）
+        required: false
+        type: string
+      routes:
+        description: 這次影響的網址路徑，以空格隔開（固定另查 /looks）
+        required: false
+        type: string
 permissions:
   contents: read
   actions: read
@@ -47,7 +55,9 @@ jobs:
         with:
           persist-credentials: false
       - name: 檢查發布程式
-        run: python3 -B -m unittest discover -s tools/github-cd -p test_cloud.py -v
+        run: |
+          python3 -B -m unittest discover -s tools/github-cd -p 'test_*.py' -v
+          node --test tools/github-cd/test_build_manifest.mjs
       - name: 執行選擇的發布步驟
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,6 +69,8 @@ jobs:
           INPUT_CI_RUN: ${{ inputs.ci_run_id }}
           INPUT_DEPLOYMENT: ${{ inputs.deployment_id }}
           INPUT_TICKET: ${{ inputs.ticket }}
+          INPUT_QUOTA: ${{ inputs.quota }}
+          INPUT_ROUTES: ${{ inputs.routes }}
         run: python3 -B tools/github-cd/run.py
       - name: 保存本次結果
         if: always()

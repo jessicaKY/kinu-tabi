@@ -4,7 +4,7 @@ import json
 import re
 import urllib.error
 import urllib.request
-from core import need, canonical, decode, Stop
+from core import need, canonical, decode, Stop, digest
 from adapters import NoRedirect
 
 REPO = 'jessicaKY/kinu-tabi'
@@ -47,3 +47,38 @@ class Store:
         content = data.get('content') or {}
         need(content.get('path') == PATH and re.fullmatch('[0-9a-f]{40}', content.get('sha', '')), 'GitHub 未確認紀錄寫入')
         return content['sha']
+
+    def complete(self, expected, state, completed):
+        """Atomically archive evidence and advance state; never overwrite a newer ref."""
+        def call(method, tail, body=None):
+            req = urllib.request.Request('https://api.github.com/repos/' + REPO + '/' + tail,
+                data=canonical(body) if body is not None else None, method=method,
+                headers={'Authorization': 'Bearer ' + self.token, 'Accept': 'application/vnd.github+json',
+                         'Content-Type': 'application/json', 'User-Agent': 'kinu-github-cd'})
+            try:
+                opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+                with opener.open(req, timeout=30) as response: return decode(response.read(2 * 1024 * 1024 + 1))
+            except (urllib.error.URLError, TimeoutError):
+                raise Stop('封存回應未確認；先查同一批狀態，不重新提升') from None
+        head = call('GET', 'git/ref/heads/' + BRANCH)['object']['sha']
+        observed = call('GET', 'contents/' + PATH + '?ref=' + head)
+        need(observed['sha'] == expected, '發布鎖已變，停止封存')
+        parent = call('GET', 'git/commits/' + head)
+        prefix = 'release-state/records/' + completed['ticketDigest']
+        manifest = {'sourceCommit': completed['ticket']['request']['sourceCommit'],
+                    'deployment': completed['ticket']['request']['deployment'],
+                    'files': completed['ticket']['request']['files']}
+        files = {prefix + '/manifest.json': manifest, prefix + '/report.json': completed['report'],
+                 prefix + '/transaction.json': completed}
+        evidence = {'manifest': prefix + '/manifest.json', 'report': prefix + '/report.json',
+                    'manifestSha256': digest(manifest), 'reportSha256': digest(completed['report'])}
+        state['published'].update(manifest=evidence['manifest'], acceptanceReport=evidence['report'], cloudEvidence=evidence)
+        state['history'][-1] = {'ticketDigest': completed['ticketDigest'], 'completedAt': completed['completedAt'],
+            'sourceCommit': manifest['sourceCommit'], 'deployment': manifest['deployment'],
+            'publishRun': completed['publishRun'], 'record': prefix + '/transaction.json'}
+        files[PATH] = state
+        tree = call('POST', 'git/trees', {'base_tree': parent['tree']['sha'], 'tree': [
+            {'path': p, 'mode': '100644', 'type': 'blob', 'content': canonical(v).decode()} for p, v in files.items()]})
+        commit = call('POST', 'git/commits', {'tree': tree['sha'], 'parents': [head],
+            'message': 'Complete verified publication and archive immutable evidence'})
+        call('PATCH', 'git/refs/heads/' + BRANCH, {'sha': commit['sha'], 'force': False})

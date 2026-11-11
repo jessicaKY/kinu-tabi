@@ -3,7 +3,7 @@
   "purpose": "review-only",
   "repository": "jessicaKY/kinu-tabi",
   "repositoryId": 1410039264,
-  "baselineCommit": "8ad2564a5f828c6bdf950f8c2a0fc18328ac298d",
+  "baselineCommit": "868557cd0c63fd659dce318f413293cb6307dbe3",
   "controlRoots": [
     ".github/",
     "tools/ci/"
@@ -87,7 +87,7 @@
     ".github/workflows/frontend-cd.yml": {
       "mode": "100644",
       "type": "blob",
-      "sha": "3d5980731a6fe49ed69a8d986ec71e8d751808f2"
+      "sha": "e47bfc3975b11b4f219f314eefcd20dfa49e5487"
     }
   }
 }

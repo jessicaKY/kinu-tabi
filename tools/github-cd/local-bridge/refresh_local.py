@@ -1,6 +1,7 @@
 """Read the GitHub authority before local work; never publish from this script."""
 import base64
 import json
+import hashlib
 import re
 import subprocess
 from datetime import datetime, timezone
@@ -36,5 +37,28 @@ def refresh(directory, writer):
     published = dict(published, repository=previous['repository'],
                      cloudAuthority=dict(FIXED, revision=data['sha']), cloudPublicationLocked=bool(state.get('active')),
                      localSnapshotAtUTC=datetime.now(timezone.utc).isoformat())
+    evidence = published.get('cloudEvidence', {})
+    if evidence.get('manifestSha256') and evidence.get('reportSha256'):
+        cache = directory.parent / 'output/cd-github-20261111/published-cache' / published['sourceCommit']
+        cache.mkdir(parents=True, exist_ok=True)
+        for label, field in [('manifest', 'manifest'), ('report', 'acceptanceReport')]:
+            remote = evidence[label]
+            if not re.fullmatch(r'release-state/records/[0-9a-f]{64}/(?:manifest|report)\.json', remote):
+                raise ValueError('雲端驗收路徑不符')
+            target = cache / (label + '.json')
+            expected = evidence[label + 'Sha256']
+            # Cache actual canonical bytes so stale or changed local files cannot be accepted.
+            if not target.exists() or hashlib.sha256(target.read_bytes()).hexdigest() != expected:
+                response = subprocess.run(['gh', 'api', '--hostname', 'github.com', '--method', 'GET',
+                    'repos/' + FIXED['repository'] + '/contents/' + remote + '?ref=cd%2Fstate'],
+                    capture_output=True, text=True, timeout=30)
+                if response.returncode: raise ValueError('無法取得新版本驗收封存')
+                obj = json.loads(response.stdout)
+                if obj.get('path') != remote or obj.get('encoding') != 'base64': raise ValueError('封存回應格式不符')
+                raw = base64.b64decode(obj['content'])
+                if hashlib.sha256(raw).hexdigest() != expected: raise ValueError('驗收封存hash不符')
+                json.loads(raw)
+                target.write_bytes(raw)
+            published[field] = str(target)
     writer(directory / 'published.json', published)
     return published

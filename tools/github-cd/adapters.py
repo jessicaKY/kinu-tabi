@@ -6,6 +6,7 @@ Only the explicit promote method writes to Vercel. No HTTP write retries.
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import ssl
@@ -15,7 +16,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from core import PROJECT, TEAM, DOMAINS, ORIGINS, NAMESPACE, Stop, need, canonical, digest, atomic
+from core import PROJECT, TEAM, DOMAINS, ORIGINS, NAMESPACE, Stop, need, canonical, digest, atomic, decode, validate_files
 import github_ci
 
 
@@ -67,7 +68,8 @@ class Adapters:
         need(any(re.fullmatch(p, tail) for p in (
             r'actions/runs/[1-9][0-9]*', r'actions/runs/[1-9][0-9]*/attempts/[1-9][0-9]*/jobs\?per_page=100',
             r'actions/runs/[1-9][0-9]*/artifacts\?per_page=100',
-            r'git/commits/[0-9a-f]{40}', r'git/trees/[0-9a-f]{40}\?recursive=1', r'git/ref/heads/main')),
+            r'git/commits/[0-9a-f]{40}', r'git/trees/[0-9a-f]{40}\?recursive=1', r'git/ref/heads/main',
+            r'compare/[0-9a-f]{40}\.\.\.[0-9a-f]{40}')),
              'GitHub endpoint outside fixed read allowlist')
         return json.loads(request('https://api.github.com/' + endpoint,
                           {'Authorization': 'Bearer ' + self.token('github-token'),
@@ -82,6 +84,58 @@ class Adapters:
         raw = request('https://api.vercel.com' + path + '?teamId=' + TEAM,
                       {'Authorization': 'Bearer ' + self.token('vercel-token')}, method)
         return json.loads(raw) if raw else {}
+
+    def stage_source(self, source, ci_run, ci_attempt, previous, previous_deployment):
+        ci = github_ci.collect(self.policy, source, ci_run, ci_attempt, api=self.github)
+        # Product updates cannot replace the code that will later receive secrets.
+        trusted = os.environ.get('GITHUB_SHA', '')
+        need(re.fullmatch('[0-9a-f]{40}', trusted) is not None, '缺少目前受審查的發布程式版本')
+        trusted_tree = self.github('repos/' + github_ci.REPO + '/git/commits/' + trusted)['tree']['sha']
+        def controls(tree_sha):
+            tree = self.github('repos/' + github_ci.REPO + '/git/trees/' + tree_sha + '?recursive=1')
+            need(tree.get('truncated') is False and tree.get('sha') == tree_sha, '發布程式清單不完整')
+            return {e['path']: (e['mode'], e['type'], e['sha']) for e in tree['tree']
+                    if e['path'].startswith(('tools/github-cd/', 'tools/github-services/')) and e['type'] != 'tree'}
+        need(controls(ci['treeSha']) == controls(trusted_tree), '發布程式有改動，須另行審查，不能當一般產品更新')
+        current = self.github('repos/' + github_ci.REPO + '/git/ref/heads/main')['object']['sha']
+        need(current in (previous, source), 'main已變，先處理目前候選')
+        comparison = self.github('repos/' + github_ci.REPO + '/compare/' + previous + '...' + source)
+        need(comparison.get('status') in ('ahead', 'identical') and comparison.get('behind_by') == 0, '只接受快轉的新版本')
+        project = self.vercel('/v9/projects/' + PROJECT)
+        need(project.get('id') == PROJECT and project.get('accountId') == TEAM and
+             project.get('autoAssignCustomDomains') is False, '自動上線必須關閉')
+        need(all(self.vercel('/v4/aliases/' + d).get('deploymentId') == previous_deployment for d in DOMAINS),
+             '正式別名已變')
+        return current
+
+    def inspect_cancelled_source(self, active):
+        current = self.github('repos/' + github_ci.REPO + '/git/ref/heads/main')['object']['sha']
+        need(current in (active['baseMain'], active['sourceCommit']), 'main有第三個版本，停止取消')
+        project = self.vercel('/v9/projects/' + PROJECT)
+        need(project.get('autoAssignCustomDomains') is False and all(
+            self.vercel('/v4/aliases/' + d).get('deploymentId') == active['previousDeployment'] for d in DOMAINS),
+            '正式站已變，不能取消')
+        return current
+
+    def advance_main(self, source):
+        # Fixed target and fast-forward only; intent is persisted by the caller first.
+        return json.loads(request('https://api.github.com/repos/' + github_ci.REPO + '/git/refs/heads/main',
+            {'Authorization': 'Bearer ' + self.token('github-token'), 'Content-Type': 'application/json',
+             'Accept': 'application/vnd.github+json'}, method='PATCH', data=canonical({'sha': source, 'force': False})))
+
+    def discover_files(self, origin, source):
+        path = 'assets/kinu-release-manifest.json'
+        raw = self.asset(origin, path, 2 * 1024 * 1024, staged=True)
+        value = decode(raw)
+        need(type(value) is dict and set(value) == {'version', 'sourceCommit', 'files'} and
+             value['version'] == 1 and value['sourceCommit'] == source, '成品清單與版本不符')
+        files = value['files']
+        validate_files(files)
+        need(path not in files and all(not n.startswith('api/') and not any(p.startswith('.') for p in n.split('/')) for n in files),
+             '成品清單包含未允許路徑')
+        need(sum(x['bytes'] for x in files.values()) <= 180 * 1024 * 1024, '本次成品超過已預留封存額度')
+        files[path] = {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+        return files
 
     def observe(self, candidate):
         ci = github_ci.collect(self.policy, candidate['sourceCommit'], candidate['ciRun'],
