@@ -5,7 +5,8 @@ This is an operational guard, not protection against repository administrators.
 """
 import copy
 import time
-from core import need, digest, validate_request, PROJECT, TEAM, DOMAINS, ORIGINS
+from datetime import datetime, timezone
+from core import need, digest, validate_request, match, PROJECT, TEAM, DOMAINS, ORIGINS
 
 
 def validate_quota(quota, now):
@@ -46,10 +47,50 @@ class CloudPublisher:
              value['ciPassed'] is True, '測試結果或待上線版本不符')
         return value
 
-    def prepare(self, request, run, archive):
+    def reserve_source(self, source, ci_run, run, quota=None):
+        need(match(source, '[0-9a-f]{40}') and type(ci_run) is int and ci_run > 0, '版本／測試編號格式錯誤')
+        state, rev = self.read()
+        need(not state['active'] and not state['published'].get('recoveryRequired'), '已有發布工作，請先完成或恢復')
+        if quota is not None:
+            validate_quota(quota, int(self.clock())); state['quota'] = quota
+        validate_quota(state['quota'], int(self.clock()))
+        previous = state['published']['sourceCommit']
+        base_main = state.get('stagedMain', previous)
+        need(source != previous, '這個來源已經上線')
+        deployment = state['published']['deployment']
+        state['active'] = {'phase': 'source-checking', 'sourceCommit': source, 'ciRun': ci_run,
+            'previousCommit': previous, 'previousDeployment': deployment, 'baseMain': base_main, 'reserveRun': run}
+        rev = self.store.write(rev, state, 'Reserve shared lock before main fast-forward')
+        current = self.adapter.stage_source(source, ci_run, 1, base_main, deployment)
+        state['active']['phase'] = 'main-update-requested'
+        self.store.write(rev, state, 'Record main update intent; do not resend after interruption')
+        if current != source:
+            self.adapter.advance_main(source)
+        return self.inspect_staging()
+
+    def inspect_staging(self):
+        state, rev = self.read(); a = state['active']
+        need(a and a['phase'] in ('main-update-requested', 'source-reserved'), '沒有相符的新版本登記')
+        current = self.adapter.stage_source(a['sourceCommit'], a['ciRun'], 1, a['baseMain'], a['previousDeployment'])
+        need(current == a['sourceCommit'], 'main尚未快轉；保留鎖，請查GitHub結果，不自動重送')
+        a['phase'] = 'source-reserved'
+        state['stagedMain'] = a['sourceCommit']
+        self.store.write(rev, state, 'Confirm staged main; wait for existing Vercel build')
+        return {'sourceReserved': True, 'sourceCommit': a['sourceCommit'], 'next': '等待Vercel建置成功，再選準備上線'}
+
+    def prepare(self, request, run, archive, discover=False, quota=None):
         validate_request(request)
         state, rev = self.read()
-        need(not state['active'] and not state['published'].get('recoveryRequired'), '已有發布或未處理的異常，不能另開一批')
+        reservation = state['active']
+        if discover:
+            need(reservation and reservation['phase'] == 'source-reserved' and
+                 reservation['sourceCommit'] == request['sourceCommit'] and reservation['ciRun'] == request['ciRun'],
+                 '請先登記這個新版本，不能跳過共用鎖直接推送')
+        else:
+            need(not reservation, '已有發布工作')
+        need(not state['published'].get('recoveryRequired'), '已有未處理的異常')
+        if quota is not None:
+            validate_quota(quota, int(self.clock())); state['quota'] = quota
         validate_quota(state['quota'], int(self.clock()))
         previous = state['published']['deployment']
         previous = previous if previous.startswith('dpl_') else 'dpl_' + previous
@@ -60,6 +101,11 @@ class CloudPublisher:
         # Store first. Cancellation or runner loss leaves a visible lock.
         rev = self.store.write(rev, state, 'Reserve frontend publication')
         observed = self.live(request, previous)
+        if discover:
+            request = copy.deepcopy(request)
+            request['files'] = self.adapter.discover_files(observed['origin'], request['sourceCommit'])
+            validate_request(request)
+            state['active']['request'] = copy.deepcopy(request)
         self.adapter.check_assets(observed['origin'], request, archive)
         after = self.live(request, previous)
         need(after['fingerprint'] == observed['fingerprint'], '檢查期間待上線版本有變')
@@ -92,6 +138,10 @@ class CloudPublisher:
 
     def finish(self, ticket_digest):
         state, rev = self.read(); a = state['active']
+        if a is None and state['history']:
+            last = state['history'][-1]
+            if last.get('ticketDigest') == ticket_digest and not state['published'].get('recoveryRequired'):
+                return {'completed': True, 'alreadyCompleted': True, 'deployment': state['published']['deployment']}
         need(a and a['phase'] == 'promotion-requested' and a['ticketDigest'] == ticket_digest == digest(a['ticket']), '沒有相符的已送出發布')
         t = a['ticket']; request = t['request']
         self.adapter.keep_manual_publication()
@@ -113,14 +163,27 @@ class CloudPublisher:
         state['published'].update(sourceCommit=request['sourceCommit'], deployment=request['deployment'],
              previousCommit=t['previousCommit'], previousDeployment=t['previousDeployment'], recoveryRequired=False,
              completedAt=int(self.clock()), ciEvidence={'runId': request['ciRun'], 'attempt': request['ciAttempt']})
+        state['published'].update(completedAtUTC=datetime.fromtimestamp(int(self.clock()), timezone.utc).isoformat(),
+            publicationOwner=a['publishRun'].get('actor', request['owner']), publicationExecutor=a['publishRun'],
+            manifest={'authority': 'cd/state', 'ticketDigest': ticket_digest, 'files': request['files']},
+            acceptanceReport={'authority': 'cd/state', 'ticketDigest': ticket_digest, 'report': report})
+        state['published']['ciEvidence']['sourceCommit'] = request['sourceCommit']
         state['history'].append(completed)
         state['active'] = None
-        self.store.write(rev, state, 'Complete verified frontend publication')
+        self.store.complete(rev, state, completed)
         return {'completed': True, 'deployment': request['deployment'], 'onlineEntriesVerified': len(ORIGINS),
                 'local5173EvidenceInherited': True}
 
     def cancel_before_publish(self):
         state, rev = self.read(); a = state['active']
+        if a and a['phase'] in ('source-checking', 'main-update-requested', 'source-reserved'):
+            need(not state['published'].get('recoveryRequired'), '已有正式變更，不能取消')
+            current = self.adapter.inspect_cancelled_source(a)
+            state['stagedMain'] = current
+            state['history'].append({'cancelledSource': a, 'at': int(self.clock())})
+            state['active'] = None
+            self.store.write(rev, state, 'Cancel source reservation; keep staged commit and existing deployment')
+            return {'cancelledBeforePublication': True, 'cloudDeploymentDeleted': False, 'mainReverted': False}
         need(a and a['phase'] in ('checking', 'prepared') and not state['published'].get('recoveryRequired'), '已開始上線，不能取消紀錄')
         self.live(a['request'], a['previousDeployment'])
         state['history'].append({'cancelled': a, 'at': int(self.clock())})

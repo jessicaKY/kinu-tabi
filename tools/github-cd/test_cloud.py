@@ -29,6 +29,8 @@ class Memory:
         self.fail_write = False
         self.lose_response = False
     def read(self): return copy.deepcopy(self.value), self.revision
+    def complete(self, rev, state, completed):
+        return self.write(rev, state, 'atomic evidence and state')
     def write(self, rev, value, message):
         if self.fail_write or rev != self.revision: raise Stop('stale')
         self.value = copy.deepcopy(value); self.revision += 1

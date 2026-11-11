@@ -33,7 +33,7 @@ def main():
     try:
         run = context(os.environ)
         action = os.environ.get('INPUT_ACTION')
-        need(action in ('準備上線', '正式上線', '檢查上線結果', '取消尚未上線的準備'), '操作不符')
+        need(action in ('登記新版本', '檢查新版本登記', '準備上線', '正式上線', '檢查上線結果', '取消尚未上線的準備'), '操作不符')
         store = Store(os.environ['GH_TOKEN'])
         policy = github_ci.load_policy(HERE / 'ci-policy.json')
         with tempfile.TemporaryDirectory(prefix='kinu-cd-') as directory:
@@ -47,19 +47,24 @@ def main():
                 with os.fdopen(fd, 'w') as f: f.write(value)
             adapter = Adapters(private, policy, private / 'unused-signers', private)
             controller = CloudPublisher(store, adapter)
-            if action == '準備上線':
-                baseline = read(HERE / 'baseline-manifest.json')
+            quota_raw = os.environ.get('INPUT_QUOTA', '').strip()
+            quota = json.loads(quota_raw) if quota_raw else None
+            if action == '登記新版本':
+                ci_run = os.environ.get('INPUT_CI_RUN', '')
+                need(re.fullmatch('[1-9][0-9]{0,19}', ci_run) is not None, '請填入測試成功的執行編號')
+                result = controller.reserve_source(os.environ.get('INPUT_SOURCE', ''), int(ci_run), run, quota)
+            elif action == '檢查新版本登記':
+                result = controller.inspect_staging()
+            elif action == '準備上線':
                 source = os.environ.get('INPUT_SOURCE', '')
                 ci_run = os.environ.get('INPUT_CI_RUN', '')
                 need(re.fullmatch('[1-9][0-9]{0,19}', ci_run) is not None, '請填入測試成功的執行編號')
                 req = {'owner': 'github-' + str(run['id']), 'sourceCommit': source,
                        'deployment': os.environ.get('INPUT_DEPLOYMENT', ''), 'ciRun': int(ci_run), 'ciAttempt': 1,
-                       'files': baseline['files'], 'routes': ['/looks'], 'schema': '0019_image_edits'}
-                # First rollout only: accepted files, no product source changes.
-                state, _ = controller.read()
-                need(source == state.get('initialValidationSource'), '目前只開放本次已核准的驗證版本')
+                       'files': {'index.html': {'bytes': 0, 'sha256': '0' * 64}},
+                       'routes': ['/looks'] + os.environ.get('INPUT_ROUTES', '').split(), 'schema': '0019_image_edits'}
                 archive = output / 'served-artifact'; archive.mkdir()
-                result = controller.prepare(req, run, archive)
+                result = controller.prepare(req, run, archive, discover=True, quota=quota)
             elif action == '正式上線':
                 ticket = os.environ.get('INPUT_TICKET', '')
                 result = controller.publish(ticket, run)
