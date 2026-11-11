@@ -1,0 +1,42 @@
+{
+  "sourceCommit": "868557cd0c63fd659dce318f413293cb6307dbe3",
+  "deployment": "dpl_AvW1GsG6J5wzB44aJTJeUrtUWN1e",
+  "checkedAtUTC": "2026-11-11T16:32:09.089277+00:00",
+  "googleCalls": 0,
+  "payments": 0,
+  "newPorts": [],
+  "entries": [
+    {
+      "buildFilesMatched": 95,
+      "looksRouteMatched": true,
+      "origin": "https://www.jessicakylin.com",
+      "schema": "0019_image_edits"
+    },
+    {
+      "buildFilesMatched": 95,
+      "looksRouteMatched": true,
+      "origin": "https://kinu-tabi.vercel.app",
+      "schema": "0019_image_edits"
+    },
+    {
+      "buildFilesMatched": 95,
+      "looksRouteMatched": true,
+      "origin": "https://43.213.13.28",
+      "schema": "0019_image_edits"
+    },
+    {
+      "origin": "http://127.0.0.1:5173",
+      "buildFilesMatched": 95,
+      "looksRouteMatched": true,
+      "schema": "0019_image_edits",
+      "routesMatched": {
+        "/looks": true
+      }
+    }
+  ],
+  "passed": true,
+  "cloudRun": 43058840219,
+  "cloudEvidence": "cd/state:release-state/frontend.json history[0].report",
+  "localEvidence": "output/cd-github-20261111/local-entry.json",
+  "businessEvidenceInherited": true
+}
