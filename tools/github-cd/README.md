@@ -21,7 +21,8 @@
 - Vercel `autoAssignCustomDomains` 必須為 false。提升若恢復自動指派，只修回這個 false 設定並查核，其他設定保持原樣。
 - `cd/*` 分支禁止 Vercel 自動部署；main 仍建置 Production，但須手動提升才接正式網域。
 - 每次使用 Actions 前依共用規則查額度。`release-state/frontend.json` 的 quota 必須是最近一小時的實際觀測；在 GitHub 編輯此非機密數值也可操作，不需要 Mac。無法確認、超過內部 80% 預留門檻即停，不自動付費或清理。quota 是操作證據，不是平台帳務硬上限。
-- 雲端逐檔檢查正式網域、Vercel 網域及 AWS 轉址/API。個人 Mac 5173 不可從 GitHub 存取，明列沿用既有固定 307 轉址證據，不冒稱本次實測；首次切換仍另外在本機完成四入口必要檢查。
+- 上線後只在正式官網逐檔核對完整成品、受影響路由與 API 健康。Vercel 備用網址僅核對經認證的平台別名是否指向同一部署；不另外下載前端，也不宣稱其網址經過本次HTTP實測。AWS僅檢查一筆含查詢參數的固定307轉址及直接API健康，不跟隨轉址重新下載成品。個人Mac 5173未改固定轉址時，明列沿用既有證據，不冒稱本次實測。首次切換或轉址設定修改仍須另驗受影響入口。
+- 驗收報告verificationVersion=2逐入口標示full-artifact、deployment-alias、redirect-and-api；任何必要檢查失敗仍保留恢復狀態與共用鎖。這降低重複下載，不免除封存、來源CI、同一成品、別名／主機指向及API健康確認。
 
 ## 常態版本與保存
 

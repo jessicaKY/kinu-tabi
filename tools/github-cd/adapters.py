@@ -241,31 +241,63 @@ class Adapters:
              re.fullmatch(r'sha256:[0-9a-f]{64}', item.get('digest', '')), '封存檔案尚未保存或已失效')
         return {k: item[k] for k in ('id', 'name', 'digest', 'size_in_bytes', 'expires_at')}
 
-    def check_four(self, candidate):
-        # All entries use one bounded pool; redirects are explicitly checked below.
-        tasks = [(origin, path, meta) for origin in ORIGINS for path, meta in candidate['files'].items()]
+    def check_redirect(self):
+        # Check a single representative redirect without following or downloading
+        # the canonical frontend again. Keep TLS verification and the query string.
+        path = '/looks?cd-check=redirect'
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), InspectRedirect(),
+                                            urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+        try:
+            with opener.open('https://43.213.13.28' + path, timeout=30):
+                raise Stop('Expected canonical redirect')
+        except urllib.error.HTTPError as exc:
+            try:
+                need(exc.code == 307 and exc.headers.get('Location') == 'https://' + DOMAINS[0] + path,
+                     'Redirect target/status mismatch')
+            finally:
+                exc.close()
+
+    def check_four(self, candidate, aliases):
+        # Full artifact verification belongs to the canonical origin only.
+        # Aliases were read from authenticated Vercel APIs by CloudPublisher.live;
+        # the controller reads them again after these checks before completing.
+        canonical_origin, alias_origin, aws_origin = ORIGINS
         routes = sorted(set(['/looks'] + candidate['routes']))
-        tasks += [(origin, route.lstrip('/'), candidate['files']['index.html']) for origin in ORIGINS for route in routes]
-        tasks += [(origin, 'api/health', None) for origin in ORIGINS]
+        tasks = [('file', path, meta) for path, meta in candidate['files'].items()]
+        tasks += [('route', route.lstrip('/'), candidate['files']['index.html']) for route in routes]
+        tasks += [('health', canonical_origin, None), ('health', aws_origin, None), ('redirect', aws_origin, None)]
         failures = []
-        def check(origin, path, meta):
-            data = self.asset(origin, path, meta['bytes'] if meta else 65536)
-            if meta:
-                need(len(data) == meta['bytes'] and hashlib.sha256(data).hexdigest() == meta['sha256'], 'File/route mismatch')
-            else:
-                health = json.loads(data)
+        alias_ok = aliases == {domain: candidate['deployment'] for domain in DOMAINS}
+        if not alias_ok:
+            failures.append(('alias', alias_origin))
+        def check(kind, path, meta):
+            if kind == 'redirect':
+                self.check_redirect()
+            elif kind == 'health':
+                health = json.loads(self.asset(path, 'api/health', 65536))
                 body = health.get('data', health)
-                need(body.get('schemaVersion') == candidate['schema'] and body.get('database') == 'connected', 'API health mismatch')
+                need(body.get('schemaVersion') == candidate['schema'] and body.get('database') == 'connected',
+                     'API health mismatch')
+            else:
+                data = self.asset(canonical_origin, path, meta['bytes'])
+                need(len(data) == meta['bytes'] and hashlib.sha256(data).hexdigest() == meta['sha256'],
+                     'File/route mismatch')
         with ThreadPoolExecutor(max_workers=8) as pool:
-            futures = {pool.submit(check, *t): t[:2] for t in tasks}
+            futures = {pool.submit(check, *task): task[:2] for task in tasks}
             for future in as_completed(futures):
                 try:
                     future.result()
                 except Exception:
                     failures.append(futures[future])
-        return {'sourceCommit': candidate['sourceCommit'], 'passed': not failures,
-                'failures': failures, 'entries': [
-                    {'origin': origin, 'buildFilesMatched': sum((origin, p) not in failures for p in candidate['files']),
-                     'looksRouteMatched': (origin, 'looks') not in failures,
-                     'schema': candidate['schema'] if (origin, 'api/health') not in failures else None}
-                    for origin in ORIGINS]}
+        return {'verificationVersion': 2, 'sourceCommit': candidate['sourceCommit'], 'passed': not failures,
+                'failures': sorted(failures), 'entries': [
+                    {'origin': canonical_origin, 'mode': 'full-artifact',
+                     'buildFilesMatched': sum(('file', p) not in failures for p in candidate['files']),
+                     'routesVerified': [r for r in routes if ('route', r.lstrip('/')) not in failures],
+                     'apiHealthy': ('health', canonical_origin) not in failures, 'schema': candidate['schema']},
+                    {'origin': alias_origin, 'mode': 'deployment-alias', 'deployment': aliases.get(DOMAINS[1]),
+                     'deploymentMatched': alias_ok},
+                    {'origin': aws_origin, 'mode': 'redirect-and-api',
+                     'redirectVerified': ('redirect', aws_origin) not in failures,
+                     'redirectPath': '/looks?cd-check=redirect',
+                     'apiHealthy': ('health', aws_origin) not in failures, 'schema': candidate['schema']}]}

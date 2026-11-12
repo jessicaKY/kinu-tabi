@@ -26,6 +26,27 @@ def validate_quota(quota, now):
          quota['githubStorageUsedGB'] + .2 < .8 * quota['githubStorageLimitGB'], '本次預留用量會超過80%，先停止')
 
 
+def validate_release_report(report, request):
+    need(type(report) is dict and report.get('verificationVersion') == 2 and report.get('passed') is True
+         and report.get('sourceCommit') == request['sourceCommit'] and report.get('failures') == [],
+         '發布驗收尚未通過')
+    entries = report.get('entries')
+    need(type(entries) is list and len(entries) == 3 and all(type(e) is dict for e in entries)
+         and {e.get('origin') for e in entries} == set(ORIGINS), '入口驗收清單不完整')
+    by_origin = {e['origin']: e for e in entries}
+    primary, alias, aws = (by_origin[o] for o in ORIGINS)
+    need(primary.get('mode') == 'full-artifact' and type(primary.get('buildFilesMatched')) is int
+         and primary['buildFilesMatched'] == len(request['files'])
+         and primary.get('routesVerified') == sorted(set(['/looks'] + request['routes']))
+         and primary.get('apiHealthy') is True and primary.get('schema') == request['schema'],
+         '正式官網成品、路由或API驗收未通過')
+    need(alias.get('mode') == 'deployment-alias' and alias.get('deploymentMatched') is True
+         and alias.get('deployment') == request['deployment'], 'Vercel備用網址部署不符')
+    need(aws.get('mode') == 'redirect-and-api' and aws.get('redirectVerified') is True
+         and aws.get('redirectPath') == '/looks?cd-check=redirect' and aws.get('apiHealthy') is True
+         and aws.get('schema') == request['schema'], 'AWS轉址或API驗收未通過')
+
+
 class CloudPublisher:
     def __init__(self, store, adapter, clock=time.time):
         self.store, self.adapter, self.clock = store, adapter, clock
@@ -147,11 +168,8 @@ class CloudPublisher:
         self.adapter.keep_manual_publication()
         observed = self.live(request, request['deployment'])
         need(observed['fingerprint'] == t['fingerprint'], '上線的版本設定不同')
-        report = self.adapter.check_four(request)
-        need(report.get('passed') is True and report.get('sourceCommit') == request['sourceCommit'] and
-             {x.get('origin') for x in report.get('entries', [])} == set(ORIGINS) and
-             len(report['entries']) == len(ORIGINS) and all(x.get('buildFilesMatched') == len(request['files']) and
-             x.get('looksRouteMatched') is True and x.get('schema') == request['schema'] for x in report['entries']), '雲端入口尚未全部通過')
+        report = self.adapter.check_four(request, observed['aliases'])
+        validate_release_report(report, request)
         after = self.live(request, request['deployment'])
         need(after['fingerprint'] == t['fingerprint'], '檢查期間正式版本有變')
         inherited = state.get('localRedirectEvidence', {})

@@ -57,9 +57,14 @@ class Fake:
         self.count += 1; self.current = deployment
         if self.timeout: raise TimeoutError('remote succeeded')
     def keep_manual_publication(self): self.auto = False
-    def check_four(self, request):
-        return dict(passed=self.four, sourceCommit=request['sourceCommit'], entries=[dict(origin=o,
-             buildFilesMatched=len(request['files']), looksRouteMatched=True, schema=request['schema']) for o in ORIGINS])
+    def check_four(self, request, aliases):
+        return dict(verificationVersion=2, passed=self.four, failures=[] if self.four else [['file','index.html']],
+             sourceCommit=request['sourceCommit'], entries=[
+             dict(origin=ORIGINS[0], mode='full-artifact', buildFilesMatched=len(request['files']),
+                  routesVerified=sorted(set(['/looks']+request['routes'])), apiHealthy=True, schema=request['schema']),
+             dict(origin=ORIGINS[1], mode='deployment-alias', deployment=aliases[DOMAINS[1]], deploymentMatched=True),
+             dict(origin=ORIGINS[2], mode='redirect-and-api', redirectVerified=True,
+                  redirectPath='/looks?cd-check=redirect', apiHealthy=True, schema=request['schema'])])
 
 
 class Transactions(unittest.TestCase):

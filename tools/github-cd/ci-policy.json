@@ -3,7 +3,7 @@
   "purpose": "review-only",
   "repository": "jessicaKY/kinu-tabi",
   "repositoryId": 1410039264,
-  "baselineCommit": "14c1cfa22b2a8b00017de484c0f2252845fd671c",
+  "baselineCommit": "bd88e3e36d3b4105783fea8e50817b46c4e49c63",
   "controlRoots": [
     ".github/",
     "tools/ci/"
@@ -102,12 +102,12 @@
     "tools/ci/service_ci.py": {
       "mode": "100644",
       "type": "blob",
-      "sha": "2730bca432512a167cb19707b8d5a8ee3d9f6a27"
+      "sha": "3a28c34cca0892ea03d6c8467f8b2fca23ad1371"
     },
     "tools/ci/tests/test_service_ci.py": {
       "mode": "100644",
       "type": "blob",
-      "sha": "4da935eecfdcd64b2e3b3d26479a756255548fef"
+      "sha": "84c0d0d588b64c74c191d1c8e64e25ec78c57986"
     }
   }
 }
