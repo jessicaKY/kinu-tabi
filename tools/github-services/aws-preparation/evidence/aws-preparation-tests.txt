@@ -1,0 +1,39 @@
+test_backup_content_hash_is_not_restore (test_preparation.ArchiveTests.test_backup_content_hash_is_not_restore) ... ok
+test_backup_different_pairs_rejected (test_preparation.ArchiveTests.test_backup_different_pairs_rejected) ... ok
+test_corrupt_image (test_preparation.ArchiveTests.test_corrupt_image) ... ok
+test_deleted_secret_layer_still_flagged_without_value (test_preparation.ArchiveTests.test_deleted_secret_layer_still_flagged_without_value) ... ok
+test_duplicate_outer_entry (test_preparation.ArchiveTests.test_duplicate_outer_entry) ... ok
+test_integrity_is_not_clearance_or_restore (test_preparation.ArchiveTests.test_integrity_is_not_clearance_or_restore) ... ok
+test_load_preview_requires_review (test_preparation.ArchiveTests.test_load_preview_requires_review) ... ok
+test_loaded_metadata_requires_exact_layers_and_platform (test_preparation.ArchiveTests.test_loaded_metadata_requires_exact_layers_and_platform) ... ok
+test_unsafe_layer_path (test_preparation.ArchiveTests.test_unsafe_layer_path) ... ok
+test_durable_file_replay_and_symlink_rejected (test_preparation.HostTests.test_durable_file_replay_and_symlink_rejected) ... ok
+test_host_post_changes_rejected (test_preparation.HostTests.test_host_post_changes_rejected) ... ok
+test_host_success_one_command (test_preparation.HostTests.test_host_success_one_command) ... ok
+test_real_execution_always_disabled (test_preparation.HostTests.test_real_execution_always_disabled) ... ok
+test_timeout_does_not_rollback (test_preparation.HostTests.test_timeout_does_not_rollback) ... ok
+test_document_does_not_expand_ticket_as_shell (test_preparation.PackageTests.test_document_does_not_expand_ticket_as_shell) ... ok
+test_policy_has_fixed_send_scope_and_explicit_read_limit (test_preparation.PackageTests.test_policy_has_fixed_send_scope_and_explicit_read_limit) ... ok
+test_trust_uses_supported_immutable_conditions (test_preparation.PackageTests.test_trust_uses_supported_immutable_conditions) ... ok
+test_config_traversal (test_preparation.PlanTests.test_config_traversal) ... ok
+test_expiry (test_preparation.PlanTests.test_expiry) ... ok
+test_fixed_single_service_no_pull (test_preparation.PlanTests.test_fixed_single_service_no_pull) ... ok
+test_missing_archives_block (test_preparation.PlanTests.test_missing_archives_block) ... ok
+test_wrong_ci_or_approval (test_preparation.PlanTests.test_wrong_ci_or_approval) ... ok
+test_wrong_scope (test_preparation.PlanTests.test_wrong_scope) ... ok
+test_injection_rejected (test_preparation.SSMTests.test_injection_rejected) ... ok
+test_request_has_fixed_document_host_and_only_ticket (test_preparation.SSMTests.test_request_has_fixed_document_host_and_only_ticket) ... ok
+test_wrong_invocation_stops (test_preparation.SSMTests.test_wrong_invocation_stops) ... ok
+test_ambiguous_send_never_retries (test_preparation.TransactionTests.test_ambiguous_send_never_retries) ... ok
+test_cas_conflict_prevents_send (test_preparation.TransactionTests.test_cas_conflict_prevents_send) ... ok
+test_failure_holds_lock (test_preparation.TransactionTests.test_failure_holds_lock) ... ok
+test_lock_blocks_other_preparation (test_preparation.TransactionTests.test_lock_blocks_other_preparation) ... ok
+test_pending_does_not_complete (test_preparation.TransactionTests.test_pending_does_not_complete) ... ok
+test_plan_copied_and_mutation_detected (test_preparation.TransactionTests.test_plan_copied_and_mutation_detected) ... ok
+test_success_waits_evidence_then_atomic_complete (test_preparation.TransactionTests.test_success_waits_evidence_then_atomic_complete) ... ok
+test_wrong_evidence_and_archive_failure_hold_lock (test_preparation.TransactionTests.test_wrong_evidence_and_archive_failure_hold_lock) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 0.011s
+
+OK

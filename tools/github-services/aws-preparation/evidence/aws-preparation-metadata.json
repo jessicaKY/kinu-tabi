@@ -1,0 +1,560 @@
+{
+  "observedAtUTC": "2026-11-11T20:40:57.745732+00:00",
+  "commandId": "63c597a1-f794-40e2-82af-d4380a18de3e",
+  "host": {
+    "backupProgramSha256": "75f830f5e0e2189d4479faf26b12d3b820685be36c3f650aef698767e81368da",
+    "backupService": [
+      "Result=success",
+      "ExecMainStartTimestamp=Wed 2026-11-11 18:32:59 UTC",
+      "ExecMainExitTimestamp=Wed 2026-11-11 18:33:04 UTC",
+      "ExecMainStatus=0"
+    ],
+    "backupTimer": [
+      "NextElapseUSecRealtime=Thu 2026-11-12 18:31:43 UTC",
+      "LastTriggerUSec=Wed 2026-11-11 18:32:59 UTC",
+      "ActiveState=active"
+    ],
+    "configFiles": {
+      "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml": "84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4",
+      "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml": "dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0",
+      "/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml": "e294812597d45782aa930b00368673d88bcea5afd3b85626dd5bf46cade1e29b",
+      "/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml": "28d7c7f91a675a42a71e7858bf975d7d5407500edece04bb065779f274767131",
+      "/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml": "c2c594c3d8eb7576a0fcee84962f5dbd85d5e5b9a1c38497c573349334200511",
+      "/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml": "dd0dc658ba5aec827b08baf7495245c9a26b87cf86ba7240481faf78b469aa21",
+      "/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml": "be3792b287da754b9b181ef116892d24ad096efed39fe0a3b49e14b197cb0d27",
+      "/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml": "abbdd45214f243db0edd69b476d4a803ade22abb92d37cb9cc147234576661c0",
+      "/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml": "85c5c61d68880c981f648e3fe11db2f3063305bceaf4ba30b9e628916836e012",
+      "/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml": "f48c5c8df5a2c2cfb4a33c9d0a9a4770f17b142098318f3a8c015ee8a3f0af40",
+      "/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml": "1d9c193f64910e104fc8e5dd3bfea75113797c172533b4d3cc885548bf52fa67",
+      "/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml": "672fabd5b6db4280800df203adf0bfdfed0903b62683af3c318d9c38c6ac2be8",
+      "/opt/kinu/runtime/tryon-gallery-20261024/release.yaml": "cf26da7264e937aee62cc4b09e773356e08ac8849f372b5bc174cd03a3fc5d8b"
+    },
+    "diskFreeBytes": 15022977024,
+    "mutations": false,
+    "observedAtUTC": "2026-11-11T20:39:16.663316+00:00",
+    "services": {
+      "api": {
+        "architecture": "arm64",
+        "command": [
+          "uvicorn",
+          "app.main:app",
+          "--host",
+          "0.0.0.0",
+          "--port",
+          "8000"
+        ],
+        "composeFiles": [
+          "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml",
+          "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml",
+          "/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml",
+          "/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml",
+          "/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml",
+          "/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml",
+          "/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml",
+          "/opt/kinu/runtime/tryon-gallery-20261024/release.yaml",
+          "/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml",
+          "/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml",
+          "/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml",
+          "/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml",
+          "/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml"
+        ],
+        "entrypoint": null,
+        "health": "healthy",
+        "image": "kinu-tabi-release:KT-20261027-rental-states-v1",
+        "imageEnvNames": [
+          "GPG_KEY",
+          "IMAGE_EDIT_ENABLED",
+          "PATH",
+          "PYTHONDONTWRITEBYTECODE",
+          "PYTHONUNBUFFERED",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION"
+        ],
+        "imageId": "sha256:000b657022961ca97d37f05065bd4798b3eafe9de91e24e90081e49c948f6d86",
+        "layers": [
+          "sha256:dca69811453d69d10b6c0345a5c49147162abe20a2f77802d66efc60667949ea",
+          "sha256:8cc4a854ef0c8479b56bcc56c702d23ffeafd3d23c44dc9c66f6abb2e7fd1129",
+          "sha256:ab24ed427f749483d23bd483bae80fd7bc2871ab738a922840aa025116f8335f",
+          "sha256:6c0a4b583bd97f7249f788d71aacb568e7c515ba29a4f5df5ed58f3750cc9146",
+          "sha256:d6247a42c3d761ce0a5987c8fc7ee3f386bffa2a67c80f4454495ec86497799a",
+          "sha256:9930a83991608b719d8d4faea7c0b31b0c1283a0db4ab30535e2fd152a5aac1f",
+          "sha256:0f79f617508d048d4cda0b323f3aa52c840c4fd955e1e26bf97135b392d38b43",
+          "sha256:09d1c08d7e5c6aa12d7490eef6b2d8fb61a590fefaf8f4857f55e6ea226e5d53",
+          "sha256:fbb40bdd37f71588c53a5573e11759b3e83c5ed92137dfd37c7d82e398dbf7bd",
+          "sha256:d98f1e991b2d2e012f7d30dfb3bd293ea5bb6254726479250d8459410a3be958",
+          "sha256:035b92a61ba7f01911c428447784ba69df43bbebe228e9bed3d6200cd8c47cf8",
+          "sha256:4bac61a5afe7e3ceeec692a57230aba8f372884024bccc9fe695bde21d3c6a18",
+          "sha256:c1dd3b081d5e0be6ae45a8ee5bfabdb9752d1a2dec784dce5bab19df530cdbb2",
+          "sha256:0c1ce8c92f3d08a54c01ca64b33f6fdca134f3801f1b7dabd19c78ac03eaa75d",
+          "sha256:66c364736e3892a2e9a952c84cfe7c39ba066f113f0eec55283df57e8587ceea",
+          "sha256:a586f5da922cfe419f82ba9904ed33f082194046d1af2ac49c6dd37d799df4d6",
+          "sha256:36d9ad35864a35bbf85bdf055e59c90ab7a92a9b444dd45a18f560217d1312a2",
+          "sha256:ecef3f0930174914b6daa9be3e410bed9a10b8a82c933e8cb9693cfa6f1f2f27",
+          "sha256:7da9260d5681d4b99aee282079c94e7108f049bec2bb37d4cf8113f32b56362c",
+          "sha256:2fbbf52ac4ab5ecac8caa7562a992e73fd3341e6147e515efffd4767a250679b",
+          "sha256:3d040dd4f71fcecfbfd2c11c9b87d5f86eb091b18389f5c4d68b23d3473590ca",
+          "sha256:a0485460ef1c31ff09654cb1e8c0ab31d79225a6cd08d658caf15e048c247e4e",
+          "sha256:0819b33259e18f67012dc49a187672e97cdbba95a99961b7a0003683c1665da9",
+          "sha256:e5663606e8b112c86e7e492b4162e83c20c8eac0333ceb5d60ff6426d7055ca0",
+          "sha256:35968b7e58a19dc1579b9edad4b074baed191d8b8cfc1e4f901e9654f3819e33",
+          "sha256:6c6347b0fb69d53f5ae9c00c77455d32a8e0724a33c9ff716f3a259571e68738",
+          "sha256:504c70a9b9bcd1616723ac9aba720ee3511dad21f8240173c2299af343dc7b29",
+          "sha256:0494f2967adadbd4ee0d7d538404541332a753c37553e71a2c14b7f64c0ba5d9",
+          "sha256:e023f13f51628fb0fd11c050ce003e23f32526e5470dd8c76ee046b709c3987f",
+          "sha256:5f524ebfb5133a9dcf69f379e812409f55bbc49cc87070be862047c54105a585",
+          "sha256:ceb64acc829aff40d3618c018e9bfd4786c7aed19961cc7f881151870805966a",
+          "sha256:d315613768f3274e253fad2f25c98d106af949394087a13c58f359b90cccefd3",
+          "sha256:7fc25a257ffd73478d64fb03e3f56a4add2ce04316c97b1d00593ceafee35d19",
+          "sha256:94941b460333a7c664089a969754dc0948dc573ba320a415b60aba1325faaf79",
+          "sha256:b8e476524ccecd6bc7afed7e5b99947f5870fb6ba6edfbd59d2e9eeef1943492",
+          "sha256:3968436c1e45d473041dddf3cb422debafc891b97702a3d65317099ee523701f",
+          "sha256:2e04f80108ef653c7f8e52b19591681ca2ecc92aaba080ffb9746f2393d06453",
+          "sha256:08c2335c4c82f7c143ab1a9de025de8e3a37b494c66aff268adaa8a7d51e8d1f",
+          "sha256:b853cb9e599f0207e3d9791b0e62056c203e9e7b8e7dc970dfec75d79ed60c67",
+          "sha256:34b468630f712bdb38d296873fa43c9528a0e3085ad1faa9d7d29ab3c8615bfb",
+          "sha256:82361c98c577f09d52da70d59686b7df5876ccb84b1c866a81e1dad232ccf23f",
+          "sha256:3c62538723cbc8a8b01e18d848fc438e89b470b19e039b6b8a0cefd3675624fe",
+          "sha256:b3840003be543bda9a80246c63d230bb6c26750a9bd9f27f869db26025641579",
+          "sha256:a3548f0c5bff544fbac70962da24c40ea024dca9834c8611d93826da6c694620",
+          "sha256:4e2fc94f2792d2b7d9a46713f8c6a89bad471f6525662c7884cb0effeace7ba9",
+          "sha256:7c9f575c45d327c54edf8a64be418f0f848c8bec59250c6dfe97991cd9ad22ee",
+          "sha256:23c7894921b9b3a18e28a3de0f69d1f9fe884e98471a1ff84d9e83e0b50caa37",
+          "sha256:a73e37f626dcbfd98ef724103ef7b4b65551eaa7c699b98445edd199a639fdf0",
+          "sha256:6ba450e36a6c4bbf0e12ea7799d88a8b9847b71485ebac9a0fe6a9d3414ecc48",
+          "sha256:12084af71fcbfc3d02ee7befd413ae1f6702a78d62d11c6dbe35839327279fc9",
+          "sha256:656dd2de7b9a4b5dea50c1c93f553a47aac487b9a7c58f8f27b554e89024529f"
+        ],
+        "mounts": [
+          {
+            "destination": "/app/data/retention",
+            "rw": true,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/retention",
+            "type": "bind"
+          },
+          {
+            "destination": "/app/data/try-on-private",
+            "rw": true,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/media",
+            "type": "bind"
+          },
+          {
+            "destination": "/app/data/try-on-assets",
+            "rw": false,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/try-on-assets",
+            "type": "bind"
+          }
+        ],
+        "os": "linux",
+        "repoDigests": [],
+        "running": true,
+        "size": 298325024
+      },
+      "hold-expiry": {
+        "architecture": "arm64",
+        "command": [
+          "python",
+          "-m",
+          "app.expire_holds",
+          "--loop"
+        ],
+        "composeFiles": [
+          "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml",
+          "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml"
+        ],
+        "entrypoint": null,
+        "health": null,
+        "image": "kinu-tabi-release:KT-20261023-mcp-business-v2",
+        "imageEnvNames": [
+          "GPG_KEY",
+          "PATH",
+          "PYTHONDONTWRITEBYTECODE",
+          "PYTHONUNBUFFERED",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION"
+        ],
+        "imageId": "sha256:fb3105e8e92b07f378022a72882660f09706c68e66ae31dbc58ba95b3e6b2ca1",
+        "layers": [
+          "sha256:dca69811453d69d10b6c0345a5c49147162abe20a2f77802d66efc60667949ea",
+          "sha256:8cc4a854ef0c8479b56bcc56c702d23ffeafd3d23c44dc9c66f6abb2e7fd1129",
+          "sha256:ab24ed427f749483d23bd483bae80fd7bc2871ab738a922840aa025116f8335f",
+          "sha256:6c0a4b583bd97f7249f788d71aacb568e7c515ba29a4f5df5ed58f3750cc9146",
+          "sha256:d6247a42c3d761ce0a5987c8fc7ee3f386bffa2a67c80f4454495ec86497799a",
+          "sha256:9930a83991608b719d8d4faea7c0b31b0c1283a0db4ab30535e2fd152a5aac1f",
+          "sha256:0f79f617508d048d4cda0b323f3aa52c840c4fd955e1e26bf97135b392d38b43",
+          "sha256:09d1c08d7e5c6aa12d7490eef6b2d8fb61a590fefaf8f4857f55e6ea226e5d53",
+          "sha256:fbb40bdd37f71588c53a5573e11759b3e83c5ed92137dfd37c7d82e398dbf7bd",
+          "sha256:d98f1e991b2d2e012f7d30dfb3bd293ea5bb6254726479250d8459410a3be958",
+          "sha256:035b92a61ba7f01911c428447784ba69df43bbebe228e9bed3d6200cd8c47cf8",
+          "sha256:4bac61a5afe7e3ceeec692a57230aba8f372884024bccc9fe695bde21d3c6a18",
+          "sha256:c1dd3b081d5e0be6ae45a8ee5bfabdb9752d1a2dec784dce5bab19df530cdbb2",
+          "sha256:0c1ce8c92f3d08a54c01ca64b33f6fdca134f3801f1b7dabd19c78ac03eaa75d"
+        ],
+        "mounts": [
+          {
+            "destination": "/app/data/retention",
+            "rw": true,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/retention",
+            "type": "bind"
+          },
+          {
+            "destination": "/app/data/try-on-private",
+            "rw": true,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/media",
+            "type": "bind"
+          }
+        ],
+        "os": "linux",
+        "repoDigests": [],
+        "running": true,
+        "size": 276286425
+      },
+      "lifecycle-worker": {
+        "architecture": "arm64",
+        "command": [
+          "python",
+          "-m",
+          "app.lifecycle_worker"
+        ],
+        "composeFiles": [
+          "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml",
+          "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml",
+          "/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml",
+          "/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml",
+          "/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml",
+          "/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml",
+          "/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml",
+          "/opt/kinu/runtime/tryon-gallery-20261024/release.yaml",
+          "/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml",
+          "/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml",
+          "/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml",
+          "/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml",
+          "/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml"
+        ],
+        "entrypoint": null,
+        "health": null,
+        "image": "kinu-tabi-release:KT-20261027-no-show-v1",
+        "imageEnvNames": [
+          "GPG_KEY",
+          "IMAGE_EDIT_ENABLED",
+          "PATH",
+          "PYTHONDONTWRITEBYTECODE",
+          "PYTHONUNBUFFERED",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION"
+        ],
+        "imageId": "sha256:5f64a4854bc9e1aa8a6b09ce9a0e003a0958adc0a0edcd18b483aa5c43e24745",
+        "layers": [
+          "sha256:dca69811453d69d10b6c0345a5c49147162abe20a2f77802d66efc60667949ea",
+          "sha256:8cc4a854ef0c8479b56bcc56c702d23ffeafd3d23c44dc9c66f6abb2e7fd1129",
+          "sha256:ab24ed427f749483d23bd483bae80fd7bc2871ab738a922840aa025116f8335f",
+          "sha256:6c0a4b583bd97f7249f788d71aacb568e7c515ba29a4f5df5ed58f3750cc9146",
+          "sha256:d6247a42c3d761ce0a5987c8fc7ee3f386bffa2a67c80f4454495ec86497799a",
+          "sha256:9930a83991608b719d8d4faea7c0b31b0c1283a0db4ab30535e2fd152a5aac1f",
+          "sha256:0f79f617508d048d4cda0b323f3aa52c840c4fd955e1e26bf97135b392d38b43",
+          "sha256:09d1c08d7e5c6aa12d7490eef6b2d8fb61a590fefaf8f4857f55e6ea226e5d53",
+          "sha256:fbb40bdd37f71588c53a5573e11759b3e83c5ed92137dfd37c7d82e398dbf7bd",
+          "sha256:d98f1e991b2d2e012f7d30dfb3bd293ea5bb6254726479250d8459410a3be958",
+          "sha256:035b92a61ba7f01911c428447784ba69df43bbebe228e9bed3d6200cd8c47cf8",
+          "sha256:4bac61a5afe7e3ceeec692a57230aba8f372884024bccc9fe695bde21d3c6a18",
+          "sha256:c1dd3b081d5e0be6ae45a8ee5bfabdb9752d1a2dec784dce5bab19df530cdbb2",
+          "sha256:0c1ce8c92f3d08a54c01ca64b33f6fdca134f3801f1b7dabd19c78ac03eaa75d",
+          "sha256:66c364736e3892a2e9a952c84cfe7c39ba066f113f0eec55283df57e8587ceea",
+          "sha256:a586f5da922cfe419f82ba9904ed33f082194046d1af2ac49c6dd37d799df4d6",
+          "sha256:36d9ad35864a35bbf85bdf055e59c90ab7a92a9b444dd45a18f560217d1312a2",
+          "sha256:ecef3f0930174914b6daa9be3e410bed9a10b8a82c933e8cb9693cfa6f1f2f27",
+          "sha256:7da9260d5681d4b99aee282079c94e7108f049bec2bb37d4cf8113f32b56362c",
+          "sha256:2fbbf52ac4ab5ecac8caa7562a992e73fd3341e6147e515efffd4767a250679b",
+          "sha256:3d040dd4f71fcecfbfd2c11c9b87d5f86eb091b18389f5c4d68b23d3473590ca",
+          "sha256:a0485460ef1c31ff09654cb1e8c0ab31d79225a6cd08d658caf15e048c247e4e",
+          "sha256:0819b33259e18f67012dc49a187672e97cdbba95a99961b7a0003683c1665da9",
+          "sha256:e5663606e8b112c86e7e492b4162e83c20c8eac0333ceb5d60ff6426d7055ca0",
+          "sha256:35968b7e58a19dc1579b9edad4b074baed191d8b8cfc1e4f901e9654f3819e33",
+          "sha256:6c6347b0fb69d53f5ae9c00c77455d32a8e0724a33c9ff716f3a259571e68738",
+          "sha256:504c70a9b9bcd1616723ac9aba720ee3511dad21f8240173c2299af343dc7b29",
+          "sha256:0494f2967adadbd4ee0d7d538404541332a753c37553e71a2c14b7f64c0ba5d9",
+          "sha256:e023f13f51628fb0fd11c050ce003e23f32526e5470dd8c76ee046b709c3987f",
+          "sha256:5f524ebfb5133a9dcf69f379e812409f55bbc49cc87070be862047c54105a585",
+          "sha256:ceb64acc829aff40d3618c018e9bfd4786c7aed19961cc7f881151870805966a",
+          "sha256:d315613768f3274e253fad2f25c98d106af949394087a13c58f359b90cccefd3",
+          "sha256:6ed7df4f5b46d82cf40315b5d4157c723e54f719dc618fc8567a2fc84e460b7d"
+        ],
+        "mounts": [
+          {
+            "destination": "/app/data/retention",
+            "rw": true,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/retention",
+            "type": "bind"
+          },
+          {
+            "destination": "/app/data/try-on-private",
+            "rw": true,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/media",
+            "type": "bind"
+          }
+        ],
+        "os": "linux",
+        "repoDigests": [],
+        "running": true,
+        "size": 290935061
+      },
+      "payment-reconcile": {
+        "architecture": "arm64",
+        "command": [
+          "python",
+          "-m",
+          "app.reconcile_payments"
+        ],
+        "composeFiles": [
+          "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml",
+          "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml"
+        ],
+        "entrypoint": null,
+        "health": null,
+        "image": "kinu-tabi-release:KT-20261024-same-day-v1",
+        "imageEnvNames": [
+          "GPG_KEY",
+          "IMAGE_EDIT_ENABLED",
+          "PATH",
+          "PYTHONDONTWRITEBYTECODE",
+          "PYTHONUNBUFFERED",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION"
+        ],
+        "imageId": "sha256:8d7a18231f9d1931e14c9baeb9c88ecce1e2b284c1ca01f173f2cb4455a33230",
+        "layers": [
+          "sha256:dca69811453d69d10b6c0345a5c49147162abe20a2f77802d66efc60667949ea",
+          "sha256:8cc4a854ef0c8479b56bcc56c702d23ffeafd3d23c44dc9c66f6abb2e7fd1129",
+          "sha256:ab24ed427f749483d23bd483bae80fd7bc2871ab738a922840aa025116f8335f",
+          "sha256:6c0a4b583bd97f7249f788d71aacb568e7c515ba29a4f5df5ed58f3750cc9146",
+          "sha256:d6247a42c3d761ce0a5987c8fc7ee3f386bffa2a67c80f4454495ec86497799a",
+          "sha256:9930a83991608b719d8d4faea7c0b31b0c1283a0db4ab30535e2fd152a5aac1f",
+          "sha256:0f79f617508d048d4cda0b323f3aa52c840c4fd955e1e26bf97135b392d38b43",
+          "sha256:09d1c08d7e5c6aa12d7490eef6b2d8fb61a590fefaf8f4857f55e6ea226e5d53",
+          "sha256:fbb40bdd37f71588c53a5573e11759b3e83c5ed92137dfd37c7d82e398dbf7bd",
+          "sha256:d98f1e991b2d2e012f7d30dfb3bd293ea5bb6254726479250d8459410a3be958",
+          "sha256:035b92a61ba7f01911c428447784ba69df43bbebe228e9bed3d6200cd8c47cf8",
+          "sha256:4bac61a5afe7e3ceeec692a57230aba8f372884024bccc9fe695bde21d3c6a18",
+          "sha256:c1dd3b081d5e0be6ae45a8ee5bfabdb9752d1a2dec784dce5bab19df530cdbb2",
+          "sha256:0c1ce8c92f3d08a54c01ca64b33f6fdca134f3801f1b7dabd19c78ac03eaa75d",
+          "sha256:66c364736e3892a2e9a952c84cfe7c39ba066f113f0eec55283df57e8587ceea",
+          "sha256:a586f5da922cfe419f82ba9904ed33f082194046d1af2ac49c6dd37d799df4d6",
+          "sha256:36d9ad35864a35bbf85bdf055e59c90ab7a92a9b444dd45a18f560217d1312a2",
+          "sha256:ecef3f0930174914b6daa9be3e410bed9a10b8a82c933e8cb9693cfa6f1f2f27",
+          "sha256:7da9260d5681d4b99aee282079c94e7108f049bec2bb37d4cf8113f32b56362c",
+          "sha256:2fbbf52ac4ab5ecac8caa7562a992e73fd3341e6147e515efffd4767a250679b",
+          "sha256:3d040dd4f71fcecfbfd2c11c9b87d5f86eb091b18389f5c4d68b23d3473590ca",
+          "sha256:a0485460ef1c31ff09654cb1e8c0ab31d79225a6cd08d658caf15e048c247e4e",
+          "sha256:0819b33259e18f67012dc49a187672e97cdbba95a99961b7a0003683c1665da9",
+          "sha256:e5663606e8b112c86e7e492b4162e83c20c8eac0333ceb5d60ff6426d7055ca0",
+          "sha256:35968b7e58a19dc1579b9edad4b074baed191d8b8cfc1e4f901e9654f3819e33",
+          "sha256:6c6347b0fb69d53f5ae9c00c77455d32a8e0724a33c9ff716f3a259571e68738",
+          "sha256:504c70a9b9bcd1616723ac9aba720ee3511dad21f8240173c2299af343dc7b29",
+          "sha256:0494f2967adadbd4ee0d7d538404541332a753c37553e71a2c14b7f64c0ba5d9",
+          "sha256:e023f13f51628fb0fd11c050ce003e23f32526e5470dd8c76ee046b709c3987f",
+          "sha256:5f524ebfb5133a9dcf69f379e812409f55bbc49cc87070be862047c54105a585",
+          "sha256:ceb64acc829aff40d3618c018e9bfd4786c7aed19961cc7f881151870805966a",
+          "sha256:d315613768f3274e253fad2f25c98d106af949394087a13c58f359b90cccefd3"
+        ],
+        "mounts": [
+          {
+            "destination": "/app/data/retention",
+            "rw": true,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/retention",
+            "type": "bind"
+          },
+          {
+            "destination": "/app/data/try-on-private",
+            "rw": true,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/media",
+            "type": "bind"
+          }
+        ],
+        "os": "linux",
+        "repoDigests": [],
+        "running": true,
+        "size": 290932890
+      },
+      "try-on-worker": {
+        "architecture": "arm64",
+        "command": [
+          "python",
+          "-m",
+          "app.try_on_worker"
+        ],
+        "composeFiles": [
+          "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml",
+          "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml",
+          "/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml",
+          "/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml",
+          "/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml",
+          "/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml",
+          "/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml"
+        ],
+        "entrypoint": null,
+        "health": null,
+        "image": "kinu-tabi-release:KT-20261024-scenes-worker-v1",
+        "imageEnvNames": [
+          "GPG_KEY",
+          "IMAGE_EDIT_ENABLED",
+          "PATH",
+          "PYTHONDONTWRITEBYTECODE",
+          "PYTHONUNBUFFERED",
+          "PYTHON_SHA256",
+          "PYTHON_VERSION"
+        ],
+        "imageId": "sha256:973ce7084baf10a83e61a5060dd12c3e8654aaed0ac590abb892423b699cc067",
+        "layers": [
+          "sha256:dca69811453d69d10b6c0345a5c49147162abe20a2f77802d66efc60667949ea",
+          "sha256:8cc4a854ef0c8479b56bcc56c702d23ffeafd3d23c44dc9c66f6abb2e7fd1129",
+          "sha256:ab24ed427f749483d23bd483bae80fd7bc2871ab738a922840aa025116f8335f",
+          "sha256:6c0a4b583bd97f7249f788d71aacb568e7c515ba29a4f5df5ed58f3750cc9146",
+          "sha256:d6247a42c3d761ce0a5987c8fc7ee3f386bffa2a67c80f4454495ec86497799a",
+          "sha256:9930a83991608b719d8d4faea7c0b31b0c1283a0db4ab30535e2fd152a5aac1f",
+          "sha256:0f79f617508d048d4cda0b323f3aa52c840c4fd955e1e26bf97135b392d38b43",
+          "sha256:09d1c08d7e5c6aa12d7490eef6b2d8fb61a590fefaf8f4857f55e6ea226e5d53",
+          "sha256:fbb40bdd37f71588c53a5573e11759b3e83c5ed92137dfd37c7d82e398dbf7bd",
+          "sha256:d98f1e991b2d2e012f7d30dfb3bd293ea5bb6254726479250d8459410a3be958",
+          "sha256:035b92a61ba7f01911c428447784ba69df43bbebe228e9bed3d6200cd8c47cf8",
+          "sha256:4bac61a5afe7e3ceeec692a57230aba8f372884024bccc9fe695bde21d3c6a18",
+          "sha256:c1dd3b081d5e0be6ae45a8ee5bfabdb9752d1a2dec784dce5bab19df530cdbb2",
+          "sha256:0c1ce8c92f3d08a54c01ca64b33f6fdca134f3801f1b7dabd19c78ac03eaa75d",
+          "sha256:66c364736e3892a2e9a952c84cfe7c39ba066f113f0eec55283df57e8587ceea",
+          "sha256:a586f5da922cfe419f82ba9904ed33f082194046d1af2ac49c6dd37d799df4d6",
+          "sha256:36d9ad35864a35bbf85bdf055e59c90ab7a92a9b444dd45a18f560217d1312a2",
+          "sha256:ecef3f0930174914b6daa9be3e410bed9a10b8a82c933e8cb9693cfa6f1f2f27",
+          "sha256:7da9260d5681d4b99aee282079c94e7108f049bec2bb37d4cf8113f32b56362c",
+          "sha256:2fbbf52ac4ab5ecac8caa7562a992e73fd3341e6147e515efffd4767a250679b",
+          "sha256:3d040dd4f71fcecfbfd2c11c9b87d5f86eb091b18389f5c4d68b23d3473590ca",
+          "sha256:34b468630f712bdb38d296873fa43c9528a0e3085ad1faa9d7d29ab3c8615bfb",
+          "sha256:82361c98c577f09d52da70d59686b7df5876ccb84b1c866a81e1dad232ccf23f"
+        ],
+        "mounts": [
+          {
+            "destination": "/app/data/try-on-private",
+            "rw": true,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/media",
+            "type": "bind"
+          },
+          {
+            "destination": "/app/data/try-on-assets",
+            "rw": false,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/try-on-assets",
+            "type": "bind"
+          },
+          {
+            "destination": "/app/google-wif.json",
+            "rw": false,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/google-wif.json",
+            "type": "bind"
+          },
+          {
+            "destination": "/app/data/retention",
+            "rw": true,
+            "source": "/opt/kinu/releases/KT-20261023-002-core-accepted/runtime/retention",
+            "type": "bind"
+          }
+        ],
+        "os": "linux",
+        "repoDigests": [],
+        "running": true,
+        "size": 297767395
+      }
+    }
+  },
+  "bucket": "kinu-tabi-test-artifacts-gbimmvhmq9yy",
+  "backupObjects": 24,
+  "backupBytes": 103248427,
+  "latestManifest": {
+    "key": "backups/kinu-test-20261111T183300Z.manifest.json",
+    "bytes": 571,
+    "lastModifiedUTC": "2026-11-11T18:33:05+00:00"
+  },
+  "manifest": {
+    "createdAtUTC": "2026-11-11T18:33:01.650792+00:00",
+    "retentionDays": 7,
+    "latestDeletionJournalsRequired": true,
+    "restoreOnlyToNewUnservedDatabaseAndMediaDirectory": true,
+    "files": {
+      "kinu-test-20261111T183300Z.dump": {
+        "bytes": 385129,
+        "sha256": "166ea5b72296070851c37bcbb8a4d177025fa13ea098519a613ca4a5b7d19db0"
+      },
+      "kinu-test-20261111T183300Z.media.tar.gz": {
+        "bytes": 12521016,
+        "sha256": "a96556e7692264ff8849cfdd71deba474d7c607d05245b4087448c0a3bb0fb7d"
+      }
+    }
+  },
+  "pairedObjects": [
+    {
+      "key": "backups/kinu-test-20261111T183300Z.dump",
+      "bytes": 385129,
+      "expectedBytes": 385129,
+      "expectedSha256": "166ea5b72296070851c37bcbb8a4d177025fa13ea098519a613ca4a5b7d19db0",
+      "serverSideEncryption": "AES256",
+      "lastModifiedUTC": "2026-11-11T18:33:03+00:00",
+      "versionId": null,
+      "contentDownloaded": false,
+      "sha256Verified": false
+    },
+    {
+      "key": "backups/kinu-test-20261111T183300Z.media.tar.gz",
+      "bytes": 12521016,
+      "expectedBytes": 12521016,
+      "expectedSha256": "a96556e7692264ff8849cfdd71deba474d7c607d05245b4087448c0a3bb0fb7d",
+      "serverSideEncryption": "AES256",
+      "lastModifiedUTC": "2026-11-11T18:33:03+00:00",
+      "versionId": null,
+      "contentDownloaded": false,
+      "sha256Verified": false
+    }
+  ],
+  "deletionJournalMetadata": [
+    {
+      "key": "deletion-journal/deletions.ndjson",
+      "bytes": 278,
+      "lastModifiedUTC": "2026-11-11T18:33:04+00:00"
+    },
+    {
+      "key": "deletion-journal/media-deletions.ndjson",
+      "bytes": 2684,
+      "lastModifiedUTC": "2026-11-11T18:33:04+00:00"
+    },
+    {
+      "key": "deletion-journal/step7-media/20261022195115/deletions.ndjson",
+      "bytes": 121,
+      "lastModifiedUTC": "2026-10-22T19:51:29+00:00"
+    },
+    {
+      "key": "deletion-journal/step7-media/20261022195115/media-deletions.ndjson",
+      "bytes": 251,
+      "lastModifiedUTC": "2026-10-22T19:51:29+00:00"
+    }
+  ],
+  "versioning": "NotEnabled",
+  "lifecycle": [
+    {
+      "Expiration": {
+        "Days": 14
+      },
+      "ID": "ExpireReleaseArchives",
+      "Filter": {
+        "Prefix": "releases/"
+      },
+      "Status": "Enabled"
+    },
+    {
+      "Expiration": {
+        "Days": 7
+      },
+      "ID": "ExpireBackups",
+      "Filter": {
+        "Prefix": "backups/"
+      },
+      "Status": "Enabled"
+    }
+  ],
+  "privateDataDownloaded": false,
+  "restorePerformed": false,
+  "newPaidResources": 0
+}
