@@ -103,5 +103,9 @@ class AwsServiceIO:
         need(isinstance(command_id,str) and re.fullmatch(COMMAND_ID,command_id),'Invalid SSM command ID')
         result=self.call('get-command-invocation',{'CommandId':command_id,'InstanceId':ssm_contract.INSTANCE,
             'PluginName':'publishApproved'})
+        # AWS returns the exact document ARN when SendCommand used that ARN.
+        # Normalize only our pinned account/region/document, never an arbitrary ARN.
+        if result.get('DocumentName')==ssm_contract.DOCUMENT_ARN:
+            result=dict(result,DocumentName=ssm_contract.DOCUMENT)
         ssm_contract.invocation_status(result,command_id)
         return result

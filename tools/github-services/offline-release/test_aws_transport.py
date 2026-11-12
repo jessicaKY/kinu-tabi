@@ -94,5 +94,21 @@ class AwsTransportTests(unittest.TestCase):
         run.return_value.stderr='An error occurred (AccessDeniedException)'
         with self.assertRaises(Stop):io.get_ssm('01234567-1234-1234-1234-123456789abc')
 
+    def test_real_document_arn_readback_preserves_success_and_failure(self):
+        from release_plan import Stop as ContractStop
+        io,_,_,_=self.fixture();cid='c7e27b91-d392-4c30-bffb-4b885ad70036'
+        for status,code,expected in [('Success',0,'success'),('Failed',1,'failed')]:
+            raw={'CommandId':cid,'InstanceId':ssm_contract.INSTANCE,'PluginName':'publishApproved',
+                 'DocumentName':ssm_contract.DOCUMENT_ARN,'Status':status,'ResponseCode':code}
+            io.call.return_value=raw
+            observed=io.get_ssm(cid)
+            self.assertEqual(ssm_contract.invocation_status(observed,cid)['status'],expected)
+            self.assertEqual(raw['DocumentName'],ssm_contract.DOCUMENT_ARN)
+        for document in (ssm_contract.DOCUMENT_ARN.replace('478815938270','000000000000'),
+                         ssm_contract.DOCUMENT_ARN.replace('ap-east-2','ap-east-1'),
+                         ssm_contract.DOCUMENT_ARN+'Other'):
+            io.call.return_value=dict(raw,DocumentName=document)
+            with self.assertRaises(ContractStop):io.get_ssm(cid)
+
 
 if __name__=='__main__':unittest.main()
