@@ -21,17 +21,34 @@ class BootstrapHostTests(unittest.TestCase):
         new['Config']['Env']+=['KINU_CD_FENCE_DIR=/run/kinu-cd','KINU_CD_IMAGE_ID=sha256:'+'a'*64]
         new['Config']['Labels']['com.docker.compose.config-hash']='new'
         new['Config']['Labels']['com.docker.compose.depends_on']=''
+        new['Config']['Labels']['org.kinu.cd.worker-overlay']='a'*64
         new['HostConfig']['Mounts']=[{'Type':'bind','Source':'/opt/kinu/cd/worker-fences/hold-expiry','Target':'/run/kinu-cd'}]
         new['Mounts']+=[{'Type':'bind','Source':'/opt/kinu/cd/worker-fences/hold-expiry','Destination':'/run/kinu-cd','RW':True}]
         self.assertEqual(normalized_configuration(original,'hold-expiry'),normalized_configuration(new,'hold-expiry'))
-        for field in ('secret','network','upload','restart'):
+        for field in ('secret','network','upload','restart','label'):
             bad=copy.deepcopy(new)
             if field=='secret':bad['Config']['Env'][1]='DATABASE_URL=changed'
             if field=='network':bad['HostConfig']['NetworkMode']='host'
             if field=='upload':bad['Mounts'][0]['Source']='/other'
             if field=='restart':bad['HostConfig']['RestartPolicy']['Name']='always'
+            if field=='label':bad['Config']['Labels']['app']='changed'
             self.assertNotEqual(digest(normalized_configuration(original,'hold-expiry')),
                                 digest(normalized_configuration(bad,'hold-expiry')))
+
+    def test_image_metadata_label_must_match_immutable_candidate(self):
+        import json
+        host=object.__new__(BootstrapHost);image='sha256:'+'a'*64
+        value={'Id':image,'Config':{'Labels':{'org.kinu.cd.worker-overlay':'b'*64}}}
+        host.command=Mock(return_value=json.dumps([value]).encode())
+        container={'Image':image,'Config':copy.deepcopy(value['Config'])}
+        host.verify_image_label(container,image)
+        for label in (None,'c'*64):
+            container['Config']['Labels']['org.kinu.cd.worker-overlay']=label
+            with self.assertRaisesRegex(Stop,'bookkeeping label'):
+                host.verify_image_label(container,image)
+        container['Config']=copy.deepcopy(value['Config']);container['Image']='sha256:'+'d'*64
+        with self.assertRaisesRegex(Stop,'bookkeeping label'):
+            host.verify_image_label(container,image)
 
     def test_compose_order_survives_canonical_json_roundtrip(self):
         import json,tempfile,hashlib

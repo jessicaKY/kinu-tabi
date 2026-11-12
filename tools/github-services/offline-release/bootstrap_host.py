@@ -41,7 +41,7 @@ def normalized_configuration(raw,role):
     c['Env']=sorted(e for e in c.get('Env',[]) if e.split('=',1)[0] not in ('KINU_CD_FENCE_DIR','KINU_CD_IMAGE_ID'))
     labels=c.get('Labels') or {}
     for key in ('com.docker.compose.config-hash','com.docker.compose.image','com.docker.compose.project.config_files',
-                'com.docker.compose.replace','com.docker.compose.depends_on'):
+                'com.docker.compose.replace','com.docker.compose.depends_on','org.kinu.cd.worker-overlay'):
         labels.pop(key,None)
     c['Labels']=labels
     directory=ROOT+'/worker-fences/'+role
@@ -265,6 +265,7 @@ print(json.dumps(result))
 
     def verify_paused_replacement(self,role,item,compiled,ticket):
         v=self.inspect(role);env=dict(x.split('=',1) for x in v['Config']['Env'])
+        self.verify_image_label(v,item['candidateImage'])
         mounts=[m for m in v['Mounts'] if m['Destination']=='/run/kinu-cd']
         chain=v['Config']['Labels']['com.docker.compose.project.config_files'].split(',')
         need(chain==item['composeOrder']+[ROOT+'/transactions/'+ticket+'/'+role+'.yaml'] and
@@ -277,6 +278,14 @@ print(json.dumps(result))
         state=FileFence(compiled['fenceDirectory'],role,item['candidateImage']).snapshot(ticket)
         return {'imageId':v['Image'],'pausedClaims':state['paused'],'activeWork':state['activeWork'],
             'uncertainWork':state['uncertainWork'],'configurationVerified':True}
+
+    def verify_image_label(self,container,image):
+        value=json.loads(self.command(['docker','image','inspect',image]))[0]
+        label=(value['Config'].get('Labels') or {}).get('org.kinu.cd.worker-overlay')
+        sha(label)
+        need(value['Id']==image and container['Image']==image and
+             (container['Config'].get('Labels') or {}).get('org.kinu.cd.worker-overlay')==label,
+             'Replacement image bookkeeping label differs from pinned image')
 
     def verify_api_unchanged(self,baseline):
         v=self.inspect('api')
