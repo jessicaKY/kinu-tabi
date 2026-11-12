@@ -7,6 +7,16 @@ import ssm_contract
 
 
 class AwsTransportTests(unittest.TestCase):
+    def test_platform_hash_is_distinct_from_semantic_review_hash(self):
+        import hashlib,json
+        from pathlib import Path
+        body=json.loads((Path(ssm_contract.__file__).parent/'ssm-runtime-document.json').read_text())
+        submitted=json.dumps(body,sort_keys=True).encode()
+        self.assertEqual(hashlib.sha256(submitted).hexdigest(),ssm_contract.RUNTIME_AWS_DOCUMENT_SHA)
+        request=ssm_contract.runtime_request_preview('a'*64,DOC_SHA)
+        self.assertEqual(request['DocumentHash'],'2143e4cdb8d24038545e48eef07aedb3a8e45308ff8d2dcd6e2b33a002969f76')
+        self.assertNotEqual(request['DocumentHash'],DOC_SHA)
+
     def fixture(self):
         request=ssm_contract.runtime_request_preview('a'*64,DOC_SHA)
         op={'service':'hold-expiry'}

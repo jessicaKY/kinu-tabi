@@ -36,9 +36,13 @@ DOCUMENT_BODY={
 
 # Runtime v2 changes only the execution time bound, never the fixed command.
 RUNTIME_DOCUMENT_SHA='61da3f11dea9fb7da82d16c52f0bc314fee3fa05c71d3e0abcd2ff8c130ec833'
+# AWS DescribeDocument v2 hashes the exact submitted UTF-8 text, whereas our
+# review digest above hashes canonical JSON with its trailing newline.
+RUNTIME_AWS_DOCUMENT_SHA='2143e4cdb8d24038545e48eef07aedb3a8e45308ff8d2dcd6e2b33a002969f76'
 
 def runtime_request_preview(ticket,document_hash):
     need(document_hash==RUNTIME_DOCUMENT_SHA,'Runtime document digest not approved')
     value=request_preview(ticket,document_hash)
     value['DocumentVersion']='2'
+    value['DocumentHash']=RUNTIME_AWS_DOCUMENT_SHA
     return value
