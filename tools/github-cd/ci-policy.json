@@ -3,21 +3,36 @@
   "purpose": "review-only",
   "repository": "jessicaKY/kinu-tabi",
   "repositoryId": 1410039264,
-  "baselineCommit": "868557cd0c63fd659dce318f413293cb6307dbe3",
+  "baselineCommit": "14c1cfa22b2a8b00017de484c0f2252845fd671c",
   "controlRoots": [
     ".github/",
     "tools/ci/"
   ],
   "controlFiles": {
+    ".github/workflows/aws-services-cd.yml": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d83fb6d2e293e8a157d41fde2e877a838bf4d81"
+    },
     ".github/workflows/ci.yml": {
       "mode": "100644",
       "type": "blob",
-      "sha": "8a32f76cc81a807b71dda2b6d65497a9f7873667"
+      "sha": "4b7fe70e03fa4a1594d52e12db6ca8feea836a71"
+    },
+    ".github/workflows/frontend-cd.yml": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e47bfc3975b11b4f219f314eefcd20dfa49e5487"
     },
     ".github/workflows/release-evidence.yml": {
       "mode": "100644",
       "type": "blob",
       "sha": "356a9e0d77992b50fddfa7af7a6f4ef232747077"
+    },
+    ".github/workflows/services-cd.yml": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e15ccb652b10503bf256a93962e8cc57c127c78f"
     },
     "tools/ci/changes.py": {
       "mode": "100644",
@@ -84,10 +99,15 @@
       "type": "blob",
       "sha": "5a43f65dc5d10af8a6d3d73f82b6f81b9b074603"
     },
-    ".github/workflows/frontend-cd.yml": {
+    "tools/ci/service_ci.py": {
       "mode": "100644",
       "type": "blob",
-      "sha": "e47bfc3975b11b4f219f314eefcd20dfa49e5487"
+      "sha": "2730bca432512a167cb19707b8d5a8ee3d9f6a27"
+    },
+    "tools/ci/tests/test_service_ci.py": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4da935eecfdcd64b2e3b3d26479a756255548fef"
     }
   }
 }

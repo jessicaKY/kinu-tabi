@@ -33,66 +33,110 @@ jobs:
         run: python3 tools/ci/changes.py
 
   ci-policy:
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      reuse_product: ${{ steps.service_cd.outputs.reuse_product }}
+      reuse_base: ${{ steps.service_cd.outputs.reuse_base }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
       - run: python -m unittest discover -s tools/ci/tests -v
+      - name: Check service CD tools and unchanged product evidence
+        id: service_cd
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/ci/service_ci.py
 
   frontend-ci:
-    needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    needs: [changes, ci-policy]
+    if: needs.changes.outputs.frontend == 'true' || needs.ci-policy.outputs.reuse_product == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: needs.ci-policy.outputs.reuse_product != 'true'
         with:
           node-version: '24'
       - run: python3 tools/ci/run_frontend.py
+        if: needs.ci-policy.outputs.reuse_product != 'true'
+
+      - name: Reuse verified unchanged frontend evidence
+        if: needs.ci-policy.outputs.reuse_product == 'true'
+        env:
+          VERIFIED_BASE: ${{ needs.ci-policy.outputs.reuse_base }}
+        run: python3 tools/ci/service_ci.py --product frontend --baseline "$VERIFIED_BASE"
 
   backend-ci:
-    needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    needs: [changes, ci-policy]
+    if: needs.changes.outputs.backend == 'true' || needs.ci-policy.outputs.reuse_product == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        if: needs.ci-policy.outputs.reuse_product != 'true'
         with:
           python-version: '3.13'
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4; loopback redirect fixture only
+        if: needs.ci-policy.outputs.reuse_product != 'true'
         with:
           node-version: '24'
       - run: python -m pip install --require-hashes -r tools/ci/requirements-backend.lock
+        if: needs.ci-policy.outputs.reuse_product != 'true'
       - run: python tools/ci/run_python.py backend --check-isolation
+        if: needs.ci-policy.outputs.reuse_product != 'true'
       - name: Check backend units and booking OpenAPI contract
+        if: needs.ci-policy.outputs.reuse_product != 'true'
         run: python tools/ci/run_python.py backend
 
+      - name: Reuse verified unchanged backend evidence
+        if: needs.ci-policy.outputs.reuse_product == 'true'
+        env:
+          VERIFIED_BASE: ${{ needs.ci-policy.outputs.reuse_base }}
+        run: python3 tools/ci/service_ci.py --product backend --baseline "$VERIFIED_BASE"
+
   mcp-ci:
-    needs: changes
-    if: needs.changes.outputs.mcp == 'true'
+    needs: [changes, ci-policy]
+    if: needs.changes.outputs.mcp == 'true' || needs.ci-policy.outputs.reuse_product == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        if: needs.ci-policy.outputs.reuse_product != 'true'
         with:
           python-version: '3.13'
       - run: python -m pip install --require-hashes -r tools/ci/requirements-mcp.lock
+        if: needs.ci-policy.outputs.reuse_product != 'true'
       - run: python tools/ci/run_python.py mcp --check-isolation
+        if: needs.ci-policy.outputs.reuse_product != 'true'
       - run: python tools/ci/run_python.py mcp
+        if: needs.ci-policy.outputs.reuse_product != 'true'
+
+      - name: Reuse verified unchanged mcp evidence
+        if: needs.ci-policy.outputs.reuse_product == 'true'
+        env:
+          VERIFIED_BASE: ${{ needs.ci-policy.outputs.reuse_base }}
+        run: python3 tools/ci/service_ci.py --product mcp --baseline "$VERIFIED_BASE"
 
   ci-gate:
     if: always()
@@ -102,6 +146,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Require every selected service and policy check
         env:
