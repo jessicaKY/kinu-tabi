@@ -32,7 +32,7 @@
     ".github/workflows/services-cd.yml": {
       "mode": "100644",
       "type": "blob",
-      "sha": "24cc36c2b64db85fa6979ee3a2b53b7340c2d339"
+      "sha": "b2a13283b965a7964d3ed30ebf851aefc5851f26"
     },
     "tools/ci/changes.py": {
       "mode": "100644",
