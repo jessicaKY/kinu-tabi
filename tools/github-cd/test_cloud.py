@@ -50,6 +50,9 @@ class Fake:
                     mainSha=request['sourceCommit'], ciPassed=True, fingerprint=self.fingerprint,
                     origin='https://kinu-tabi-test.vercel.app')
     def check_assets(self, origin, request, archive): self.asset_hook()
+    def archive_location(self, directory): return directory
+    def archive_release(self, run, candidate, directory):
+        return self.archive_ready(run, candidate)
     def archive_ready(self, run, candidate):
         if not self.archive: raise Stop('archive missing')
         return {'id': 123, 'digest': 'sha256:'+'a'*64}
@@ -57,9 +60,14 @@ class Fake:
         self.count += 1; self.current = deployment
         if self.timeout: raise TimeoutError('remote succeeded')
     def keep_manual_publication(self): self.auto = False
-    def check_four(self, request):
-        return dict(passed=self.four, sourceCommit=request['sourceCommit'], entries=[dict(origin=o,
-             buildFilesMatched=len(request['files']), looksRouteMatched=True, schema=request['schema']) for o in ORIGINS])
+    def check_four(self, request, aliases):
+        return dict(verificationVersion=2, passed=self.four, failures=[] if self.four else [['file','index.html']],
+             sourceCommit=request['sourceCommit'], entries=[
+             dict(origin=ORIGINS[0], mode='full-artifact', buildFilesMatched=len(request['files']),
+                  routesVerified=sorted(set(['/looks']+request['routes'])), apiHealthy=True, schema=request['schema']),
+             dict(origin=ORIGINS[1], mode='deployment-alias', deployment=aliases[DOMAINS[1]], deploymentMatched=True),
+             dict(origin=ORIGINS[2], mode='redirect-and-api', redirectVerified=True,
+                  redirectPath='/looks?cd-check=redirect', apiHealthy=True, schema=request['schema'])])
 
 
 class Transactions(unittest.TestCase):
@@ -155,7 +163,7 @@ class Transactions(unittest.TestCase):
     def test_free_quota_checks(self):
         validate_quota(quota(),1000)
         for changes in ({'storageUsedGB':7.1},{'transferUsedGB':79},{'githubComputeUsedUSD':9},
-                        {'githubStorageUsedGB':.3},{'noPaidOverage':False},{'checkedAt':1001},
+                        {'githubStorageUsedGB':.395},{'noPaidOverage':False},{'checkedAt':1001},
                         {'storageLimitGB':20},{'storageUsedGB':float('nan')}):
             with self.subTest(changes=changes),self.assertRaises(Stop):validate_quota(dict(quota(),**changes),1000)
 

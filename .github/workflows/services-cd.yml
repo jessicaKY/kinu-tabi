@@ -1,20 +1,33 @@
-name: 服務身分查核
+# Exact AWS-trusted name and GCP-trusted workflow path; no IAM expansion.
+name: KINU AWS service release
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: 這次只確認GitHub能取得短期身分
+        description: 服務發布操作
         required: true
         type: choice
-        options: [只查身分，不部署]
+        options: [準備整套發布, 執行已核准批次, 查核既有批次]
       confirm:
-        description: 我已確認本次GitHub額度，不部署、不切流量、不新增付費資源
+        description: 已核對本批固定版本、影響及免費額度；失敗保留鎖不重送
         required: true
         default: false
         type: boolean
+      ci_run:
+        description: 同一版本已成功的 Independent CI 編號（準備時填）
+        required: false
+        type: string
+      ticket:
+        description: 準備結果的固定批次指紋（執行或查核時填）
+        required: false
+        type: string
       quota:
-        description: 本次GitHub額度JSON，不含憑證
+        description: 一小時內讀回的 GitHub 運算額度 JSON
         required: true
+        type: string
+      capacity:
+        description: 一小時內讀回的容量及零超額預算 JSON（準備時填）
+        required: false
         type: string
 permissions:
   contents: read
@@ -22,10 +35,10 @@ concurrency:
   group: kinu-single-publication
   cancel-in-progress: false
 jobs:
-  identity:
+  publish:
     if: github.ref == 'refs/heads/main' && github.actor_id == '55948621' && github.triggering_actor == 'jessicaKY'
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 25
     permissions:
       contents: write
       id-token: write
@@ -33,12 +46,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: 檢查限定範圍與失敗保護
-        run: python3 -B -m unittest discover -s tools/github-services -p 'test_*.py' -v
-      - name: 取得短期身分並讀取現有服務
+      - name: 依同一共用鎖準備、執行或查核
         env:
           GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
           INPUT_ACTION: ${{ inputs.action }}
           INPUT_CONFIRM: ${{ inputs.confirm }}
+          INPUT_CI_RUN: ${{ inputs.ci_run }}
+          INPUT_TICKET: ${{ inputs.ticket }}
           INPUT_QUOTA: ${{ inputs.quota }}
-        run: python3 -B tools/github-services/identity_check.py
+          INPUT_CAPACITY: ${{ inputs.capacity }}
+        run: python3 -B tools/github-services/service_release.py

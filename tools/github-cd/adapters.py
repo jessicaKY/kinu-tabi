@@ -223,6 +223,108 @@ class Adapters:
             project = self.vercel('/v9/projects/' + PROJECT)
         need(project.get('autoAssignCustomDomains') is False, '自動上線尚未關閉，保留發布鎖')
 
+    def archive_location(self, unused_output):
+        # Large binaries never enter cd-output, including a failed upload run.
+        directory = self.state_dir / 'release-payload'
+        directory.mkdir(mode=0o700)
+        return directory
+
+    def release_api(self, tail, body=None, binary=None):
+        prefix = 'repos/' + github_ci.REPO + '/'
+        read = re.fullmatch(r'releases/(?:tags/cd-frontend-[1-9][0-9]*-1|assets/[1-9][0-9]*|[1-9][0-9]*/assets\?per_page=100)', tail)
+        create = tail == 'releases' and body is not None and binary is None
+        upload = re.fullmatch(r'releases/[1-9][0-9]*/assets\?name=frontend-[0-9a-f]{64}\.zip', tail) and binary is not None and body is None
+        need((read and body is None and binary is None) or create or upload, 'Release API outside archive scope')
+        headers = {'Authorization': 'Bearer ' + self.token('github-token'),
+                   'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}
+        data = canonical(body) if body is not None else binary
+        if upload: headers['Content-Type'] = 'application/zip'
+        return json.loads(request(('https://uploads.github.com/' if upload else 'https://api.github.com/') + prefix + tail,
+                                  headers, method='POST' if data is not None else 'GET', data=data))
+
+    def release_bytes(self, asset_id, maximum):
+        need(type(asset_id) is int and asset_id > 0 and 0 < maximum <= 200 * 1024**2, 'Invalid release asset')
+        url = 'https://api.github.com/repos/' + github_ci.REPO + '/releases/assets/' + str(asset_id)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), InspectRedirect(),
+                                            urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+        headers = {'Authorization': 'Bearer ' + self.token('github-token'), 'Accept': 'application/octet-stream'}
+        try:
+            try:
+                response = opener.open(urllib.request.Request(url, headers=headers), timeout=30)
+            except urllib.error.HTTPError as error:
+                try:
+                    need(error.code == 302, 'Archive download failed')
+                    location = error.headers.get('Location', '')
+                    parsed = urllib.parse.urlsplit(location)
+                    need(parsed.scheme == 'https' and parsed.hostname == 'release-assets.githubusercontent.com' and
+                         not parsed.username and not parsed.password and parsed.port in (None, 443) and not parsed.fragment,
+                         'Unapproved archive redirect')
+                finally:
+                    error.close()
+                # The signed destination receives no repository credential.
+                return request(location, limit=maximum)
+            with response:
+                data = response.read(maximum + 1)
+            need(len(data) <= maximum, 'Archive exceeds expected size')
+            return data
+        except (urllib.error.URLError, TimeoutError):
+            raise Stop('Archive download failed; signed URL omitted') from None
+
+    @staticmethod
+    def verify_release_zip(raw, candidate):
+        import io, zipfile
+        need(0 < len(raw) <= 200 * 1024**2, 'Archive size outside reservation')
+        with zipfile.ZipFile(io.BytesIO(raw)) as zipped:
+            names = zipped.namelist()
+            expected = {'manifest.json'} | {'files/' + p for p in candidate['files']}
+            need(len(names) == len(set(names)) and set(names) == expected, 'Archive member inventory differs')
+            manifest = zipped.getinfo('manifest.json')
+            need(manifest.file_size <= 2 * 1024**2 and zipped.read(manifest) == canonical(candidate), 'Archive source manifest differs')
+            for path, meta in candidate['files'].items():
+                entry = zipped.getinfo('files/' + path)
+                need(entry.file_size == meta['bytes'] and not entry.flag_bits & 1 and
+                     (entry.external_attr >> 16) & 0o170000 in (0, 0o100000), 'Archive entry type or size differs')
+                value = zipped.read(entry)
+                need(hashlib.sha256(value).hexdigest() == meta['sha256'], 'Archived file hash differs')
+        return True
+
+    def archive_release(self, run, candidate, directory):
+        import zipfile
+        need(run['attempt'] == 1 and type(run['id']) is int and run['id'] > 0, 'Archive run mismatch')
+        # The shared checking lock and deterministic tag are durable before POST.
+        tag = 'cd-frontend-' + str(run['id']) + '-1'
+        archive = self.state_dir / 'frontend.zip'
+        with zipfile.ZipFile(archive, 'x', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zipped:
+            zipped.writestr('manifest.json', canonical(candidate))
+            for path, meta in sorted(candidate['files'].items()):
+                source = Path(directory) / 'files' / path
+                need(source.is_file() and not source.is_symlink() and source.stat().st_size == meta['bytes'] and
+                     hashlib.sha256(source.read_bytes()).hexdigest() == meta['sha256'], 'Local archive source changed')
+                zipped.write(source, 'files/' + path)
+        raw = archive.read_bytes()
+        self.verify_release_zip(raw, candidate)
+        digest_value = 'sha256:' + hashlib.sha256(raw).hexdigest()
+        name = 'frontend-' + digest_value[7:] + '.zip'
+        repository = json.loads(request('https://api.github.com/repos/' + github_ci.REPO,
+            {'Authorization': 'Bearer ' + self.token('github-token'), 'Accept': 'application/vnd.github+json'}))
+        need(repository.get('private') is True and repository.get('id') == 1410039264 and
+             repository.get('full_name') == github_ci.REPO, 'Archive repository privacy or identity changed')
+        created = self.release_api('releases', body={'tag_name': tag, 'target_commitish': candidate['sourceCommit'],
+            'name': tag, 'body': 'Verified frontend archive; publishing this record does not promote website traffic.',
+            'draft': False, 'prerelease': True, 'make_latest': 'false'})
+        need(type(created.get('id')) is int and created['id'] > 0 and created.get('tag_name') == tag and
+             created.get('draft') is False and created.get('target_commitish') == candidate['sourceCommit'], 'Release creation response unclear')
+        asset = self.release_api('releases/' + str(created['id']) + '/assets?name=' + name, binary=raw)
+        need(asset.get('state') == 'uploaded' and asset.get('name') == name and asset.get('digest') == digest_value and
+             asset.get('size') == len(raw) and type(asset.get('id')) is int and asset['id'] > 0, 'Archive upload response unclear')
+        # Independent retrieval, with a full ZIP/file verification, is required.
+        downloaded = self.release_bytes(asset['id'], len(raw))
+        need(hashlib.sha256(downloaded).hexdigest() == digest_value[7:], 'Uploaded archive digest differs')
+        self.verify_release_zip(downloaded, candidate)
+        return {'backend': 'github-release', 'releaseId': created['id'], 'tag': tag, 'id': asset['id'],
+                'name': name, 'digest': digest_value, 'size_in_bytes': len(raw), 'expires_at': None,
+                'sourceCommit': candidate['sourceCommit'], 'manifestSha256': digest(candidate)}
+
     def archive_ready(self, run, candidate):
         prefix = 'repos/' + github_ci.REPO + '/actions/runs/' + str(run['id'])
         value = self.github(prefix)
@@ -231,41 +333,77 @@ class Adapters:
              value.get('head_sha') == candidate['sourceCommit'] and value.get('run_attempt') == 1 and
              (value.get('repository') or {}).get('full_name') == github_ci.REPO,
              '準備工作尚未成功完成，不能上線')
-        listing = self.github(prefix + '/artifacts?per_page=100')
-        expected = 'frontend-release-' + str(run['id']) + '-1'
-        items = listing.get('artifacts', [])
-        need(listing.get('total_count') == len(items) and len(items) == 1, '封存檔案不完整')
+        tag = 'cd-frontend-' + str(run['id']) + '-1'
+        release = self.release_api('releases/tags/' + tag)
+        need(release.get('tag_name') == tag and release.get('draft') is False and
+             release.get('target_commitish') == candidate['sourceCommit'], 'Release source differs')
+        items = self.release_api('releases/' + str(release['id']) + '/assets?per_page=100')
+        need(len(items) == 1, 'Release archive missing or ambiguous')
         item = items[0]
-        need(item.get('name') == expected and item.get('expired') is False and
-             0 < item.get('size_in_bytes', 0) < 200 * 1024 * 1024 and
-             re.fullmatch(r'sha256:[0-9a-f]{64}', item.get('digest', '')), '封存檔案尚未保存或已失效')
-        return {k: item[k] for k in ('id', 'name', 'digest', 'size_in_bytes', 'expires_at')}
+        need(item.get('state') == 'uploaded' and re.fullmatch(r'frontend-[0-9a-f]{64}\.zip', item.get('name', '')) and
+             item.get('digest') == 'sha256:' + item['name'][9:-4] and
+             0 < item.get('size', 0) <= 200 * 1024**2, 'Release archive metadata differs')
+        return {'backend': 'github-release', 'releaseId': release['id'], 'tag': tag, 'id': item['id'],
+                'name': item['name'], 'digest': item['digest'], 'size_in_bytes': item['size'], 'expires_at': None,
+                'sourceCommit': candidate['sourceCommit'], 'manifestSha256': digest(candidate)}
 
-    def check_four(self, candidate):
-        # All entries use one bounded pool; redirects are explicitly checked below.
-        tasks = [(origin, path, meta) for origin in ORIGINS for path, meta in candidate['files'].items()]
+    def check_redirect(self):
+        # Check a single representative redirect without following or downloading
+        # the canonical frontend again. Keep TLS verification and the query string.
+        path = '/looks?cd-check=redirect'
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), InspectRedirect(),
+                                            urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+        try:
+            with opener.open('https://43.213.13.28' + path, timeout=30):
+                raise Stop('Expected canonical redirect')
+        except urllib.error.HTTPError as exc:
+            try:
+                need(exc.code == 307 and exc.headers.get('Location') == 'https://' + DOMAINS[0] + path,
+                     'Redirect target/status mismatch')
+            finally:
+                exc.close()
+
+    def check_four(self, candidate, aliases):
+        # Full artifact verification belongs to the canonical origin only.
+        # Aliases were read from authenticated Vercel APIs by CloudPublisher.live;
+        # the controller reads them again after these checks before completing.
+        canonical_origin, alias_origin, aws_origin = ORIGINS
         routes = sorted(set(['/looks'] + candidate['routes']))
-        tasks += [(origin, route.lstrip('/'), candidate['files']['index.html']) for origin in ORIGINS for route in routes]
-        tasks += [(origin, 'api/health', None) for origin in ORIGINS]
+        tasks = [('file', path, meta) for path, meta in candidate['files'].items()]
+        tasks += [('route', route.lstrip('/'), candidate['files']['index.html']) for route in routes]
+        tasks += [('health', canonical_origin, None), ('health', aws_origin, None), ('redirect', aws_origin, None)]
         failures = []
-        def check(origin, path, meta):
-            data = self.asset(origin, path, meta['bytes'] if meta else 65536)
-            if meta:
-                need(len(data) == meta['bytes'] and hashlib.sha256(data).hexdigest() == meta['sha256'], 'File/route mismatch')
-            else:
-                health = json.loads(data)
+        alias_ok = aliases == {domain: candidate['deployment'] for domain in DOMAINS}
+        if not alias_ok:
+            failures.append(('alias', alias_origin))
+        def check(kind, path, meta):
+            if kind == 'redirect':
+                self.check_redirect()
+            elif kind == 'health':
+                health = json.loads(self.asset(path, 'api/health', 65536))
                 body = health.get('data', health)
-                need(body.get('schemaVersion') == candidate['schema'] and body.get('database') == 'connected', 'API health mismatch')
+                need(body.get('schemaVersion') == candidate['schema'] and body.get('database') == 'connected',
+                     'API health mismatch')
+            else:
+                data = self.asset(canonical_origin, path, meta['bytes'])
+                need(len(data) == meta['bytes'] and hashlib.sha256(data).hexdigest() == meta['sha256'],
+                     'File/route mismatch')
         with ThreadPoolExecutor(max_workers=8) as pool:
-            futures = {pool.submit(check, *t): t[:2] for t in tasks}
+            futures = {pool.submit(check, *task): task[:2] for task in tasks}
             for future in as_completed(futures):
                 try:
                     future.result()
                 except Exception:
                     failures.append(futures[future])
-        return {'sourceCommit': candidate['sourceCommit'], 'passed': not failures,
-                'failures': failures, 'entries': [
-                    {'origin': origin, 'buildFilesMatched': sum((origin, p) not in failures for p in candidate['files']),
-                     'looksRouteMatched': (origin, 'looks') not in failures,
-                     'schema': candidate['schema'] if (origin, 'api/health') not in failures else None}
-                    for origin in ORIGINS]}
+        return {'verificationVersion': 2, 'sourceCommit': candidate['sourceCommit'], 'passed': not failures,
+                'failures': sorted(failures), 'entries': [
+                    {'origin': canonical_origin, 'mode': 'full-artifact',
+                     'buildFilesMatched': sum(('file', p) not in failures for p in candidate['files']),
+                     'routesVerified': [r for r in routes if ('route', r.lstrip('/')) not in failures],
+                     'apiHealthy': ('health', canonical_origin) not in failures, 'schema': candidate['schema']},
+                    {'origin': alias_origin, 'mode': 'deployment-alias', 'deployment': aliases.get(DOMAINS[1]),
+                     'deploymentMatched': alias_ok},
+                    {'origin': aws_origin, 'mode': 'redirect-and-api',
+                     'redirectVerified': ('redirect', aws_origin) not in failures,
+                     'redirectPath': '/looks?cd-check=redirect',
+                     'apiHealthy': ('health', aws_origin) not in failures, 'schema': candidate['schema']}]}

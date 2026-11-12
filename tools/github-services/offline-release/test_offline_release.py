@@ -38,6 +38,28 @@ def mcp_fixture():
 
 
 class MCPTests(unittest.TestCase):
+    def test_real_protojson_omits_false_and_zero(self):
+        plan, before, _, _, _ = mcp_fixture()
+        before.pop('reconciling')
+        plan['baselineSha256'] = digest(before)
+        mcp.compile_candidate(plan, before, 150)
+        _, _, compiled, staged, probe = mcp_fixture()
+        staged.pop('reconciling')
+        for field in ('traffic', 'trafficStatuses'):
+            staged[field][1].pop('percent')
+            staged[field].reverse()
+        staged['lastModifier'] = 'publisher@example.invalid'
+        staged['urls'] = ['https://candidate.example.invalid']
+        self.assertEqual(mcp.promote_preview(compiled, staged, probe, 210)['query']['updateMask'], 'traffic')
+        staged['trafficStatuses'][0]['percent'] = 1
+        with self.assertRaises(Stop): mcp.promote_preview(compiled, staged, probe, 210)
+
+    def test_protojson_does_not_hide_config_changes_or_null_reconciling(self):
+        for field, value in [('reconciling', None), ('sshEnabled', True), ('invokerIamDisabled', True)]:
+            _, _, compiled, staged, probe = mcp_fixture()
+            staged[field] = value
+            with self.assertRaises(Stop): mcp.promote_preview(compiled, staged, probe, 210)
+
     def test_stage_preserves_runtime_and_pins_old_traffic(self):
         plan, before, c, _, _ = mcp_fixture()
         request = c['stageRequest']; new = request['body']

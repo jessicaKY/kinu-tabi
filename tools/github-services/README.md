@@ -1,29 +1,26 @@
-# 服務身分查核（第四步的一部分）
+# 固定版本的服務發布
 
-這份流程只確認 GitHub 能取得 Google 短期身分，並讀取現有 MCP 版本與映像庫。沒有部署、切流量、上傳映像、建立付費資源的操作。GCP-CD-01 已於 2026-11-12 設定並逐項讀回；不代表完整後端 CD 已完成。
+此版本把同一個 GitHub 共用發布鎖接到 AWS 固定 SSM 命令與 Google Cloud Run。上線狀態以 `cd/state:release-state/frontend.json` 及該批 `service-records` 為準；程式存在、離線測試通過或 CI 綠燈，均不代表已部署成功。
 
-目前保存於不部署的 `cd/services-identity-20261112` 候選分支，尚未放到 main，也沒有執行 GitHub 身分交換。因 main 推送會觸發 Vercel 建置，本次「不要部署」期間不推 main。啟用時須先審閱 controller 改動、通過同一 SHA 的既有 CI、查額度，再持共同鎖按既有 main 快轉規則整合；不能走一般產品更新來繞過 controller 審查。
+本批順序固定：四個 worker 首次安裝停止接新工作機制 → MCP 建立 0% 流量候選並查健康 → 同一 MCP 成品切流量 → worker 恢復 → 一次精簡入口驗收 → 原子保存紀錄並釋放鎖。API 與前端業務程式未改，沿用目前成品；只做必要版本及健康查核。這是固定版本的首次接管，不是可填任意腳本或映像的發布工具。
 
-## 之後怎麼查
+## 操作
 
-1. 合法啟用後，先由操作者執行 `ops/cicd-plan/compute_monitor.py --before-actions`，未知就停。這個檔案在協調工作區，不在此 Git 分支。
-2. GitHub Actions →「服務身分查核」→ Run workflow，選 main。「只查身分，不部署」是唯一操作。
-3. 輸入這次的額度 JSON：`checkedAt` 為實際觀測 Unix 秒數、`computeUsedUSD` 為當期用量、`computeLimitUSD` 為已確認的 12、`noPaidOverage` 為 true。不能複用舊觀測，程式拒絕超過一小時或接近 80% 的資料。這是操作查核，不宣稱能防管理員輸入錯誤數字。
-4. 本人勾選並按 Run workflow。成功結果保存在同一 `cd/state:release-state/frontend.json` 的 `serviceIdentityChecks`；只記必要結果，無憑證或完整環境內容，不另建 Actions 成品。
+1. 本批所有控制檔經審查、同一 SHA 通過一次 Independent CI，才可快轉 main。主機安裝證據、前後版映像封存與隔離載入證據必須已存在。映像上傳與主機安裝由另行核准的固定準備批次完成，不由未審查輸入觸發。
+2. Actions → `KINU AWS service release` → `準備整套發布`。輸入同 SHA 的 CI 編號、實際查得的一小時內額度與容量。此步只核對與保存計畫，不交換雲端身分或部署。成功輸出 `ticket`，有效一小時。
+3. 本人核對本批版本與影響後，選 `執行已核准批次`、填同一 `ticket` 與新鮮額度、勾選確認並送出一次。只有 main、指定擁有者、手動事件及第一次執行能通過。
+4. 成功必須看到 `completed: true`、`verificationVersion: 2`、同一 ticket 的保存紀錄與 `active: null`。`humanAcceptanceConfirmed: false` 表示工具完成，不能代替本人驗收。
 
-短期 token 只留記憶體，要求 600 秒。只讀指定 Cloud Run 與 Artifact Registry metadata，沒有列 secret／讀環境變數值。Google IAM 信任仍限制 owner ID、repository ID、main、指定 workflow、手動事件與本人 actor ID；沿用 GitHub Free 的限制，這不是管理員無法修改的強制審批。
+額度欄位來自操作者實際讀回，不宣稱是平台強制消費上限。AWS/GCP 身分短期保留於記憶體；GitHub 記錄不包含憑證、完整環境設定、會員資料或照片。
 
-## 失敗怎麼處理
+## 驗收與失敗
 
-查核與前端共用 `kinu-single-publication` concurrency、同一個 `cd/state` 條件寫入鎖。不另開發布鎖。任何讀取失敗、版本差異或寫入回應不明都停止並保留鎖；不能直接重跑／強制解除。由協調者先查同一 run 結果及遠端狀態，確認該鎖為 `service-identity-check`、本流程僅執行讀取、沒有其他持有者或後續寫入，再依共用恢復規則處理。此候選未提供任意解鎖功能。
+正式官網完整核對固定前端檔案、`/looks` 與 API；Vercel 備用網址只核對認證平台別名同部署；AWS 僅一筆保留路徑與參數的 307 及直接 API 健康；5173 固定轉址沿用既有證據。備用網址不宣稱 HTTP/TLS 本次實測，單筆轉址不代表所有路由。未改預約、付款、退款及 AI 功能不重測。
 
-本地測試會注入假資料，不會接觸雲端：`python3 -B -m unittest discover -s tools/github-services -p 'test_*.py' -v`。它們覆蓋身分、額度、共用鎖、讀取失敗、版本／流量變動及憑證錯誤不輸出。不是 GitHub 真實交換成功證據。
+SSM 每個固定命令上限 900 秒，整個 Actions 工作上限 25 分鐘。首次 worker 替換期間四個背景角色暫停，工作可能延後；不承諾零中斷。只有已確認原程序完全沒變、且尚未開始替換的前置檢查失敗，才可解除本批剛加上的凍結。開始替換後失敗不自動恢復或重送，保留共同鎖與主機交易紀錄，先釐清外部付款／生成／寄信結果。
 
-## 第四步仍缺
+已知操作可選 `查核既有批次`，只查原操作編號，不再送部署。期限過後或 recoveryRequired 時僅讀結果，不清鎖。遺失 SendCommand 回應、未知工作結果及部分替換，均需審查實際狀態後另擬恢復；未提供自動資料庫還原、強制解鎖或自動程式回滾。
 
-- GitHub 真實短期身分交換與讀取驗收（目前禁止部署，未整合 main）。
-- MCP 發布／失敗處理與回復流程，以及新映像的交付方式。現有 registry 權限只有 reader，不能上傳新映像。
-- AWS 限定發布身分、固定 SSM document／主機執行器及映像離機復原。目前都沒有套用；AWS 權限須另列具體範圍核准。
-- 首次服務發布與入口必要驗收，須等使用者允許部署，再選具體版本。未重跑付款、AI 或其他未改業務功能。
+## 後續服務版本
 
-官方介面依據（2026-11-12查閱）：[STS](https://docs.cloud.google.com/iam/docs/reference/sts/rest/v1/TopLevel/token)、[短期權杖](https://docs.cloud.google.com/iam/docs/reference/credentials/rest/v1/projects.serviceAccounts/generateAccessToken)、[Cloud Run 讀取](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.services/get)。Cloud Run v2 回傳格式另用現有管理登入實際唯讀核對；這不算 publisher 身分測試。
+後續改動仍須產出新的固定服務清單、來源、成品與相容性計畫。首次安裝計畫不能對已裝 fence 的 worker 重跑；既有 `aws-preparation/host_executor.py` 是保留的 image-only 準備實作，仍未啟用，不能拿來繞過共用鎖或當成常態 API 發布已驗收。API 本批未改，不為展示而重新部署。需要 API 來源端維護或另一種 worker 更新時，須先備妥對應的安全更新計畫與實際接線，再執行該次版本，不得宣稱本批涵蓋所有未來更新。

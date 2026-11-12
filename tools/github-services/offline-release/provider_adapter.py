@@ -27,6 +27,11 @@ class ProviderDriver:
 
     def prepare(self, op, now, batch_ticket):
         ctx = self.context(op)
+        if op['service']=='worker-group':
+            import worker_request
+            acceptance=self.io.bootstrap_acceptance(op,ctx,now) if op['kind']=='resume' else None
+            self._host_context=worker_request.context(op,ctx['bootstrapPlan'],batch_ticket,acceptance,now)
+            return worker_request.request(self._host_context)
         if op['service'] == 'mcp':
             c = ctx['compiled']
             need(op['candidate'] == {'image': c['candidateImage'], 'revision': c['candidateRevision']} and
@@ -36,8 +41,9 @@ class ProviderDriver:
             if op['kind'] == 'stage':
                 need(digest(current) == ctx['plan']['baselineSha256'], 'MCP正式基準已變')
                 checked = mcp_plan.compile_candidate(ctx['plan'], current, now)
-                need(checked == c, 'MCP候選內容已變')
-                return c['stageRequest']
+                summary={k:v for k,v in checked.items() if k not in ('stageRequest','stageRequestSha256')}
+                need(checked == c or summary == c, 'MCP候選內容已變')
+                return checked['stageRequest']
             probe = self.io.probe_mcp(c, now)
             return mcp_plan.promote_preview(c, current, probe, now)
         current = self.io.observe_host(op['service'])
@@ -51,6 +57,13 @@ class ProviderDriver:
              current['sharedLockTicketVerified'] == batch_ticket and
              current['approvedBundleTicket'] == compiled['ticket'], '主機執行器／文件／共用鎖未核對')
         return ssm_contract.request_preview(compiled['ticket'], ctx['documentSha256'])
+
+    def host_context(self,op,request,batch_ticket):
+        import worker_request
+        value=self._host_context
+        need(value['operationId']==op['id'] and value['batchTicket']==batch_ticket and
+             worker_request.request(value)==request,'Worker request context changed')
+        return value
 
     def send(self, op, request):
         self.context(op)
@@ -75,14 +88,32 @@ class ProviderDriver:
 
     def acceptance(self, op, result_id, ticket, now):
         ctx = self.context(op)
-        if op['service'] == 'mcp':
+        if op['service']=='worker-group':
+            import json,worker_request
+            invocation=self.io.get_ssm(result_id)
+            need(ssm_contract.invocation_status(invocation,result_id)['status']=='success','Worker host command not complete')
+            raw=invocation.get('StandardOutputContent','')
+            need(isinstance(raw,str) and len(raw)<=20000,'Worker output missing or too large')
+            result=json.loads(raw)
+            value=self.io.worker_context(ticket,op['id'])
+            need(result['requestTicket']==digest(value) and result['ticket']==digest(ctx['bootstrapPlan']) and
+                 result['kind']==op['kind'] and set(result['services'])==set(op['candidate']['images']),
+                 'Worker host receipt identity mismatch')
+            for role,image in op['candidate']['images'].items():
+                r=result['services'][role]
+                need(r['imageId']==image and r['uncertainWork']==0,'Worker result version or outcome mismatch')
+                if op['kind']=='bootstrap':
+                    need(r['pausedClaims'] is True and r['activeWork']==0 and r['configurationVerified'] is True,
+                         'Candidate worker is not safely staged')
+                else:need(r['pausedClaims'] is False and r['running'] is True,'Worker not resumed')
+        elif op['service'] == 'mcp':
             current, c = self.io.observe_mcp(), ctx['compiled']
             if op['kind'] == 'promote':
                 mcp_plan.verify_promoted(c, current)
             else:
                 mcp_plan.verify_candidate(c, current)
-                need(current['traffic'] == c['stagedTraffic'] and
-                     mcp_plan.observed_traffic(current) == c['stagedTraffic'], '候選建立時流量意外改變')
+                need(mcp_plan.traffic_rows(current['traffic']) == mcp_plan.traffic_rows(c['stagedTraffic']) and
+                     mcp_plan.observed_traffic(current) == mcp_plan.traffic_rows(c['stagedTraffic']), '候選建立時流量意外改變')
         else:
             current = self.io.observe_host(op['service'])
             c = release_plan.compile_plan(ctx['plan'], ctx['baseline'], ctx['plan']['createdAt'])

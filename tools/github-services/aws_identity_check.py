@@ -18,9 +18,9 @@ ACCOUNT = '478815938270'
 REGION = 'ap-east-2'
 ROLE = 'kinu-github-services-publisher'
 DOCUMENT = 'KinuPublishApprovedService'
-DOC_SHA = '0a00364abf30400e2dbb2838a067c0100e7b3a5cb85a5895b94bc4fbceb83398'
+DOC_SHA = '61da3f11dea9fb7da82d16c52f0bc314fee3fa05c71d3e0abcd2ff8c130ec833'
 WORKFLOW = 'KINU AWS service release'
-WORKFLOW_REF = shared.REPO + '/.github/workflows/aws-services-cd.yml@refs/heads/main'
+WORKFLOW_REF = shared.REPO + '/.github/workflows/services-cd.yml@refs/heads/main'
 SUBJECT = 'repo:jessicaKY@55948621/kinu-tabi@1410039264:ref:refs/heads/main'
 need = shared.need
 
@@ -58,14 +58,17 @@ def token_claims(token, now):
     # This local decode is only a scope guard; AWS STS verifies the signature.
 
 class AwsReader:
-    def __init__(self, env, send=shared.request, run=subprocess.run, json_handle=memory_json_handle):
+    def __init__(self, env, send=shared.request, run=subprocess.run, json_handle=memory_json_handle, *, clock=time.time):
         self.env, self.send, self.run, self.json_handle = env, send, run, json_handle
+        self.clock = clock
+        self.stage = 'not-started'
+        self.verified_credentials = None
 
     def cli(self, service, operation, body, credentials=None):
         need((service,operation) in {('sts','assume-role-with-web-identity'),
              ('sts','get-caller-identity'),('ssm','get-document')}, 'AWS操作不在唯讀範圍')
         if operation == 'get-document':
-            need(body == {'Name':DOCUMENT,'DocumentVersion':'1','DocumentFormat':'JSON'}, '只讀固定文件')
+            need(body == {'Name':DOCUMENT,'DocumentVersion':'2','DocumentFormat':'JSON'}, '只讀固定文件')
         elif operation == 'get-caller-identity':
             need(body == {}, '身分查詢參數不符')
         else:
@@ -94,6 +97,8 @@ class AwsReader:
         return json.loads(p.stdout)
 
     def observe(self, run, now):
+        self.verified_credentials = None
+        self.stage = 'token-url'
         parts = urlsplit(self.env.get('ACTIONS_ID_TOKEN_REQUEST_URL',''))
         need(parts.scheme == 'https' and parts.hostname and
              parts.hostname.endswith('.actions.githubusercontent.com') and
@@ -101,22 +106,32 @@ class AwsReader:
              'GitHub OIDC網址不符')
         query = [(k,v) for k,v in parse_qsl(parts.query) if k != 'audience']
         url = urlunsplit(parts._replace(query=urlencode(query+[('audience','sts.amazonaws.com')])))
+        self.stage = 'token-request'
         oidc = json.loads(self.send(url, {'Authorization':'Bearer '+self.env['ACTIONS_ID_TOKEN_REQUEST_TOKEN']},limit=128000))['value']
-        token_claims(oidc, now)
+        self.stage = 'token-claims'
+        # The token is minted after acquiring the GitHub lock and requesting it.
+        # Validate against the current clock, not the earlier workflow-start time.
+        token_claims(oidc, int(self.clock()))
         session = 'kinu-identity-'+str(run['id'])
+        self.stage = 'sts-exchange'
         assumed = self.cli('sts','assume-role-with-web-identity', {
             'RoleArn':f'arn:aws:iam::{ACCOUNT}:role/{ROLE}', 'RoleSessionName':session,
             'WebIdentityToken':oidc,'DurationSeconds':900})
         expected = f'arn:aws:sts::{ACCOUNT}:assumed-role/{ROLE}/{session}'
         need(assumed['AssumedRoleUser']['Arn'] == expected, '取得角色不符')
         credentials = assumed['Credentials']
+        self.stage = 'caller-readback'
         caller = self.cli('sts','get-caller-identity',{},credentials)
         need(caller['Account'] == ACCOUNT and caller['Arn'] == expected, 'AWS帳戶或身分不符')
-        doc = self.cli('ssm','get-document',{'Name':DOCUMENT,'DocumentVersion':'1','DocumentFormat':'JSON'},credentials)
+        self.stage = 'document-readback'
+        doc = self.cli('ssm','get-document',{'Name':DOCUMENT,'DocumentVersion':'2','DocumentFormat':'JSON'},credentials)
         actual = hashlib.sha256(shared.canonical(json.loads(doc['Content']))).hexdigest()
-        need(doc['Name'] == DOCUMENT and doc['DocumentVersion'] == '1' and doc['DocumentType'] == 'Command'
+        need(doc['Name'] == DOCUMENT and doc['DocumentVersion'] == '2' and doc['DocumentType'] == 'Command'
              and doc['Status'] == 'Active' and actual == DOC_SHA
              and doc.get('AttachmentsContent',[]) == [] and doc.get('Requires',[]) == [], '固定SSM文件不符')
+        # Kept in memory for the unified fixed-document transport, never returned
+        # in the receipt, environment outputs, logs or workflow artifacts.
+        self.verified_credentials = credentials
         return {'account':ACCOUNT,'role':ROLE,'document':DOCUMENT,'documentSha256':actual,
                 'githubOidcExchangeTested':True,'fixedDocumentRead':True,
                 'sendCommandTested':False,'hostInstalled':False,'deployed':False,'trafficChanged':False}
@@ -146,11 +161,14 @@ def check(store, reader, run, now):
     return result
 
 def main():
+    reader = None
     try:
         now=int(time.time());run=context(os.environ,now)
-        result=check(shared.Store(os.environ['GH_TOKEN']),AwsReader(os.environ),run,now)
+        reader=AwsReader(os.environ)
+        result=check(shared.Store(os.environ['GH_TOKEN']),reader,run,now)
     except Exception:
-        print('AWS身分查核未完成；保留共用鎖，先查核，不重送或強制解除。')
+        stage=reader.stage if reader is not None else 'context'
+        print('AWS身分查核未完成；階段='+stage+'；保留共用鎖，先查核，不重送或強制解除。')
         return 1
     print(json.dumps(result,ensure_ascii=False,sort_keys=True));return 0
 

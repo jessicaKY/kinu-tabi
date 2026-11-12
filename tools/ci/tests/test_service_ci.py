@@ -50,10 +50,23 @@ class ServiceCiTests(unittest.TestCase):
     def test_only_reviewed_cd_paths_can_reuse(self):
         self.assertTrue(ci.eligible(['tools/github-services/offline-release/service_controller.py','.github/workflows/aws-services-cd.yml']))
         self.assertTrue(ci.eligible(['tools/github-cd/ci-policy.json']))
+        self.assertTrue(ci.eligible(['tools/github-cd/'+p for p in
+            ('adapters.py','cloud.py','test_cloud.py','test_acceptance.py','README.md')]))
         for path in ['react/src/main.tsx','backend/app/orders.py','mcp-preview/production_server.py',
-                     'tools/ci/run_python.py','tools/github-cd/adapters.py','.github/workflows/unknown.yml','unknown/file']:
+                     'tools/ci/run_python.py','tools/github-cd/core.py','.github/workflows/unknown.yml','unknown/file']:
             self.assertFalse(ci.eligible(['tools/github-services/file.py',path]))
         self.assertFalse(ci.eligible([]))
+
+    def test_publisher_tests_run_without_tokens_or_network(self):
+        with patch.object(ci.subprocess,'run') as run, patch.dict(ci.os.environ,{'GH_TOKEN':'must-not-leak','VERCEL_TOKEN':'must-not-leak'}):
+            ci.tool_tests()
+        first=run.call_args_list[0]
+        self.assertEqual(first.args[0][-1],'tools/github-cd')
+        for call in run.call_args_list:
+            self.assertNotIn('GH_TOKEN',call.kwargs['env'])
+            self.assertNotIn('VERCEL_TOKEN',call.kwargs['env'])
+            self.assertIn('socket.socket.connect=blocked',call.args[0][3])
+            self.assertTrue(call.kwargs['check'])
 
     def state(self):return {'authority':'github','enabled':True,'macPublisherEnabled':False,
         'published':{'sourceCommit':'a'*40,'recoveryRequired':False,

@@ -193,9 +193,16 @@ class Harness:
     def final_key(self):
         origins = ('https://www.jessicakylin.com', 'https://kinu-tabi.vercel.app',
                    'https://43.213.13.28', 'http://127.0.0.1:5173')
-        facts = {'passed': True, 'sourceArchived': True, 'artifactsArchived': True, 'resumeVerified': True,
+        facts = {'verificationVersion': 2, 'passed': True, 'sourceArchived': True, 'artifactsArchived': True, 'resumeVerified': True,
                  'unchangedBusinessEvidenceReused': True,
-                 'entries': {o: {'passed': True, 'testedThisRun': o != origins[-1], 'reportSha256': 'b' * 64} for o in origins}}
+                 'entries': {o: {'passed': True, 'testedThisRun': o in (origins[0], origins[2]),
+                                'reportSha256': 'b' * 64} for o in origins}}
+        for origin, mode, fields in zip(origins,
+            ('full-artifact', 'deployment-alias', 'redirect-and-api', 'inherited-redirect'),
+            ('artifactVerified routesVerified apiHealthy', 'platformVerified sameDeployment',
+             'redirectVerified directApiHealthy noRedirectFollow',
+             'configurationUnchanged inheritedEvidenceVerified')):
+            facts['entries'][origin].update(mode=mode, **{key: True for key in fields.split()})
         return self.evidence.put(receipt('final', self.ticket, 'c' * 40, 280, self.collector, facts))
 
 

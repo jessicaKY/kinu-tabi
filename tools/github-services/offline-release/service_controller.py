@@ -7,6 +7,7 @@ import copy
 from common import need, digest, sha, exact, fresh
 from evidence_store import receipt
 from drill import release_roles
+import final_acceptance
 
 PREFLIGHT = ('ci', 'quota', 'archives', 'compatibility')
 
@@ -18,17 +19,28 @@ def subject(plan):
 def validate(plan, now):
     exact(plan, 'version sourceCommit baselineSha256 createdAt expiresAt operations evidence')
     need(plan['version'] == 1 and sha(plan['sourceCommit'], 40) and sha(plan['baselineSha256']), '計畫識別不符')
-    fresh(plan['createdAt'], now)
+    fresh(plan['createdAt'], now, 3600)
     need(type(plan['expiresAt']) is int and now < plan['expiresAt'] <= plan['createdAt'] + 3600, '計畫過期')
     need(set(plan['evidence']) == set(PREFLIGHT), '發布前證據不全')
     need(isinstance(plan['operations'], list) and 1 <= len(plan['operations']) <= 7, '操作清單不符')
-    ids, seen, mcp = set(), set(), []
+    ids, seen, mcp, workers = set(), set(), [], []
     for op in plan['operations']:
         exact(op, 'id service kind candidate previous configurationSha256')
         need(isinstance(op['id'], str) and op['id'] and op['id'] not in ids, '操作ID重複')
         ids.add(op['id']); need(sha(op['configurationSha256']), '缺少設定指紋')
-        need(op['service'] in ('mcp', *release_roles()), '服務範圍不符')
-        if op['service'] == 'mcp':
+        need(op['service'] in ('mcp', 'worker-group', *release_roles()), '服務範圍不符')
+        if op['service'] == 'worker-group':
+            from legacy_idle import ROLES
+            need(op['kind'] in ('bootstrap','resume'),'Unknown worker-group operation')
+            for identity in (op['candidate'],op['previous']):
+                exact(identity,'images')
+                need(set(identity['images'])==set(ROLES) and all(isinstance(v,str) and
+                     v.startswith('sha256:') and sha(v[7:]) for v in identity['images'].values()),
+                     'Worker group must contain exactly four fixed image IDs')
+            need(all(op['candidate']['images'][r]!=op['previous']['images'][r] for r in ROLES),
+                 'Bootstrap must use all four reviewed fence candidates')
+            workers.append(op)
+        elif op['service'] == 'mcp':
             import mcp_plan
             for identity in (op['candidate'], op['previous']):
                 exact(identity, 'image revision')
@@ -46,6 +58,11 @@ def validate(plan, now):
         need([op['kind'] for op in mcp] == ['stage', 'promote'] and
              all(mcp[0][k] == mcp[1][k] for k in ('candidate', 'previous', 'configurationSha256')),
              'MCP須依同版候選、切換流量的順序')
+    if workers:
+        need([op['kind'] for op in workers]==['bootstrap','resume'] and not seen and
+             plan['operations'][0]==workers[0] and plan['operations'][-1]==workers[1] and
+             all(workers[0][k]==workers[1][k] for k in ('candidate','previous','configurationSha256')),
+             'Bootstrap must precede MCP and resume must be last; no mixed independent AWS replacement')
 
 
 class Controller:
@@ -79,11 +96,16 @@ class Controller:
              c['backwardCompatible'] is True and c['order'] == [x['id'] for x in plan['operations']],
              '資料／服務順序尚未相容')
 
-    def prepare(self, plan, now):
+    def prepare(self, plan, now, reservation=None):
         validate(plan, now); self.preflight(plan, now)
         state, rev = self.store.read()
         need(state.get('authority') == 'github' and state.get('enabled') is True and
-             state.get('macPublisherEnabled') is False and state['active'] is None and
+             state.get('macPublisherEnabled') is False and
+             ((reservation is None and state['active'] is None) or
+              (reservation is not None and state['active']==reservation and
+               reservation.get('phase')=='services-preparing' and
+               reservation.get('sourceCommit')==plan['sourceCommit'] and
+               reservation.get('publishedSha256')==plan['baselineSha256'])) and
              not state['published'].get('recoveryRequired'), '共用發布鎖使用中')
         need(digest(state['published']) == plan['baselineSha256'], '正式基準已變')
         ticket = digest(plan)
@@ -115,6 +137,9 @@ class Controller:
         # Raw templates/secret values never enter shared state or evidence archives.
         request = self.driver.prepare(op, now, ticket)
         a.update(phase='services-requested', requestedAt=now, operation=op, requestSha256=digest(request))
+        if op['service']=='worker-group':
+            # Immutable request context is bound by the Ticket sent through SSM.
+            a['hostContext']=self.driver.host_context(op,request,ticket)
         self.store.write(rev, state)
         result_id = self.driver.send(op, request)
         need(isinstance(result_id, str) and 0 < len(result_id) <= 256, '發布回應不明，禁止重送')
@@ -153,23 +178,20 @@ class Controller:
         need(a['phase'] == 'services-awaiting-completion', '尚未完成所有服務驗收')
         facts = self.proof(final_key, 'final', ticket, a['plan']['sourceCommit'], now,
                            max(x['checkedAt'] for x in a['results']))
-        exact(facts, 'passed sourceArchived artifactsArchived resumeVerified unchangedBusinessEvidenceReused entries')
-        need(facts['passed'] is True and facts['sourceArchived'] is True and facts['artifactsArchived'] is True and
-             facts['resumeVerified'] is True and facts['unchangedBusinessEvidenceReused'] is True, '總驗收或恢復接收未完成')
-        origins = ('https://www.jessicakylin.com', 'https://kinu-tabi.vercel.app',
-                   'https://43.213.13.28', 'http://127.0.0.1:5173')
-        need(set(facts['entries']) == set(origins), '四入口證據不全')
-        for origin, entry in facts['entries'].items():
-            exact(entry, 'passed reportSha256 testedThisRun')
-            need(entry['passed'] is True and sha(entry['reportSha256']) and
-                 type(entry['testedThisRun']) is bool and (entry['testedThisRun'] or origin == origins[-1]),
-                 '入口驗收或沿用範圍不符')
+        final_acceptance.validate(facts)
         keys = set(a['plan']['evidence'].values()) | {x['evidence'] for x in a['results']} | {final_key}
         receipts = {key: self.evidence.get(key) for key in keys}
         record = {'ticket': ticket, 'plan': a['plan'], 'results': a['results'], 'finalEvidence': final_key,
                   'completedAt': now, 'outcome': 'published'}
         p = state['published']
         for op in a['plan']['operations']:
+            if op['service']=='worker-group':
+                if op['kind']=='resume':
+                    p.setdefault('backendWorkerImages',{}).update(op['candidate']['images'])
+                    for role,image in op['candidate']['images'].items():
+                        state.setdefault('serviceVersions',{})[role]={'imageId':image,
+                            'sourceCommit':a['plan']['sourceCommit'],'ticket':ticket}
+                continue
             if op['service'] == 'mcp' and op['kind'] == 'promote':
                 p.setdefault('mcpDeployment', {}).update(op['candidate'], serviceSourceCommit=a['plan']['sourceCommit'])
             elif op['service'] == 'api':

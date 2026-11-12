@@ -50,8 +50,8 @@ class Tests(unittest.TestCase):
             yield 42
         arn=f'arn:aws:sts::{cd.ACCOUNT}:assumed-role/{cd.ROLE}/{session}'
         base=Path(__file__).resolve().parent
-        document_path=base/'aws-preparation/ssm-document.json'
-        if not document_path.is_file():document_path=base.parent/'aws-preparation/ssm-document.json'
+        document_path=base/'aws-preparation/ssm-runtime-document.json'
+        if not document_path.is_file():document_path=base.parent/'aws-preparation/ssm-runtime-document.json'
         document=json.loads(document_path.read_text())
         def run(cmd,**kwargs):
             calls.append((cmd,kwargs)); op=cmd[2]
@@ -64,13 +64,20 @@ class Tests(unittest.TestCase):
                 self.assertNotIn('AWS_ACCESS_KEY_ID',kwargs['env'])
                 value={'AssumedRoleUser':{'Arn':arn},'Credentials':{'AccessKeyId':'temporary-id','SecretAccessKey':'temporary-secret','SessionToken':'temporary-session'}}
             elif op=='get-caller-identity':value={'Account':cd.ACCOUNT,'Arn':arn}
-            else:value={'Name':cd.DOCUMENT,'DocumentVersion':'1','DocumentType':'Command','Status':'Active','Content':json.dumps(document)}
+            else:value={'Name':cd.DOCUMENT,'DocumentVersion':'2','DocumentType':'Command','Status':'Active','Content':json.dumps(document)}
             return SimpleNamespace(returncode=0,stdout=json.dumps(value),stderr='')
-        reader=cd.AwsReader(environment(),lambda *a,**k:json.dumps({'value':token}).encode(),run,handle)
+        reader=cd.AwsReader(environment(),lambda *a,**k:json.dumps({'value':token}).encode(),run,handle,clock=lambda:1000)
         result=reader.observe(cd.context(environment(),1000),1000)
         self.assertTrue(result['githubOidcExchangeTested']);self.assertFalse(result['sendCommandTested'])
         self.assertEqual([x[0][2] for x in calls],['assume-role-with-web-identity','get-caller-identity','get-document'])
         self.assertNotIn('temporary-secret',json.dumps(result))
+
+    def test_token_minted_after_workflow_start_uses_current_clock(self):
+        reader=cd.AwsReader(environment(),send=lambda *a,**k:json.dumps({'value':jwt(iat=1001)}).encode(),clock=lambda:1002)
+        reader.cli=Mock(side_effect=RuntimeError('Reached STS'))
+        with self.assertRaisesRegex(RuntimeError,'Reached STS'):reader.observe({'id':1234},1000)
+        reader.cli.assert_called_once()
+        self.assertEqual(reader.stage,'sts-exchange')
 
     def test_untrusted_token_url_and_write_operations_rejected(self):
         send=Mock();run=Mock()

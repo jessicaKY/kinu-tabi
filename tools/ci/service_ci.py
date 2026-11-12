@@ -19,7 +19,8 @@ import github_ci
 
 REVIEWED_CONTROL_FILES={'.github/workflows/ci.yml','.github/workflows/services-cd.yml',
     '.github/workflows/aws-services-cd.yml','tools/ci/service_ci.py','tools/ci/tests/test_service_ci.py',
-    'tools/github-cd/ci-policy.json'}
+    'tools/github-cd/ci-policy.json','tools/github-cd/adapters.py','tools/github-cd/cloud.py',
+    'tools/github-cd/test_cloud.py','tools/github-cd/test_acceptance.py','tools/github-cd/README.md'}
 
 def eligible(paths):
     return bool(paths) and all(p.startswith('tools/github-services/') or p in REVIEWED_CONTROL_FILES for p in paths)
@@ -79,7 +80,7 @@ def product_unchanged(service, baseline, head, diff):
             'productTestsRerun':False}
 
 def tool_tests():
-    groups=['tools/github-services','tools/github-services/offline-release',
+    groups=['tools/github-cd','tools/github-services','tools/github-services/offline-release',
             'tools/github-services/aws-preparation','tools/github-services/aws-identity-review']
     env={k:os.environ[k] for k in ('PATH','HOME','LANG') if k in os.environ}
     env['PYTHONPATH']=str(ROOT/'tools/github-cd')

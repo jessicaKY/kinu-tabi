@@ -1,44 +1,11 @@
-name: KINU AWS service release
+name: 舊 AWS 身分查核已封存
 on:
   workflow_dispatch:
-    inputs:
-      action:
-        description: 本批只驗證 AWS 短期身分及固定文件，不執行主機指令
-        required: true
-        type: choice
-        options: [只查身分，不部署]
-      confirm:
-        description: 本人確認此次額度，只查身分
-        required: true
-        default: false
-        type: boolean
-      quota:
-        description: 本次額度 JSON，不含憑證
-        required: true
-        type: string
-permissions:
-  contents: read
-concurrency:
-  group: kinu-single-publication
-  cancel-in-progress: false
+permissions: {}
 jobs:
-  identity:
-    if: github.ref == 'refs/heads/main' && github.actor_id == '55948621' && github.triggering_actor == 'jessicaKY'
+  archived:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    permissions:
-      contents: write
-      id-token: write
+    timeout-minutes: 1
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - name: 驗證 AWS 查核程式
-        run: python3 -B -m unittest discover -s tools/github-services -p 'test_aws_identity_check.py' -v
-      - name: 短期身分交換與固定文件讀取
-        env:
-          GH_TOKEN: ${{ github.token }}
-          INPUT_ACTION: ${{ inputs.action }}
-          INPUT_CONFIRM: ${{ inputs.confirm }}
-          INPUT_QUOTA: ${{ inputs.quota }}
-        run: python3 -B tools/github-services/aws_identity_check.py
+      - name: 使用統一服務入口
+        run: echo '請使用 KINU AWS service release（services-cd.yml）；本入口不交換身分、不發布。'

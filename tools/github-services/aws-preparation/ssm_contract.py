@@ -32,3 +32,13 @@ DOCUMENT_BODY={
             'set -eu',
             'test -n "${SSM_Ticket:-}"',
             'exec /usr/bin/python3 -I /opt/kinu/cd/host_executor.py --ticket "$SSM_Ticket"']}}]}
+
+
+# Runtime v2 changes only the execution time bound, never the fixed command.
+RUNTIME_DOCUMENT_SHA='61da3f11dea9fb7da82d16c52f0bc314fee3fa05c71d3e0abcd2ff8c130ec833'
+
+def runtime_request_preview(ticket,document_hash):
+    need(document_hash==RUNTIME_DOCUMENT_SHA,'Runtime document digest not approved')
+    value=request_preview(ticket,document_hash)
+    value['DocumentVersion']='2'
+    return value

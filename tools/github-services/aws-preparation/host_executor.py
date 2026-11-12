@@ -75,11 +75,13 @@ def execute(ticket):
     need(os.geteuid()==0 and os.environ.get('SSM_Ticket')==ticket,'僅接受限定SSM文件環境')
     config=json.loads(secure_file(ROOT+'/config.json'))
     need(config.get('enabled') is True,'發布執行器尚未啟用')
-    for name in ('host_executor.py','release_plan.py'):
+    for name in ('host_executor.py','release_plan.py','host_github.py','host_authority.py',
+                 'aws_gates.py','ssm_contract.py','common.py','shared_store.py','evidence_store.py'):
         need(hashlib.sha256(secure_file(ROOT+'/'+name)).hexdigest()==config['files'][name],'執行器版本改變')
     bundle=json.loads(secure_file(ROOT+'/approved/'+ticket+'.json'))
     plan,baseline=bundle['plan'],bundle['baseline']
     need(digest(plan)==ticket,'核准版本hash不符')
+    need(bundle.get('servicePlan')==plan,'主機讀鎖計畫不等於本次執行計畫')
     compiled=compile_plan(plan,baseline)
     # The GitHub controller must hold the shared cloud lock before sending this ticket.
     # This host mutex is only a second-line overlap guard, not another release authority.
@@ -117,7 +119,17 @@ def execute(ticket):
                     'id':c['Id'],'restarts':c['RestartCount']} for r,c in roles.items() if r!=compiled['service']},
                     'health':selected['State'].get('Health',{}).get('Status')}
         save('preflight-passed')
-        result=activate(compiled,command,observe,save)
+        from host_github import verify_execution
+        authority_proof={}
+        def authorized_command(args):
+            need(args==compiled['releaseCommand'],'禁止執行核准範圍外的主機命令')
+            authority_proof.update(verify_execution(bundle))
+            need(authority_proof['serviceTicket']==ticket,'主機讀回的共用鎖版本不符')
+            # Independent GitHub read is immediately before the sole Docker mutation.
+            save('cloud-authority-verified')
+            return command(args)
+        result=activate(compiled,authorized_command,observe,save)
+        result['authorityRead']=authority_proof['authorityRead']
         durable_new(directory/'result.json',canonical(result))
         return result
 

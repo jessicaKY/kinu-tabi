@@ -19,11 +19,32 @@ def validate_quota(quota, now):
     need(quota['noPaidOverage'] is True, '不能新增付費用量')
     need(quota['storageLimitGB'] == 10 and quota['githubComputeLimitUSD'] == 12 and
          quota['githubStorageLimitGB'] == .5 and quota['transferLimitGB'] == 100, '方案額度有變，先停止')
-    # Conservative reservations: <=1GB storage, 2GB transfer, $1 compute, 200MB Actions artifacts.
+    # Conservative reservations: <=1GB storage, 2GB transfer, $1 compute, 10MB Actions receipts; full artifact goes to private GitHub Release.
     need(quota['storageUsedGB'] + 1 < .8 * quota['storageLimitGB'] and
          quota['transferUsedGB'] + 2 < .8 * quota['transferLimitGB'] and
          quota['githubComputeUsedUSD'] + 1 < .8 * quota['githubComputeLimitUSD'] and
-         quota['githubStorageUsedGB'] + .2 < .8 * quota['githubStorageLimitGB'], '本次預留用量會超過80%，先停止')
+         quota['githubStorageUsedGB'] + .01 < .8 * quota['githubStorageLimitGB'], '本次預留用量會超過80%，先停止')
+
+
+def validate_release_report(report, request):
+    need(type(report) is dict and report.get('verificationVersion') == 2 and report.get('passed') is True
+         and report.get('sourceCommit') == request['sourceCommit'] and report.get('failures') == [],
+         '發布驗收尚未通過')
+    entries = report.get('entries')
+    need(type(entries) is list and len(entries) == 3 and all(type(e) is dict for e in entries)
+         and {e.get('origin') for e in entries} == set(ORIGINS), '入口驗收清單不完整')
+    by_origin = {e['origin']: e for e in entries}
+    primary, alias, aws = (by_origin[o] for o in ORIGINS)
+    need(primary.get('mode') == 'full-artifact' and type(primary.get('buildFilesMatched')) is int
+         and primary['buildFilesMatched'] == len(request['files'])
+         and primary.get('routesVerified') == sorted(set(['/looks'] + request['routes']))
+         and primary.get('apiHealthy') is True and primary.get('schema') == request['schema'],
+         '正式官網成品、路由或API驗收未通過')
+    need(alias.get('mode') == 'deployment-alias' and alias.get('deploymentMatched') is True
+         and alias.get('deployment') == request['deployment'], 'Vercel備用網址部署不符')
+    need(aws.get('mode') == 'redirect-and-api' and aws.get('redirectVerified') is True
+         and aws.get('redirectPath') == '/looks?cd-check=redirect' and aws.get('apiHealthy') is True
+         and aws.get('schema') == request['schema'], 'AWS轉址或API驗收未通過')
 
 
 class CloudPublisher:
@@ -106,13 +127,17 @@ class CloudPublisher:
             request['files'] = self.adapter.discover_files(observed['origin'], request['sourceCommit'])
             validate_request(request)
             state['active']['request'] = copy.deepcopy(request)
+        state['active']['archiveIntent'] = {'backend': 'github-release', 'tag': 'cd-frontend-' + str(run['id']) + '-1'}
+        rev = self.store.write(rev, state, 'Record fixed archive intent before upload')
+        archive = self.adapter.archive_location(archive)
         self.adapter.check_assets(observed['origin'], request, archive)
+        archived = self.adapter.archive_release(run, request, archive)
         after = self.live(request, previous)
         need(after['fingerprint'] == observed['fingerprint'], '檢查期間待上線版本有變')
         ticket = {'request': copy.deepcopy(request), 'previousDeployment': previous,
                   'previousCommit': state['published']['sourceCommit'], 'fingerprint': after['fingerprint'],
                   'prepareRun': run, 'issuedAt': int(self.clock()), 'expiresAt': int(self.clock()) + 3600}
-        state['active'].update(phase='prepared', ticket=ticket, ticketDigest=digest(ticket))
+        state['active'].update(phase='prepared', ticket=ticket, ticketDigest=digest(ticket), preparedArchive=archived)
         self.store.write(rev, state, 'Frontend ready for manual publication')
         return {'ready': True, 'ticketDigest': digest(ticket), 'deployment': request['deployment']}
 
@@ -124,6 +149,7 @@ class CloudPublisher:
         need(t['issuedAt'] <= self.clock() < t['expiresAt'], '這批準備資料已過期，先核對再重新準備')
         validate_quota(state['quota'], int(self.clock()))
         archive = self.adapter.archive_ready(a['prepareRun'], request)
+        need(archive == a['preparedArchive'], '已驗證封存被替換，停止上線')
         observed = self.live(request, a['previousDeployment'])
         need(observed['fingerprint'] == t['fingerprint'], '待上線版本設定有變')
         self.adapter.check_assets(observed['origin'], request, None)
@@ -147,11 +173,8 @@ class CloudPublisher:
         self.adapter.keep_manual_publication()
         observed = self.live(request, request['deployment'])
         need(observed['fingerprint'] == t['fingerprint'], '上線的版本設定不同')
-        report = self.adapter.check_four(request)
-        need(report.get('passed') is True and report.get('sourceCommit') == request['sourceCommit'] and
-             {x.get('origin') for x in report.get('entries', [])} == set(ORIGINS) and
-             len(report['entries']) == len(ORIGINS) and all(x.get('buildFilesMatched') == len(request['files']) and
-             x.get('looksRouteMatched') is True and x.get('schema') == request['schema'] for x in report['entries']), '雲端入口尚未全部通過')
+        report = self.adapter.check_four(request, observed['aliases'])
+        validate_release_report(report, request)
         after = self.live(request, request['deployment'])
         need(after['fingerprint'] == t['fingerprint'], '檢查期間正式版本有變')
         inherited = state.get('localRedirectEvidence', {})
