@@ -1,0 +1,159 @@
+{
+  "observed": {
+    "account": "478815938270",
+    "document": {
+      "attachments": [],
+      "content": {
+        "description": "Fixed approved KINU service ticket; preparation candidate only",
+        "mainSteps": [
+          {
+            "action": "aws:runShellScript",
+            "inputs": {
+              "runCommand": [
+                "set -eu",
+                "test -n \"${SSM_Ticket:-}\"",
+                "exec /usr/bin/python3 -I /opt/kinu/cd/host_executor.py --ticket \"$SSM_Ticket\""
+              ],
+              "timeoutSeconds": "120"
+            },
+            "name": "publishApproved",
+            "precondition": {
+              "StringEquals": [
+                "platformType",
+                "Linux"
+              ]
+            }
+          }
+        ],
+        "parameters": {
+          "Ticket": {
+            "allowedPattern": "^[0-9a-f]{64}$",
+            "interpolationType": "ENV_VAR",
+            "type": "String"
+          }
+        },
+        "schemaVersion": "2.2"
+      },
+      "name": "KinuPublishApprovedService",
+      "requires": [],
+      "status": "Active",
+      "type": "Command",
+      "version": "1"
+    },
+    "hostCommands": 0,
+    "instances": [
+      {
+        "agentVersion": "3.3.5390.0",
+        "instanceId": "i-0822339ee16c1a738",
+        "pingStatus": "Online",
+        "platformType": "Linux"
+      }
+    ],
+    "provider": {
+      "clientIDs": [
+        "sts.amazonaws.com"
+      ],
+      "url": "token.actions.githubusercontent.com"
+    },
+    "region": "ap-east-2",
+    "role": {
+      "arn": "arn:aws:iam::478815938270:role/kinu-github-services-publisher",
+      "attachedPolicies": [],
+      "inlineNames": [
+        "KinuFixedServiceRelease"
+      ],
+      "inlinePolicy": {
+        "Statement": [
+          {
+            "Action": "ssm:SendCommand",
+            "Condition": {
+              "StringEquals": {
+                "aws:RequestedRegion": "ap-east-2"
+              }
+            },
+            "Effect": "Allow",
+            "Resource": [
+              "arn:aws:ssm:ap-east-2:478815938270:document/KinuPublishApprovedService",
+              "arn:aws:ec2:ap-east-2:478815938270:instance/i-0822339ee16c1a738"
+            ],
+            "Sid": "OneDocumentOneInstance"
+          },
+          {
+            "Action": [
+              "ssm:GetDocument",
+              "ssm:DescribeDocument"
+            ],
+            "Condition": {
+              "StringEquals": {
+                "aws:RequestedRegion": "ap-east-2"
+              }
+            },
+            "Effect": "Allow",
+            "Resource": "arn:aws:ssm:ap-east-2:478815938270:document/KinuPublishApprovedService",
+            "Sid": "ReadFixedDocument"
+          },
+          {
+            "Action": "ssm:GetCommandInvocation",
+            "Condition": {
+              "StringEquals": {
+                "aws:RequestedRegion": "ap-east-2"
+              }
+            },
+            "Effect": "Allow",
+            "Resource": "*",
+            "Sid": "InvocationReadRegional"
+          }
+        ],
+        "Version": "2012-10-17"
+      },
+      "maxSessionDuration": 3600,
+      "permissionsBoundary": null,
+      "trustPolicy": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {
+              "StringEquals": {
+                "token.actions.githubusercontent.com:actor_id": "55948621",
+                "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                "token.actions.githubusercontent.com:ref": "refs/heads/main",
+                "token.actions.githubusercontent.com:repository_id": "1410039264",
+                "token.actions.githubusercontent.com:repository_owner_id": "55948621",
+                "token.actions.githubusercontent.com:sub": "repo:jessicaKY@55948621/kinu-tabi@1410039264:ref:refs/heads/main",
+                "token.actions.githubusercontent.com:workflow": "KINU AWS service release"
+              }
+            },
+            "Effect": "Allow",
+            "Principal": {
+              "Federated": "arn:aws:iam::478815938270:oidc-provider/token.actions.githubusercontent.com"
+            }
+          }
+        ],
+        "Version": "2012-10-17"
+      }
+    },
+    "writes": 0
+  },
+  "observedAtUTC": "2026-11-12T12:28:10.319015+00:00",
+  "reservation": {
+    "approved": true,
+    "owner": "01a1cd22-a544-7061-aeda-40b0d9543d85",
+    "phase": "service-identity-setup",
+    "plan": "AWS-CD-01",
+    "planSha256": "766dc036778d16d63929591ae70d458f9decfe22fb5c6257a767e417cd3c9fe3",
+    "startedAtUTC": "2026-11-12T12:26:45.283855+00:00"
+  },
+  "result": {
+    "candidateSha256": "766dc036778d16d63929591ae70d458f9decfe22fb5c6257a767e417cd3c9fe3",
+    "configurationReadbackPassed": true,
+    "deployment": false,
+    "hostInstalled": false,
+    "plan": "AWS-CD-01",
+    "setupRequestsAcknowledged": 4,
+    "sharedLockCompletionRequired": true,
+    "sharedLockIntegrationVerified": false,
+    "stsExchangeTested": false,
+    "writes": 0,
+    "writesDuringReadback": 0
+  }
+}

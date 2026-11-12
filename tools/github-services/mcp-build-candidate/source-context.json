@@ -1,0 +1,28 @@
+{
+  "sourceCommit": "14c1cfa22b2a8b00017de484c0f2252845fd671c",
+  "baseImage": "asia-east1-docker.pkg.dev/project-b089868a-2341-4678-b6d/kinu-mcp-test/transport@sha256:98574f1408727c025ae78fdbaf901913f2967963091fc741b95b7245a8b7f991",
+  "platform": "linux/amd64",
+  "contextSha256": "6f1e71f7d1653579d660c6ef6b20d2948f410c22cb5745d5bd291dce1fce7d74",
+  "contextBytes": 133120,
+  "files": {
+    "backend/app/mcp_server.py": "26e0d37b076d3e447f406dc044cd9405afce2801a6b4a9e458bf22ad0f8ab7f3",
+    "backend/app/outfit_picker.html": "955ef983fcb23e2c899793a7a2c44ea05c743108a8f954363b97dba331b675a2",
+    "backend/app/outfit_picker.py": "60f0b04b93f1a2c64bf75dce824aeebb636de10e21158bd89cdce232061b5eaf",
+    "mcp-preview/Dockerfile": "f2de33ca284fc9421c0cb08187b8558bc8e76742991bb92158a707f61306b85e",
+    "mcp-preview/Dockerfile.production": "b0a5e6a35f2b7c44ec0196d343102ec81ed166ecfd37e9b9dec7febfcacf8ed9",
+    "mcp-preview/README.md": "2dfddc37b5ffbca8b2a41b01d3c09944936927be97303d76a6e2f78de666544a",
+    "mcp-preview/VERSION.json": "963d9f0c8c5b1182df32c7dbb51de2f2819dc73e8096a91abf8ec1d8c26475dd",
+    "mcp-preview/local_picker.html": "8f4aba65f5887b59b5ef7faec37b95e24b935462318d47f70bfca4b4d146e912",
+    "mcp-preview/local_service.py": "e518ce5f972a931091756f13f0e95ada01575c3c693e1e79a15ae18bfc0005e3",
+    "mcp-preview/preview_server.py": "c334c5fab18ee49597570e6a9c031e2798a2177e2b953b3d46f633c32dbd7d23",
+    "mcp-preview/production_server.py": "c6b7d309becda30db7f81d092b174d2d95f42f2e7e01222ad1d8a8593b6503eb",
+    "mcp-preview/requirements.txt": "2427db325b261191be41cd6bd8a3967371289d71c03d564982efac76c684a903",
+    "mcp-preview/selection_bridge.py": "ea329bc6d4ac85785f40dc2cc966c4c66ff460388eb6bb44ecf8a50163e6ecb1",
+    "mcp-preview/stdio_proxy.py": "205c40913ad48d25426db8362ce4711567411db2f41916807921538b3e5b24ef",
+    "mcp-preview/test_local_service.py": "a828a3e9d696feccb38142b3b17986f14637028205ece7b0c5617490fa812947",
+    "mcp-preview/test_production_server.py": "7c8d3ac5c0fb6a3965da81dddaa9a5e243bce8869e0c51077cbf407c1f653749",
+    "mcp-preview/test_selection_bridge.py": "93972173d28cc4907fa8b717725ca663f0382405d394ffb7ab4dc00e13eec746"
+  },
+  "built": false,
+  "uploaded": false
+}

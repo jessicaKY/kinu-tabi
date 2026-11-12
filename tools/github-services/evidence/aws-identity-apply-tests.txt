@@ -1,0 +1,9 @@
+test_absence_and_approval_required_before_write (test_apply_identity.ApplyTests.test_absence_and_approval_required_before_write) ... ok
+test_exact_four_calls_and_readback (test_apply_identity.ApplyTests.test_exact_four_calls_and_readback) ... ok
+test_failed_response_does_not_continue_or_retry (test_apply_identity.ApplyTests.test_failed_response_does_not_continue_or_retry) ... ok
+test_readback_mismatch_keeps_attempt (test_apply_identity.ApplyTests.test_readback_mismatch_keeps_attempt) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK

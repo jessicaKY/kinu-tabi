@@ -1,0 +1,24 @@
+--- a/app/reconcile_payments.py
++++ b/app/reconcile_payments.py
+@@ -26,11 +26,17 @@
+ 
+ def main():
+     app = SimpleNamespace(state=SimpleNamespace(engine=get_engine(), payment_gateway=TapPay(), clock=lambda:datetime.now(timezone.utc)))
++    from app.cd_worker_fence import FileFence
++    gate = FileFence.from_environment('payment-reconcile')
+     while True:
+-        try:
+-            sweep(app)
+-        except Exception as exc:
+-            print('Payment sweep deferred: ' + type(exc).__name__, flush=True)
++        with gate.cycle() as allowed:
++            if not allowed:
++                time.sleep(1)
++                continue
++            try:
++                sweep(app)
++            except Exception as exc:
++                print('Payment sweep deferred: ' + type(exc).__name__, flush=True)
+         time.sleep(15)
+ 
+ 

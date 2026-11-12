@@ -1,0 +1,30 @@
+{
+  "argv": [
+    "docker",
+    "buildx",
+    "build",
+    "--file",
+    "mcp-preview/Dockerfile.production",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--provenance=false",
+    "--sbom=false",
+    "--metadata-file",
+    "/Users/jessicalin/codex/week19/output/cd-services-20261112/mcp-build-candidate/build-metadata.json",
+    "--output",
+    "type=oci,compression=gzip,dest=/Users/jessicalin/codex/week19/output/cd-services-20261112/mcp-build-candidate/mcp.oci.tar",
+    "-"
+  ],
+  "stdin": "verified-context.tar",
+  "contextSha256": "6f1e71f7d1653579d660c6ef6b20d2948f410c22cb5745d5bd291dce1fce7d74",
+  "executed": false,
+  "requires": [
+    "reviewed builder version and existing builder identity",
+    "registry read login for pinned base image",
+    "capacity and quota check"
+  ],
+  "createsBuilder": false,
+  "pushesImage": false
+}

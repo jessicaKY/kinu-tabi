@@ -1,0 +1,62 @@
+{
+  "mode": "local-overlay-not-installed",
+  "services": {
+    "hold-expiry": {
+      "baseImageId": "sha256:fb3105e8e92b07f378022a72882660f09706c68e66ae31dbc58ba95b3e6b2ca1",
+      "sourcePath": "app/expire_holds.py",
+      "beforeSha256": "b183dfb5ccb7c4d79f157d7196943f3f1be76792ab47786f9fabd6281c665137",
+      "afterSha256": "6360bd32dc457125fd6bf32e0374554a9922f2c93dfb929e6126cbfdf678c0c9",
+      "fenceSha256": "4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e",
+      "installed": false,
+      "configurationRequired": [
+        "protected persistent per-role directory mounted into container",
+        "KINU_CD_FENCE_DIR",
+        "KINU_CD_IMAGE_ID",
+        "initialize paused; verify then explicitly resume"
+      ]
+    },
+    "payment-reconcile": {
+      "baseImageId": "sha256:8d7a18231f9d1931e14c9baeb9c88ecce1e2b284c1ca01f173f2cb4455a33230",
+      "sourcePath": "app/reconcile_payments.py",
+      "beforeSha256": "aaab50e53d6513abbb8532de02991a1fdac85105dc1c35b760bb20b1fe2eb855",
+      "afterSha256": "cae07a53d34aa298b76d5e01022640d254217999afbf323512211265519e24a0",
+      "fenceSha256": "4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e",
+      "installed": false,
+      "configurationRequired": [
+        "protected persistent per-role directory mounted into container",
+        "KINU_CD_FENCE_DIR",
+        "KINU_CD_IMAGE_ID",
+        "initialize paused; verify then explicitly resume"
+      ]
+    },
+    "lifecycle-worker": {
+      "baseImageId": "sha256:5f64a4854bc9e1aa8a6b09ce9a0e003a0958adc0a0edcd18b483aa5c43e24745",
+      "sourcePath": "app/lifecycle_worker.py",
+      "beforeSha256": "a15513177c1506ca41724e7be08cee5163d1859a8520288446b99d837bca5bc3",
+      "afterSha256": "c08e958a8bfbfcc4b0959a35721b40b3e20f76af81c56bb7854440ac62dc2dcc",
+      "fenceSha256": "4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e",
+      "installed": false,
+      "configurationRequired": [
+        "protected persistent per-role directory mounted into container",
+        "KINU_CD_FENCE_DIR",
+        "KINU_CD_IMAGE_ID",
+        "initialize paused; verify then explicitly resume"
+      ]
+    },
+    "try-on-worker": {
+      "baseImageId": "sha256:973ce7084baf10a83e61a5060dd12c3e8654aaed0ac590abb892423b699cc067",
+      "sourcePath": "app/try_on_worker.py",
+      "beforeSha256": "d99d81631189744eb0e0de7bb7cb2e0ee163ee841493760d4d95a070a542d089",
+      "afterSha256": "9a140617633d9e5b277d7dab504ff29b49a5147ca24256cffdd94fcb83bbba25",
+      "fenceSha256": "4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e",
+      "installed": false,
+      "configurationRequired": [
+        "protected persistent per-role directory mounted into container",
+        "KINU_CD_FENCE_DIR",
+        "KINU_CD_IMAGE_ID",
+        "initialize paused; verify then explicitly resume"
+      ]
+    }
+  },
+  "businessCodeReplaced": false
+}

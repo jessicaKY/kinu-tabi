@@ -1,0 +1,32 @@
+--- a/app/lifecycle_worker.py
++++ b/app/lifecycle_worker.py
+@@ -26,15 +26,21 @@
+ 
+ def main():
+     engine=get_engine()
++    from app.cd_worker_fence import FileFence
++    gate = FileFence.from_environment('lifecycle-worker')
+     while True:
+-        try:
+-            now=datetime.now(timezone.utc)
+-            no_shows(engine,now)
+-            from app.notifications import sweep
+-            sweep(engine,now)
+-            from app.retention import expire_backups
+-            expire_backups(now)
+-        except Exception as exc: print('Lifecycle check deferred: '+type(exc).__name__,flush=True)
++        with gate.cycle() as allowed:
++            if not allowed:
++                time.sleep(1)
++                continue
++            try:
++                now=datetime.now(timezone.utc)
++                no_shows(engine,now)
++                from app.notifications import sweep
++                sweep(engine,now)
++                from app.retention import expire_backups
++                expire_backups(now)
++            except Exception as exc: print('Lifecycle check deferred: '+type(exc).__name__,flush=True)
+         time.sleep(30)
+ 
+ 

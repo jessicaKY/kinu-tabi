@@ -1,0 +1,15 @@
+test_busy_unapproved_or_source_drift_stops_before_exchange (test_aws_identity_check.Tests.test_busy_unapproved_or_source_drift_stops_before_exchange) ... ok
+test_check_records_exact_proof_and_preserves_publication (test_aws_identity_check.Tests.test_check_records_exact_proof_and_preserves_publication) ... ok
+test_claim_scope_and_expiry (test_aws_identity_check.Tests.test_claim_scope_and_expiry) ... ok
+test_cloud_failure_is_not_retried_or_printed (test_aws_identity_check.Tests.test_cloud_failure_is_not_retried_or_printed) ... ok
+test_context_requires_aws_workflow_and_manual_actor (test_aws_identity_check.Tests.test_context_requires_aws_workflow_and_manual_actor) ... ok
+test_error_never_emits_raw_exception (test_aws_identity_check.Tests.test_error_never_emits_raw_exception) ... ok
+test_failed_read_preserves_lock_and_no_retry (test_aws_identity_check.Tests.test_failed_read_preserves_lock_and_no_retry) ... ok
+test_replaced_lock_not_released (test_aws_identity_check.Tests.test_replaced_lock_not_released) ... ok
+test_sts_and_document_only_no_credentials_on_command_line (test_aws_identity_check.Tests.test_sts_and_document_only_no_credentials_on_command_line) ... ok
+test_untrusted_token_url_and_write_operations_rejected (test_aws_identity_check.Tests.test_untrusted_token_url_and_write_operations_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.002s
+
+OK

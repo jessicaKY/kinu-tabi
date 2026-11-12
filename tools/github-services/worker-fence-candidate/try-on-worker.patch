@@ -1,0 +1,28 @@
+--- a/app/try_on_worker.py
++++ b/app/try_on_worker.py
+@@ -136,13 +136,19 @@
+ def main():
+     engine = get_engine()
+     provider = VirtualTryOn(TryOnConfig.from_environment())
++    from app.cd_worker_fence import FileFence
++    gate = FileFence.from_environment('try-on-worker')
+     while True:
+-        try:
+-            sweep(engine, datetime.now(timezone.utc))
+-            worked = run_one(engine, provider)
+-        except Exception as exc:
+-            print('Try-On worker deferred: ' + type(exc).__name__, flush=True)
+-            worked = False
++        with gate.cycle() as allowed:
++            if not allowed:
++                time.sleep(1)
++                continue
++            try:
++                sweep(engine, datetime.now(timezone.utc))
++                worked = run_one(engine, provider)
++            except Exception as exc:
++                print('Try-On worker deferred: ' + type(exc).__name__, flush=True)
++                worked = False
+         time.sleep(1 if worked else 3)
+ 
+ 

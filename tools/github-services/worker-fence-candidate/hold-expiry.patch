@@ -1,0 +1,37 @@
+--- a/app/expire_holds.py
++++ b/app/expire_holds.py
+@@ -15,18 +15,24 @@
+     parser.add_argument('--loop', action='store_true')
+     args = parser.parse_args()
+     engine = get_engine()
++    from app.cd_worker_fence import FileFence
++    gate = FileFence.from_environment('hold-expiry')
+     while True:
+-        try:
+-            count = expire(engine)
+-            if count:
+-                print(f'Expired {count} unpaid resource holds', flush=True)
+-        except Exception as exc:
+-            # Avoid logging credentials, SQL or member data.
+-            print('Expiry sweep failed: ' + type(exc).__name__, flush=True)
++        with gate.cycle() as allowed:
++            if not allowed:
++                time.sleep(1)
++                continue
++            try:
++                count = expire(engine)
++                if count:
++                    print(f'Expired {count} unpaid resource holds', flush=True)
++            except Exception as exc:
++                # Avoid logging credentials, SQL or member data.
++                print('Expiry sweep failed: ' + type(exc).__name__, flush=True)
++                if not args.loop:
++                    raise SystemExit(1) from None
+             if not args.loop:
+-                raise SystemExit(1) from None
+-        if not args.loop:
+-            break
++                break
+         time.sleep(30)
+ 
+ 
