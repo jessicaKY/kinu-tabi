@@ -41,7 +41,7 @@ def normalized_configuration(raw,role):
     c['Env']=sorted(e for e in c.get('Env',[]) if e.split('=',1)[0] not in ('KINU_CD_FENCE_DIR','KINU_CD_IMAGE_ID'))
     labels=c.get('Labels') or {}
     for key in ('com.docker.compose.config-hash','com.docker.compose.image','com.docker.compose.project.config_files',
-                'com.docker.compose.replace'):
+                'com.docker.compose.replace','com.docker.compose.depends_on'):
         labels.pop(key,None)
     c['Labels']=labels
     directory=ROOT+'/worker-fences/'+role
@@ -123,6 +123,56 @@ class BootstrapHost:
             v=json.loads(self.command(['docker','image','inspect',item['candidateImage']]))[0]
             need(v['Id']==item['candidateImage'] and v['Architecture']=='arm64' and v['Os']=='linux','Candidate not preloaded')
         need(hashlib.sha256(protected_file(SPY,8000000)).hexdigest()==SPY_SHA,'Unreviewed stack reader')
+        # Resolve all private overlays before freezing any process. A shared
+        # env_file may have changed since an older worker was first created.
+        for role,item in services.items():
+            path=self.override_path(role)
+            raw=self.override_bytes(role,item,self.compiled['services'][role]['override'])
+            fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
+            with os.fdopen(fd,'wb') as file:
+                file.write(raw);file.flush();os.fsync(file.fileno())
+            rendered=json.loads(self.command(self.compose_args(item,path)+['config','--format','json']))
+            desired=self.override_data(role,item,self.compiled['services'][role]['override'])['services'][role]
+            observed=rendered['services'][role]
+            # `compose config` re-escapes dollars for reusable serialized output.
+            rendered_env={k:v.replace('$','$$') for k,v in desired['environment'].items()}
+            need(observed['image']==desired['image'] and observed.get('environment')==rendered_env,
+                 'Compose environment changed; stop before freezing workers')
+
+    def override_path(self,role):
+        need(role in self.plan['services'],'Unknown replacement role')
+        return Path(ROOT+'/transactions')/self.ticket/(role+'.yaml')
+
+    def override_data(self,role,item,override):
+        need(item==self.plan['services'][role] and override==self.compiled['services'][role]['override'],
+             'Unapproved override')
+        original=self.previous[role]
+        need(original['Id']==item['containerId'],'Original environment belongs to another container')
+        entries=original['Config']['Env']
+        env=dict(e.split('=',1) for e in entries)
+        need(len(env)==len(entries) and not any(k.startswith('KINU_CD_') for k in env),
+             'Ambiguous original worker environment')
+        private=copy.deepcopy(override)
+        private['services'][role]['environment']=dict(env,**override['services'][role]['environment'])
+        return private
+
+    def override_bytes(self,role,item,override):
+        service=self.override_data(role,item,override)['services'][role]
+        # !reset prevents newly added env_file keys from leaking into an older
+        # worker; !override also removes new explicit Compose environment keys.
+        # Escape interpolation so literal dollars in private values survive.
+        env={k:v.replace('$','$$') for k,v in service['environment'].items()}
+        lines=['services:', '  '+json.dumps(role)+':', '    env_file: !reset []',
+               '    environment: !override '+json.dumps(env,sort_keys=True)]
+        lines += ['    '+k+': '+json.dumps(v,sort_keys=True) for k,v in service.items() if k!='environment']
+        return ('\n'.join(lines)+'\n').encode()
+
+    def compose_args(self,item,path):
+        args=['docker','compose','--project-name','kinu-tabi-test']
+        for p in item['composeOrder']:
+            need(hashlib.sha256(protected_file(p)).hexdigest()==item['composeFiles'][p],'Compose file changed before replacement')
+            args+=['--file',p]
+        return args+['--file',str(path)]
 
     def pause(self,cid):
         need(cid in {x['containerId'] for x in self.plan['services'].values()},'Unapproved pause target')
@@ -208,24 +258,16 @@ print(json.dumps(result))
         need(v['State']['Running'] is False and v['State']['Pid']==0,'Original worker not stopped')
 
     def replace(self,role,item,override):
-        need(item==self.plan['services'][role] and override==self.compiled['services'][role]['override'],'Unapproved override')
-        directory=Path(ROOT+'/transactions')/self.ticket
-        path=directory/(role+'.json')
-        fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
-        with os.fdopen(fd,'w') as file:
-            json.dump(override,file);file.flush();os.fsync(file.fileno())
-        args=['docker','compose','--project-name','kinu-tabi-test']
-        for p in item['composeOrder']:
-            need(hashlib.sha256(protected_file(p)).hexdigest()==item['composeFiles'][p],'Compose file changed before replacement')
-            args+=['--file',p]
-        args+=['--file',str(path),'up','--detach','--no-deps','--no-build','--pull','never',role]
+        path=self.override_path(role)
+        need(protected_file(path)==self.override_bytes(role,item,override),'Private environment overlay changed')
+        args=self.compose_args(item,path)+['up','--detach','--no-deps','--no-build','--pull','never',role]
         self.authority(self.ticket,'worker-bootstrap-requested');self.command(args,45)
 
     def verify_paused_replacement(self,role,item,compiled,ticket):
         v=self.inspect(role);env=dict(x.split('=',1) for x in v['Config']['Env'])
         mounts=[m for m in v['Mounts'] if m['Destination']=='/run/kinu-cd']
         chain=v['Config']['Labels']['com.docker.compose.project.config_files'].split(',')
-        need(chain==item['composeOrder']+[ROOT+'/transactions/'+ticket+'/'+role+'.json'] and
+        need(chain==item['composeOrder']+[ROOT+'/transactions/'+ticket+'/'+role+'.yaml'] and
              all(hashlib.sha256(protected_file(p)).hexdigest()==h for p,h in item['composeFiles'].items()),
              'Replacement compose chain changed')
         need(v['Image']==item['candidateImage'] and v['State']['Running'] is True and v['RestartCount']==0 and
