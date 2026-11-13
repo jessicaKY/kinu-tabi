@@ -8,7 +8,8 @@ from pydantic import Field, StrictBool
 from sqlalchemy import text
 
 from app.booking import Model, Id, fail, lock, usage
-from app.lifecycle import audit, locked_booking, scope, staff
+from app.lifecycle import audit, locked_booking, scope, staff, booking_day_end
+from app.rental_state import returned_units, outstanding_units, active_rental, future_impacts, JAPAN
 
 
 def sync_units(conn):
@@ -110,10 +111,20 @@ def query_day(value,now):
 
 class RentalInput(Model):
     inventoryIds: Annotated[list[Id],Field(min_length=1,max_length=6)]
+    handedAt: Annotated[str,Field(max_length=40)] | None = None
+    reason: Annotated[str,Field(max_length=500)] = ""
 
 
 class ReturnInput(Model):
     returned: StrictBool
+    inventoryIds: Annotated[list[Id],Field(min_length=1,max_length=6)] | None = None
+    condition: Literal['CLEANING','MAINTENANCE','INACTIVE'] = 'CLEANING'
+    reason: Annotated[str,Field(max_length=500)] = ''
+
+
+class ServiceCloseInput(Model):
+    noItemsHanded: StrictBool
+    reason: Annotated[str,Field(min_length=1,max_length=500)]
 
 
 class InventoryState(Model):
@@ -142,6 +153,8 @@ class SlotPatch(Model):
 
 
 def install(app):
+    from app.inventory_alerts import install_routes
+    install_routes(app)
     from app.main import response
     STAFF=Annotated[dict,Depends(staff)]
 
@@ -166,19 +179,23 @@ def install(app):
             output=[]
             for row in rows:
                 args={'id':row['id'],'store':row['store_id'],'kind':row['kind'],'resource':row['resource_id'],'day':day,'now':now}
-                allocations=[dict(r) for r in conn.execute(text('''SELECT a.booking_no,a.date,b.status,a.released FROM unit_allocations a
+                allocations=[dict(r) for r in conn.execute(text('''SELECT a.booking_no,a.date,CASE WHEN EXISTS(SELECT 1 FROM operation_audits e WHERE e.target_id=b.booking_no AND e.action='SERVICE_CLOSED') THEN 'SERVICE_ENDED' ELSE b.status END status,a.released FROM unit_allocations a
                   JOIN bookings b ON b.booking_no=a.booking_no WHERE a.unit_id=:id ORDER BY a.date DESC'''),args).mappings()]
                 reservations=[dict(r) for r in conn.execute(text(f'''SELECT h.status,h.expires_at,b.booking_no,i.quantity
                   FROM resource_holds h JOIN hold_items i ON i.hold_id=h.id LEFT JOIN bookings b ON b.hold_id=h.id
                   WHERE h.store_id=:store AND h.date=:day AND i.kind=:kind AND i.resource_id=:resource AND {ACTIVE}
                   ORDER BY h.created_at'''),args).mappings()]
                 if assigned_reservations is not None:reservations=assigned_reservations[row['id']]
-                rentals=[dict(r) for r in conn.execute(text('SELECT id,booking_no,started_at,returned_at FROM rental_records WHERE :id=ANY(unit_ids) ORDER BY started_at DESC'),args).mappings()]
+                rentals=[dict(r) for r in conn.execute(text('SELECT * FROM rental_records WHERE :id=ANY(unit_ids) ORDER BY started_at DESC'),args).mappings()]
+                for rental in rentals:
+                    rental['returned_at']=returned_units(conn,rental).get(row['id'])
+                    rental['overdue']=not rental['returned_at'] and now.astimezone(JAPAN).date()>rental['started_at'].astimezone(JAPAN).date()
+                impacts=future_impacts(conn,row['id'],now) if row['status']!='AVAILABLE' else []
                 audits=[dict(r) for r in conn.execute(text("SELECT action,details,created_at FROM operation_audits WHERE target_id=:id AND store_id=:store ORDER BY created_at DESC"),args).mappings()]
                 reserved=bool(reservations) or any(a['date']==day and not a['released'] for a in allocations)
                 state='UNAVAILABLE' if row['status']!='AVAILABLE' else 'RESERVED' if reserved else 'AVAILABLE'
                 output.append({**row,'inventoryId':row['id'],'allocations':allocations,'reservations':reservations,
-                  'rentals':rentals,'audits':audits,'availability':state,'availableOnDate':state=='AVAILABLE','queryDate':day})
+                  'rentals':rentals,'affectedBookings':impacts,'audits':audits,'availability':state,'availableOnDate':state=='AVAILABLE','queryDate':day})
             if identifier:
                 if not output: fail('查無授權門市庫存。',404)
                 return response(output[0])
@@ -192,9 +209,10 @@ def install(app):
             row=conn.execute(text('SELECT * FROM inventory_units WHERE id=:id FOR UPDATE'),{'id':identifier}).mappings().first()
             if not row: fail('查無庫存。',404)
             scope(actor,row['store_id'])
-            if row['status']=='RENTED': fail('出借中商品必須先登記歸還。')
-            if body.status!='AVAILABLE':
-                check_inventory_reduction(conn,row,request.app.state.clock().date(),request.app.state.clock())
+            if row['status']=='RENTED' or active_rental(conn,identifier): fail('出借中商品必須先逐件登記歸還。')
+            if not body.reason.strip(): fail('請填寫實際整備或維修原因。',422)
+            # Actual damage must be recordable even when future bookings exist.
+            impacts=future_impacts(conn,identifier,request.app.state.clock()) if body.status!='AVAILABLE' else []
             conn.execute(text('UPDATE inventory_units SET status=:status WHERE id=:id'),{'id':identifier,'status':body.status})
             if body.status=='AVAILABLE':
                 conn.execute(text("""UPDATE bookings b SET status='COMPLETED' WHERE status='RETURNED'
@@ -202,7 +220,7 @@ def install(app):
                   AND NOT EXISTS (SELECT 1 FROM unit_allocations a JOIN inventory_units u ON u.id=a.unit_id
                     WHERE a.booking_no=b.booking_no AND u.status<>'AVAILABLE')"""),{'id':identifier})
             audit(conn,actor['uid'],row['store_id'],'INVENTORY_STATE',identifier,request.app.state.clock(),old=row['status'],new=body.status,reason=body.reason)
-            return response({'status':body.status})
+            return response({'status':body.status,'affectedBookings':impacts,'message':'已記錄實物狀態；有後續預約，請確認換件或聯絡客人。' if impacts else '已更新實物狀態。'})
 
     @app.get('/api/admin/inventory-summary')
     def inventory_summary(request: Request,actor: STAFF,date: str|None=None):
@@ -247,16 +265,38 @@ def install(app):
                 if set(prior['unit_ids'])!=set(body.inventoryIds): fail('已出借的庫存清單不同。')
                 return response({'rentalId':prior['id'],'status':'RETURNED' if prior['returned_at'] else 'RENTED'})
             if row['status']!='REDEEMED': fail('核銷完成後才能出借。')
+            now=request.app.state.clock()
+            try: handed=datetime.fromisoformat(body.handedAt) if body.handedAt else now
+            except ValueError: fail('實際交付時間格式不正確。',422)
+            if handed.tzinfo is None or handed>now: fail('實際交付時間必須含時區，且不得晚於現在。',422)
+            if body.handedAt and not body.reason.strip(): fail('補登出借必須填寫原因。',422)
+            if handed.astimezone(JAPAN).date()!=date.fromisoformat(row['snapshot']['date']): fail('交付時間必須在原預約日期；跨日補登請填寫當時實際時間。')
             units=list(conn.execute(text('SELECT unit_id FROM unit_allocations WHERE booking_no=:id AND NOT released'),{'id':number}).scalars())
             if len(set(body.inventoryIds))!=len(body.inventoryIds) or set(units)!=set(body.inventoryIds): fail('交付庫存必須與此預約分配的全部商品一致。')
             actual=conn.execute(text("SELECT id FROM inventory_units WHERE id=ANY(:ids) AND status='AVAILABLE' FOR UPDATE"),{'ids':units}).all()
             if len(actual)!=len(units): fail('所選庫存尚未完成整備。')
-            identifier='RL'+secrets.token_hex(10).upper();now=request.app.state.clock()
-            conn.execute(text('INSERT INTO rental_records VALUES (:id,:booking,:actor,:units,:now,NULL,NULL)'),{'id':identifier,'booking':number,'actor':actor['uid'],'units':units,'now':now})
+            identifier='RL'+secrets.token_hex(10).upper()
+            conn.execute(text('INSERT INTO rental_records VALUES (:id,:booking,:actor,:units,:now,NULL,NULL)'),{'id':identifier,'booking':number,'actor':actor['uid'],'units':units,'now':handed})
             conn.execute(text("UPDATE inventory_units SET status='RENTED' WHERE id=ANY(:ids)"),{'ids':units})
             conn.execute(text("UPDATE bookings SET status='RENTED' WHERE booking_no=:id"),{'id':number})
-            audit(conn,actor['uid'],row['snapshot']['storeId'],'RENTAL_START',number,now,inventoryIds=units)
+            audit(conn,actor['uid'],row['snapshot']['storeId'],'RENTAL_START',number,now,inventoryIds=units,handedAt=handed.isoformat(),reason=body.reason,correction=body.handedAt is not None)
             return response({'rentalId':identifier,'status':'RENTED'})
+
+    @app.post('/api/admin/bookings/{number}/close-unserved')
+    def close_unserved(number: str,body: ServiceCloseInput,request: Request,actor: STAFF):
+        if not body.noItemsHanded or not body.reason.strip(): fail('請確認未交付任何商品，並填寫結束原因。',422)
+        with request.app.state.engine.begin() as conn:
+            row=locked_booking(conn,number);scope(actor,row['snapshot']['storeId']);now=request.app.state.clock()
+            if conn.execute(text("SELECT 1 FROM operation_audits WHERE action='SERVICE_CLOSED' AND target_id=:id"),{'id':number}).first():
+                return response({'status':'SERVICE_ENDED','message':'此筆已確認未交付結案。'})
+            if row['status'] not in ('CHECKED_IN','REDEEMED'): fail('僅限已到場、尚未出借的預約。')
+            if conn.execute(text('SELECT 1 FROM rental_records WHERE booking_no=:id'),{'id':number}).first(): fail('已有出借紀錄，請依實際商品逐件登記歸還。')
+            conn.execute(text("UPDATE bookings SET status='COMPLETED' WHERE booking_no=:id"),{'id':number})
+            conn.execute(text("UPDATE resource_holds SET status='RELEASED' WHERE id=:id"),{'id':row['hold_id']})
+            conn.execute(text('UPDATE unit_allocations SET released=true WHERE booking_no=:id'),{'id':number})
+            conn.execute(text('UPDATE booking_tickets SET token_hash=NULL,expires_at=NULL WHERE booking_no=:id'),{'id':number})
+            audit(conn,actor['uid'],row['snapshot']['storeId'],'SERVICE_CLOSED',number,now,reason=body.reason,noItemsHanded=True)
+            return response({'status':'SERVICE_ENDED','message':'已記錄到場未服務並解除占用；商品實物狀態與付款維持原紀錄。'})
 
     @app.post('/api/admin/inventory-transfers')
     def transfer(body: TransferInput,request: Request,actor: STAFF):
@@ -281,19 +321,33 @@ def install(app):
 
     @app.post('/api/admin/rentals/{identifier}/return')
     def returned(identifier: str,body: ReturnInput,request: Request,actor: STAFF):
-        if not body.returned: fail('請確認商品已歸還。',422)
+        if not body.returned: fail('請確認商品已歸還或已逐件核對異常。',422)
+        if body.inventoryIds is None: fail('請重新載入頁面，逐件指定本次歸還或異常處理的商品；不能直接全數歸還。',422)
         with request.app.state.engine.begin() as conn:
             rental=conn.execute(text('SELECT * FROM rental_records WHERE id=:id'),{'id':identifier}).mappings().first()
             if not rental: fail('查無租借紀錄。',404)
             row=locked_booking(conn,rental['booking_no']);scope(actor,row['snapshot']['storeId'])
             rental=conn.execute(text('SELECT * FROM rental_records WHERE id=:id FOR UPDATE'),{'id':identifier}).mappings().one()
-            if rental['returned_at']: return response({'status':'RETURNED'})
-            now=request.app.state.clock()
-            conn.execute(text('UPDATE rental_records SET returned_at=:now,returned_by=:actor WHERE id=:id'),{'id':identifier,'now':now,'actor':actor['uid']})
-            conn.execute(text("UPDATE inventory_units SET status='CLEANING' WHERE id=ANY(:ids)"),{'ids':rental['unit_ids']})
-            conn.execute(text("UPDATE bookings SET status='RETURNED' WHERE booking_no=:id"),{'id':row['booking_no']})
-            audit(conn,actor['uid'],row['snapshot']['storeId'],'RENTAL_RETURN',row['booking_no'],now)
-            return response({'status':'RETURNED','message':'已歸還，商品待檢查與清潔；當日不重複出租。'})
+            selected=body.inventoryIds
+            if len(set(selected))!=len(selected) or not set(selected)<=set(rental['unit_ids']): fail('歸還商品必須屬於此筆出借，且不可重複。',422)
+            if body.condition!='CLEANING' and not body.reason.strip(): fail('維修或停用／遺失必須填寫原因。',422)
+            done=returned_units(conn,rental)
+            fresh=[unit for unit in selected if unit not in done]
+            now=request.app.state.clock();impacts=[]
+            for unit in sorted(fresh):
+                current=conn.execute(text('SELECT status FROM inventory_units WHERE id=:id FOR UPDATE'),{'id':unit}).scalar_one()
+                if current!='RENTED': fail('商品實物狀態與出借紀錄不符，請先查核。')
+                conn.execute(text('UPDATE inventory_units SET status=:status WHERE id=:id'),{'id':unit,'status':body.condition})
+                audit(conn,actor['uid'],row['snapshot']['storeId'],'RENTAL_UNIT_RETURN',identifier,now,inventoryId=unit,condition=body.condition,reason=body.reason,bookingNo=row['booking_no'])
+                audit(conn,actor['uid'],row['snapshot']['storeId'],'INVENTORY_STATE',unit,now,old=current,new=body.condition,reason=body.reason or '門市確認歸還，待檢查與清潔',rentalId=identifier)
+                impacts.extend(future_impacts(conn,unit,now))
+            remaining=[unit for unit in rental['unit_ids'] if unit not in done and unit not in fresh]
+            if not remaining and not rental['returned_at']:
+                conn.execute(text('UPDATE rental_records SET returned_at=:now,returned_by=:actor WHERE id=:id'),{'id':identifier,'now':now,'actor':actor['uid']})
+                conn.execute(text("UPDATE bookings SET status='RETURNED' WHERE booking_no=:id"),{'id':row['booking_no']})
+                audit(conn,actor['uid'],row['snapshot']['storeId'],'RENTAL_RETURN',row['booking_no'],now)
+            return response({'status':'PARTIALLY_RETURNED' if remaining else 'RETURNED','outstandingInventoryIds':remaining,'affectedBookings':impacts,
+                'message':('已記錄所選商品；其餘商品仍未歸還。' if remaining else '已記錄全部商品；完成檢查與整備後才可出租。')+(' 有後續預約，請確認換件或聯絡客人。' if impacts else '')})
 
     @app.get('/api/admin/slots')
     def slots(request: Request,actor: STAFF,date: str|None=None):

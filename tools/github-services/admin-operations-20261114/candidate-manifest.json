@@ -1,0 +1,63 @@
+{
+  "status": "local-candidate-not-published",
+  "frontendCommit": "e05275d51c8ef756c2fe2d648d7b24039e3452cf",
+  "frontendBase": "4631906d7b81ec911c6bd393523f65a1435a1a91",
+  "apiBaseline": "971fc5593e7f64fbcd6d75fc33f99847d669d0fc",
+  "services": {
+    "api": [
+      {
+        "path": "app/admin_order_summary.py",
+        "baselineSha256": null,
+        "candidateSha256": "f25bb37a6227f11bcedd2bd4c292d3ea21ca63d0bdce8c9c71213d735d545b4d"
+      },
+      {
+        "path": "app/lifecycle.py",
+        "baselineSha256": "b95557b3bb7b36cc8b8008994eab662088d7dcb5261b79491ded2a1d554023b9",
+        "candidateSha256": "d274aa1c7705410baf693c5ba9dd5c7aeaade7822d0ccd3ebe578920833854b3"
+      },
+      {
+        "path": "app/operations.py",
+        "baselineSha256": "2723d3b93a5bc9ea4b185856d9f2d817efd5ce273294d13dd2a2b023f3469928",
+        "candidateSha256": "ff6e6b0ffd0bbd83e084f0eb2bd1b73896e35adfb85e56475ed8355c19809bb4"
+      },
+      {
+        "path": "app/inventory_alerts.py",
+        "baselineSha256": null,
+        "candidateSha256": "48fe1341b8f4149fb4d7b2159ca4ca4de3372bb121f4febe344624698bc088c0"
+      }
+    ],
+    "lifecycle-worker": [
+      {
+        "path": "app/inventory_alerts.py",
+        "baselineSha256": null,
+        "candidateSha256": "48fe1341b8f4149fb4d7b2159ca4ca4de3372bb121f4febe344624698bc088c0"
+      },
+      {
+        "path": "app/lifecycle_worker.py",
+        "baselineSha256": "c08e958a8bfbfcc4b0959a35721b40b3e20f76af81c56bb7854440ac62dc2dcc",
+        "candidateSha256": "3256afb3b1b878b4c83b4412924e3a138cc2075f08e0dab1155d64396e724090"
+      },
+      {
+        "path": "app/rental_state.py",
+        "baselineSha256": null,
+        "candidateSha256": "c0b01f69beb93a8c10c2f68f69fa85ce9e00b9c93ebfe9586fac40130a4168e8"
+      }
+    ]
+  },
+  "verification": {
+    "frontendTestsPassed": 16,
+    "frontendTestsSkippedUnaffected": 3,
+    "typescript": "passed",
+    "apiChangedScopeChecksPassed": 15,
+    "workerFenceChecksPassed": 3,
+    "workerRealDependencySweep": "passed in isolated DB",
+    "ui": "five routes + store switch + contact audit + desktop and 390px layout",
+    "realPaymentMailAICalls": 0
+  },
+  "publication": {
+    "pushed": false,
+    "ciDispatched": false,
+    "deployed": false,
+    "constraint": "Prior user hold in ops/PENDING_RELEASES.md; API + worker + frontend must be coordinated for release."
+  }
+}

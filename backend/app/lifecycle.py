@@ -120,9 +120,11 @@ def booking_result(conn, row, now=None):
     refunds=refund_rows(conn,row['booking_no'])
     captured=order['captured_amount']
     refunded=None if any(r['status']=='SUCCEEDED' and r['is_captured'] is None for r in refunds) else sum(r['amount'] for r in refunds if r['status']=='SUCCEEDED' and r['is_captured'] is True)
+    from app.rental_state import fulfillment
+    physical=fulfillment(conn,row,now)
     expired=row['status'] in ('CONFIRMED','CHECKED_IN','NO_SHOW') and now>=booking_day_end(row)
-    effective='PAYMENT_PENDING' if row['status']=='CONFIRMED' and not accepted else 'NO_SHOW' if expired else row['status']
-    return {**row['snapshot'],'bookingNo':row['booking_no'],'orderNo':row['order_no'],'status':('PAYMENT_PENDING' if row['status']=='CONFIRMED' and not accepted else row['status']),
+    effective='PAYMENT_PENDING' if row['status']=='CONFIRMED' and not accepted else 'ATTENDED_UNFINISHED' if expired and row['status']=='CHECKED_IN' else 'NO_SHOW' if expired else 'SERVICE_ENDED' if physical['fulfillmentStatus']=='SERVICE_ENDED' else row['status']
+    return {**row['snapshot'],**physical,'bookingNo':row['booking_no'],'orderNo':row['order_no'],'status':('PAYMENT_PENDING' if row['status']=='CONFIRMED' and not accepted else row['status']),
             'displayStatus':effective,'ticketValidUntil':booking_day_end(row).isoformat(),
             'inventoryIds':allocations,'rentalId':rental,
             'memberArchived':member_archived(conn,row),
@@ -158,6 +160,8 @@ def cancellation(conn, row, actor, kind, reason, amount, now):
     conn.execute(text('''INSERT INTO booking_cancellations VALUES (:id,:booking,:kind,:actor,:reason,:amount,:now)'''),
         {'id':identifier,'booking':row['booking_no'],'kind':kind,'actor':actor,'reason':reason,'amount':amount,'now':now})
     if kind!='WEATHER':
+        if conn.execute(text('SELECT 1 FROM rental_records WHERE booking_no=:id'),{'id':row['booking_no']}).first():
+            fail('已有出借紀錄，取消或退款不能取代實物歸還；請先核對租借紀錄。')
         conn.execute(text("UPDATE bookings SET status='CANCELLED' WHERE booking_no=:id"),{'id':row['booking_no']})
         conn.execute(text("UPDATE resource_holds SET status='RELEASED' WHERE id=:id"),{'id':row['hold_id']})
         conn.execute(text('UPDATE unit_allocations SET released=true WHERE booking_no=:id'),{'id':row['booking_no']})
@@ -298,7 +302,9 @@ def install(app):
               JOIN resource_holds h ON h.id=p.hold_id JOIN stores s ON s.id=h.store_id
               LEFT JOIN bookings b ON b.order_no=p.order_no WHERE h.store_id=ANY(:stores)
               ORDER BY p.created_at DESC LIMIT 200'''),{'stores':[g['store_id'] for g in actor['grants']]}).mappings().all()
-            return response([{**r,'id':r['order_no'],'status':r['payment_status'],'paymentStatus':r['payment_status'],
+            from app.admin_order_summary import order_metadata
+            metadata=order_metadata(conn,[r['order_no'] for r in rows],[g['store_id'] for g in actor['grants']],request.app.state.clock())
+            return response([{**r,**metadata.get(r['order_no'],{}),'id':r['order_no'],'status':r['payment_status'],'paymentStatus':r['payment_status'],
                 'finance':{'captureStatus':r['capture_status'],'capturedAmount':r['captured_amount'],'refundedAmount':None,'netCapturedAmount':None,'settlementStatus':'NOT_CONNECTED'},
                 'refunds':[dict(x) for x in conn.execute(text('SELECT id,amount,currency,status,is_captured FROM refunds WHERE order_no=:id ORDER BY created_at'),{'id':r['order_no']}).mappings()]} for r in rows])
 
@@ -313,7 +319,10 @@ def install(app):
                 FROM operation_audits a WHERE a.target_id=b.booking_no AND a.store_id=b.snapshot->>'storeId'
                 AND a.action IN ('STAFF_ARCHIVE','STAFF_RESTORE') ORDER BY a.id DESC LIMIT 1),false)=:archived)
               ORDER BY created_at DESC LIMIT 200'''),{'stores':stores,'day':date,'status':status,'archived':archived}).mappings()
-            return response([{**booking_result(conn,r,request.app.state.clock()),'staffArchived':staff_archived(conn,r)} for r in rows])
+            from app.admin_order_summary import booking_names
+            rows=list(rows)
+            names=booking_names(conn,[r['booking_no'] for r in rows],stores)
+            return response([{**booking_result(conn,r,request.app.state.clock()),'contact':names.get(r['booking_no'],{}),'staffArchived':staff_archived(conn,r)} for r in rows])
 
     @app.get('/api/admin/bookings/{number}')
     def admin_detail(number: str,request: Request,actor: STAFF):
