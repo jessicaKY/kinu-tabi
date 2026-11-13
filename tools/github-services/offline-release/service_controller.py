@@ -137,7 +137,8 @@ class Controller:
         # Raw templates/secret values never enter shared state or evidence archives.
         request = self.driver.prepare(op, now, ticket)
         a.update(phase='services-requested', requestedAt=now, operation=op, requestSha256=digest(request))
-        if op['service']=='worker-group':
+        if op['service'] == 'worker-group' or (op['service'] == 'api' and
+                getattr(self.driver, 'requires_api_host_context', False)):
             # Immutable request context is bound by the Ticket sent through SSM.
             a['hostContext']=self.driver.host_context(op,request,ticket)
         self.store.write(rev, state)

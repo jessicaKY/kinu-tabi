@@ -16,7 +16,8 @@ import sys
 ROOT = Path('/opt/kinu/cd')
 MODULES = frozenset('bootstrap_host common drill evidence_store final_acceptance host_github '
     'legacy_idle mcp_plan release_plan service_controller shared_store ssm_contract '
-    'worker_bootstrap worker_executor worker_fence worker_request'.split())
+    'worker_bootstrap worker_executor worker_fence worker_request '
+    'api_plan api_request api_host api_executor service_executor'.split())
 
 
 def require(ok):
@@ -40,7 +41,7 @@ def protected(path, limit):
 
 def verify_package(manifest, sources):
     require(set(manifest)=={'version','entrypoint','modules'} and manifest['version']==1 and
-            manifest['entrypoint']=='worker_executor' and set(manifest['modules'])==MODULES and
+            manifest['entrypoint']=='service_executor' and set(manifest['modules'])==MODULES and
             set(sources)==MODULES)
     for name, raw in sources.items():
         expected=manifest['modules'][name]
@@ -80,8 +81,8 @@ def main():
         require(not any(name in sys.modules for name in MODULES))
         sys.dont_write_bytecode=True
         sys.meta_path.insert(0,VerifiedSources(sources,directory))
-        import worker_executor
-        return worker_executor.main()
+        import service_executor
+        return service_executor.main()
     except Exception:
         print('Fixed executor refused this request; inspect package and shared transaction.',file=sys.stderr)
         return 1

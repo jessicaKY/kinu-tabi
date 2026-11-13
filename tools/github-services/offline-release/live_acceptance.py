@@ -55,8 +55,10 @@ def collect(store,evidence,controller,ticket,config,env,clock):
     controller.preflight(active['plan'],int(clock()))
     op=active['plan']['operations'][-1];result=active['results'][-1]
     proof=controller.proof(result['evidence'],'operation',digest(op),source,int(clock()),result['checkedAt'])
-    need(op['service']=='worker-group' and op['kind']=='resume' and proof['passed'] is True and
-         proof['identity']==op['candidate'],'Workers have not resumed')
+    need(((op['service']=='worker-group' and op['kind']=='resume') or
+          (config.get('releaseType')=='api' and op['service']=='api' and op['kind']=='replace' and
+           len(active['plan']['operations'])==1)) and proof['passed'] is True and
+         proof['identity']==op['candidate'],'Required service operation has not completed')
     published=state['published'];front=config['frontend'];manifest=front['manifest']
     need(manifest['sourceCommit']==published['sourceCommit'] and manifest['deployment']==published['deployment'] and
          digest(published['frontendDelivery'])==front['deliverySha256'] and

@@ -75,6 +75,11 @@ class AwsServiceIO:
             worker_request.verify(state,active.get('hostContext',{}),ticket,now)
             need(active.get('phase')=='services-requested' and 0<=now-active['requestedAt']<=60,
                  'Grouped worker dispatch already sent or stale')
+        elif active.get('operation',{}).get('service')=='api':
+            import api_request
+            api_request.verify(state,active.get('hostContext',{}),ticket,now)
+            need(active.get('phase')=='services-requested' and 0<=now-active['requestedAt']<=60,
+                 'API dispatch already sent or stale')
         else:
             self.verify_single_intent(state,active,request,now)
         result=self.call('send-command',request)

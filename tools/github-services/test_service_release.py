@@ -103,4 +103,10 @@ class Tests(unittest.TestCase):
         prepared=self.call();result=self.call(INPUT_ACTION='查核既有批次',INPUT_TICKET=prepared['ticket'])
         self.assertEqual(result['commandsSent'],0);self.assertEqual(self.host.calls,[]);self.assertEqual(self.google.sends,[])
 
+def load_tests(loader,suite,pattern):
+    sys.path.insert(0,str(Path(__file__).parent/'api-release'))
+    suite.addTests(loader.loadTestsFromName('test_api_release'))
+    suite.addTests(loader.loadTestsFromName('test_api_integration'))
+    return suite
+
 if __name__=='__main__':unittest.main()

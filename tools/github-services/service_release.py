@@ -7,6 +7,7 @@ import sys
 import time
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE/'offline-release'))
+sys.path.insert(0,str(HERE/'api-release'))
 sys.path.insert(0,str(HERE.parent/'github-cd'))
 from common import need,digest,sha
 from github_transport import GithubAPI
@@ -48,6 +49,9 @@ def run(env,*,clock=time.time,sleep=time.sleep,api=None,config=None,policy=None,
     config=config or json.loads((HERE/'release-config.json').read_text())
     policy=policy or github_ci.load_policy(HERE.parent/'github-cd'/'ci-policy.json')
     need(api('GET',PREFIX+'git/ref/heads/main',None)['object']['sha']==source,'Main moved; use exact reviewed source')
+    if config.get('releaseType')=='api':
+        import api_runner
+        return api_runner.run(env,run,api,store,evidence,config,policy,clock=clock,sleep=sleep)
     trusted=collector_hashes();state,rev=store.read();action=env['INPUT_ACTION']
     if action=='準備整套發布':
         need(state.get('authority')=='github' and state.get('enabled') is True and state.get('macPublisherEnabled') is False and

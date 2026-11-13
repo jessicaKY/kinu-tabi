@@ -24,3 +24,15 @@ SSM 每個固定命令上限 900 秒，整個 Actions 工作上限 25 分鐘。�
 ## 後續服務版本
 
 後續改動仍須產出新的固定服務清單、來源、成品與相容性計畫。首次安裝計畫不能對已裝 fence 的 worker 重跑；既有 `aws-preparation/host_executor.py` 是保留的 image-only 準備實作，仍未啟用，不能拿來繞過共用鎖或當成常態 API 發布已驗收。API 本批未改，不為展示而重新部署。需要 API 來源端維護或另一種 worker 更新時，須先備妥對應的安全更新計畫與實際接線，再執行該次版本，不得宣稱本批涵蓋所有未來更新。
+
+## API CD（2026-11-13）
+
+本批 `releaseType=api` 沿用 `services-cd.yml`、`cd/state` 共用鎖、既有 OIDC 與固定 SSM v2；不另開入口。準備階段須核對同一 SHA 的 CI、兩份可下載封存、已安裝 executor、免費額度與容量。完成準備後保留同一 ticket，由本人勾選確認並執行「執行已核准批次」。準備完成不代表正式發布。
+
+首次候選保留原 API 的全部業務 layers 及 runtime Config，只增加 `/usr/local/share/kinu/api-release.json` 來源標記，藉不同 immutable image 驗證真實替換。僅適用本批 schema 相容、映像限定更新；後續候選仍須更新基準、封存及相容性證據。本批沒有資料 migration；原有啟動流程會照常執行。
+
+API 為單機短暫維護。固定 Uvicorn PID1 收到 SIGTERM 後停止接受新連線、等待在途請求；`docker stop --time -1` 不強制殺除。客戶端等待逾時、回應遺失或主機基準改變均保留同一操作與鎖，不自動重送或重新準備。確認正常結束和 shutdown 日誌後才替換映像，保留原實際環境、掛載與 compose 設定，四個 worker 不重啟。健康、映像、來源標記、設定或 worker 身分不符均不能 complete。
+
+驗收採 verificationVersion=2：正式站全檔與 API、Vercel 別名指向、AWS 單筆保留路徑參數的 307 與直接 API；5173 沿用既有固定轉址證據，未改業務沿用既有驗收。只有本批操作及必要入口核對通過才更新 serviceVersions.api/backendImage 並釋放鎖。
+
+復原依據：前一 API immutable image 已獨立封存，原 compose 鏈與實際私密環境保留在主機交易資料；executor 安裝保存前一 loader/activation。失敗只查核同一 SSM command/交易日誌，先確認是否已停止或替換，再由既有共用鎖下的限定復原處理；本批不自動回滾、還原資料庫或刪除部署。

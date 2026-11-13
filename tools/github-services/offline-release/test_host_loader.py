@@ -7,7 +7,7 @@ import host_loader as h
 class Tests(unittest.TestCase):
     def fixture(self):
         sources={n:b'VALUE=42\n' for n in h.MODULES}
-        return {'version':1,'entrypoint':'worker_executor',
+        return {'version':1,'entrypoint':'service_executor',
             'modules':{n:hashlib.sha256(s).hexdigest() for n,s in sources.items()}},sources
 
     def test_changed_source_unknown_module_and_entrypoint_rejected(self):
