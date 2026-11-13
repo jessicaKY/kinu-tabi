@@ -103,10 +103,30 @@ class Tests(unittest.TestCase):
         prepared=self.call();result=self.call(INPUT_ACTION='查核既有批次',INPUT_TICKET=prepared['ticket'])
         self.assertEqual(result['commandsSent'],0);self.assertEqual(self.host.calls,[]);self.assertEqual(self.google.sends,[])
 
+class ProfileTests(unittest.TestCase):
+    def test_prepare_selects_profile_and_execution_uses_ticket(self):
+        import update_runner,mcp_runner
+        cfg={'releaseType':'selectable','releases':{k:{'releaseType':k,'frontendSource':'published-before'} for k in ('workers','mcp')}}
+        run={'sourceCommit':'a'*40,'id':1,'quota':{}}
+        api=API({'published':{},'active':None})
+        with patch.object(runner.service_identity,'context',return_value=run),patch.object(mcp_runner,'run',return_value={'selected':'mcp'}) as m,patch.object(update_runner,'run',return_value={'selected':'workers'}) as w:
+            result=runner.run({'INPUT_ACTION':'準備整套發布','INPUT_TARGET':'mcp'},api=api,config=cfg,policy={'test':True})
+            self.assertEqual(result,{'selected':'mcp'});w.assert_not_called()
+            api=API({'published':{},'active':{'ticket':'f'*64,'plan':{'operations':[{'service':'mcp'}]}}})
+            result=runner.run({'INPUT_ACTION':'執行已核准批次','INPUT_TARGET':'workers','INPUT_TICKET':'f'*64},api=api,config=cfg,policy={'test':True})
+            self.assertEqual(result,{'selected':'mcp'});w.assert_not_called()
+            with self.assertRaises(ValueError):runner.run({'INPUT_ACTION':'執行已核准批次','INPUT_TICKET':'e'*64},api=api,config=cfg,policy={'test':True})
+
+
 def load_tests(loader,suite,pattern):
     sys.path.insert(0,str(Path(__file__).parent/'api-release'))
     suite.addTests(loader.loadTestsFromName('test_api_release'))
     suite.addTests(loader.loadTestsFromName('test_api_integration'))
+    sys.path.insert(0,str(Path(__file__).parent/'worker-release'))
+    suite.addTests(loader.loadTestsFromName('test_worker_update'))
+    suite.addTests(loader.loadTestsFromName('test_update_integration'))
+    sys.path.insert(0,str(Path(__file__).parent/'mcp-release'))
+    suite.addTests(loader.loadTestsFromName('test_mcp_independent'))
     return suite
 
 if __name__=='__main__':unittest.main()

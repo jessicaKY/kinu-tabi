@@ -36,3 +36,16 @@ API 為單機短暫維護。固定 Uvicorn PID1 收到 SIGTERM 後停止接受�
 驗收採 verificationVersion=2：正式站全檔與 API、Vercel 別名指向、AWS 單筆保留路徑參數的 307 與直接 API；5173 沿用既有固定轉址證據，未改業務沿用既有驗收。只有本批操作及必要入口核對通過才更新 serviceVersions.api/backendImage 並釋放鎖。
 
 復原依據：前一 API immutable image 已獨立封存，原 compose 鏈與實際私密環境保留在主機交易資料；executor 安裝保存前一 loader/activation。失敗只查核同一 SSM command/交易日誌，先確認是否已停止或替換，再由既有共用鎖下的限定復原處理；本批不自動回滾、還原資料庫或刪除部署。
+
+
+## 常態 worker 與獨立 MCP 候選（2026-11-13）
+
+同一 `services-cd.yml` 入口支援準備目標 workers 或 mcp；正式執行／查核由已保存票據決定服務，不因表單預設值切換範圍。API 既有模式保留。`releaseType=selectable` 的受審查設定可同時保存兩個限定候選；任何映像、來源、主機／Cloud Run 設定基準或封存更動須鎖定新候選並取得同版 CI。準備階段不交換雲端身分或部署；最後本人核取及 Run workflow 保留。
+
+worker 常態更新只接受已裝 FileFence 的 1–4 個指定服務：保留既有歷史、停止接新工作、等待 active=0 與 uncertain=0，讀取外部未決工作統計，才停止原容器、切換 fence image、以固定映像重建。全部候選仍停工時先核對來源／設定／API 與未選服務，再恢復接單。任一步異常均保留同一鎖及 journal，不清空 active/uncertain、不自動回滾或重送。既有首次 bootstrap 不得重跑。
+
+MCP 獨立流程只有 stage → 無副作用探測 → promote，不要求 worker bootstrap/resume，也不發送 AWS 指令。保留固定映像 digest、原設定與原流量回復依據。
+
+新模式驗收的前端 manifest 從當批 publishedBefore/plan.baselineSha256 綁定的 cloudEvidence 取得，以不可變 cd/state commit、固定 records/<hash>/manifest.json 路徑及 SHA256 核對，避免硬編碼舊前端版本。入口仍採 version2 的實測／平台別名／沿用證據分層。
+
+目前這是候選能力，實際啟用／發布／本人驗收以 KT-WORKERS-CD-20261113 與 KT-CICD-REMAINDER-20261113 證據為準；不得把本節當成已發布。

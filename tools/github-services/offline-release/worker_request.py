@@ -29,6 +29,9 @@ def request(value):return ssm_contract.runtime_request_preview(digest(value),DOC
 
 
 def verify(remote,value,ssm_ticket,now):
+    if value.get('kind')=='update':
+        import update_request
+        return update_request.verify(remote,value,ssm_ticket,now)
     exact(value,'version batchTicket operationId kind bootstrapPlan acceptance')
     active=remote.get('active') or {}
     need(value['version']==1 and sha(ssm_ticket) and digest(value)==ssm_ticket and

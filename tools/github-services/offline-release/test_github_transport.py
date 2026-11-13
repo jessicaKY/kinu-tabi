@@ -31,3 +31,17 @@ class Tests(unittest.TestCase):
             {'path':'product.py','mode':'100644','type':'blob','content':'x'}]})
 
 if __name__=='__main__':unittest.main()
+
+
+class RoutineManifestTests(__import__('unittest').TestCase):
+    def test_new_manifest_reads_stay_pinned_and_read_only(self):
+        from github_transport import check_request
+        from shared_store import PREFIX
+        paths=['tools/github-services/'+kind+'/artifacts/manifest.json' for kind in ('worker-release','mcp-release')]
+        paths+=['release-state/records/'+'a'*64+'/manifest.json']
+        for path in paths:
+            fixed=PREFIX+'contents/'+path+'?ref='+'b'*40
+            check_request('GET',fixed,None)
+            with self.assertRaises(ValueError):check_request('GET',PREFIX+'contents/'+path+'?ref=main',None)
+            with self.assertRaises(ValueError):check_request('PUT',fixed,{'branch':'cd/state','content':'anything'})
+        with self.assertRaises(ValueError):check_request('GET',PREFIX+'contents/release-state/records/'+'a'*64+'/private.json?ref='+'b'*40,None)

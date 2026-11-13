@@ -17,7 +17,8 @@ ROOT = Path('/opt/kinu/cd')
 MODULES = frozenset('bootstrap_host common drill evidence_store final_acceptance host_github '
     'legacy_idle mcp_plan release_plan service_controller shared_store ssm_contract '
     'worker_bootstrap worker_executor worker_fence worker_request '
-    'api_plan api_request api_host api_executor service_executor'.split())
+    'api_plan api_request api_host api_executor service_executor '
+    'update_plan update_request update_host update_executor'.split())
 
 
 def require(ok):

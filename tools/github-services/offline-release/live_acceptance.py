@@ -48,6 +48,27 @@ def facts_from_report(report,manifest,local):
     final_acceptance.validate(facts);return facts
 
 
+def frontend_snapshot(store,published,active):
+    """Read only the exact archived manifest pinned by this batch's published baseline."""
+    import re
+    from preflight_collectors import file_json
+    from common import sha
+    need(active['publishedBefore']==published and digest(published)==active['plan']['baselineSha256'],
+         'Frontend baseline not bound to current batch')
+    pin=published['cloudEvidence'];path=pin['manifest']
+    need(re.fullmatch(r'release-state/records/[0-9a-f]{64}/manifest\.json',path) and
+         sha(pin['manifestSha256']) and sha(pin['reportSha256']),'Unapproved frontend proof path')
+    head=store.api('GET','git/ref/heads/cd/state')['object']['sha']
+    need(sha(head,40),'Unpinned state revision')
+    snapshot,_=store.read_at(head)
+    need(snapshot['active']==active and snapshot['published']==published,'Shared state moved before manifest read')
+    manifest=file_json(store.transport,path,head,pin['manifestSha256'])
+    need(manifest['sourceCommit']==published['sourceCommit'] and manifest['deployment']==published['deployment'],
+         'Archived frontend manifest differs from published version')
+    return {'manifest':manifest,'manifestSha256':pin['manifestSha256'],
+            'deliverySha256':digest(published['frontendDelivery']),'inheritedReportSha256':pin['reportSha256']}
+
+
 def collect(store,evidence,controller,ticket,config,env,clock):
     state,_=store.read();active=state['active'];source=active['plan']['sourceCommit']
     need(active['ticket']==ticket and active['phase']=='services-awaiting-completion' and
@@ -55,11 +76,16 @@ def collect(store,evidence,controller,ticket,config,env,clock):
     controller.preflight(active['plan'],int(clock()))
     op=active['plan']['operations'][-1];result=active['results'][-1]
     proof=controller.proof(result['evidence'],'operation',digest(op),source,int(clock()),result['checkedAt'])
-    need(((op['service']=='worker-group' and op['kind']=='resume') or
+    need(((op['service']=='worker-group' and (op['kind']=='resume' or
+           (config.get('releaseType')=='workers' and op['kind']=='update' and len(active['plan']['operations'])==1))) or
+          (config.get('releaseType')=='mcp' and op['service']=='mcp' and op['kind']=='promote' and
+           len(active['plan']['operations'])==2) or
           (config.get('releaseType')=='api' and op['service']=='api' and op['kind']=='replace' and
            len(active['plan']['operations'])==1)) and proof['passed'] is True and
          proof['identity']==op['candidate'],'Required service operation has not completed')
-    published=state['published'];front=config['frontend'];manifest=front['manifest']
+    published=state['published']
+    front=frontend_snapshot(store,published,active) if config.get('frontendSource')=='published-before' else config['frontend']
+    manifest=front['manifest']
     need(manifest['sourceCommit']==published['sourceCommit'] and manifest['deployment']==published['deployment'] and
          digest(published['frontendDelivery'])==front['deliverySha256'] and
          published['cloudEvidence']['manifestSha256']==front['manifestSha256'] and

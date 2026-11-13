@@ -8,6 +8,12 @@ on:
         required: true
         type: choice
         options: [準備整套發布, 執行已核准批次, 查核既有批次]
+      release_target:
+        description: 準備目標（正式執行／查核自動沿用票據）
+        required: true
+        default: workers
+        type: choice
+        options: [workers, mcp]
       confirm:
         description: 已核對本批固定版本、影響及免費額度；失敗保留鎖不重送
         required: true
@@ -52,6 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          INPUT_TARGET: ${{ inputs.release_target }}
           INPUT_ACTION: ${{ inputs.action }}
           INPUT_CONFIRM: ${{ inputs.confirm }}
           INPUT_CI_RUN: ${{ inputs.ci_run }}

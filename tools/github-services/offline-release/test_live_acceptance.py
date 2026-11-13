@@ -48,3 +48,36 @@ class Tests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+class PublishedManifestTests(__import__('unittest').TestCase):
+    def fixture(self):
+        from common import digest
+        from test_integration import FakeGit
+        from shared_store import SharedStore
+        import json,hashlib
+        manifest={'sourceCommit':'e'*40,'deployment':'dpl_new','files':{'index.html':{}}}
+        raw=(json.dumps(manifest,sort_keys=True,separators=(',',':'))+'\n').encode()
+        path='release-state/records/'+'a'*64+'/manifest.json'
+        p={'sourceCommit':'e'*40,'deployment':'dpl_new','frontendDelivery':{'mode':'shared-canonical'},
+           'cloudEvidence':{'manifest':path,'manifestSha256':hashlib.sha256(raw).hexdigest(),'reportSha256':'f'*64}}
+        a={'publishedBefore':p,'plan':{'baselineSha256':digest(p)}}
+        api=FakeGit({'published':p,'active':a});api.files[path]=raw;api.snapshots[api.head][path]=raw
+        # The fixture's base transport only handles state; add the fixed manifest read.
+        from shared_store import PREFIX,blob_sha
+        import base64
+        def read(method,url,body):
+            if method=='GET' and url==PREFIX+'contents/'+path+'?ref='+api.head:
+                return {'path':path,'type':'file','encoding':'base64','content':base64.b64encode(raw).decode(),'sha':blob_sha(raw)}
+            return api(method,url,body)
+        return SharedStore(read),p,a,manifest
+    def test_latest_published_manifest_is_used(self):
+        from live_acceptance import frontend_snapshot
+        store,p,a,m=self.fixture();self.assertEqual(frontend_snapshot(store,p,a)['manifest'],m)
+    def test_bad_path_or_changed_baseline_fails_before_read(self):
+        from live_acceptance import frontend_snapshot
+        for failure in ('path','baseline','hash'):
+            store,p,a,m=self.fixture()
+            if failure=='path':p['cloudEvidence']['manifest']='arbitrary/private.json'
+            elif failure=='baseline':a['plan']['baselineSha256']='0'*64
+            else:p['cloudEvidence']['manifestSha256']='0'*64
+            with self.assertRaises(ValueError):frontend_snapshot(store,p,a)

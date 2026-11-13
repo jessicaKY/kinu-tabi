@@ -6,7 +6,9 @@ from worker_executor import read_initial_authority
 def main():
     state,_=read_initial_authority(HostGitReader())
     context=(state.get('active') or {}).get('hostContext') or {}
-    if context.get('service')=='api':
+    if context.get('kind')=='update':
+        from update_executor import main as run
+    elif context.get('service')=='api':
         from api_executor import main as run
     else:
         from worker_executor import main as run

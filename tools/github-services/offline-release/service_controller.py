@@ -31,13 +31,15 @@ def validate(plan, now):
         need(op['service'] in ('mcp', 'worker-group', *release_roles()), '服務範圍不符')
         if op['service'] == 'worker-group':
             from legacy_idle import ROLES
-            need(op['kind'] in ('bootstrap','resume'),'Unknown worker-group operation')
+            need(op['kind'] in ('bootstrap','resume','update'),'Unknown worker-group operation')
             for identity in (op['candidate'],op['previous']):
                 exact(identity,'images')
-                need(set(identity['images'])==set(ROLES) and all(isinstance(v,str) and
+                need(((op['kind']=='update' and 1<=len(identity['images'])<=4 and set(identity['images'])<=set(ROLES)) or
+                  (op['kind']!='update' and set(identity['images'])==set(ROLES))) and all(isinstance(v,str) and
                      v.startswith('sha256:') and sha(v[7:]) for v in identity['images'].values()),
                      'Worker group must contain exactly four fixed image IDs')
-            need(all(op['candidate']['images'][r]!=op['previous']['images'][r] for r in ROLES),
+            need(set(op['candidate']['images'])==set(op['previous']['images']) and
+                 all(op['candidate']['images'][r]!=op['previous']['images'][r] for r in op['candidate']['images']),
                  'Bootstrap must use all four reviewed fence candidates')
             workers.append(op)
         elif op['service'] == 'mcp':
@@ -58,7 +60,9 @@ def validate(plan, now):
         need([op['kind'] for op in mcp] == ['stage', 'promote'] and
              all(mcp[0][k] == mcp[1][k] for k in ('candidate', 'previous', 'configurationSha256')),
              'MCP須依同版候選、切換流量的順序')
-    if workers:
+    if workers and workers[0]['kind']=='update':
+        need(plan['operations']==workers and len(workers)==1,'Routine worker updates must be an isolated operation')
+    elif workers:
         need([op['kind'] for op in workers]==['bootstrap','resume'] and not seen and
              plan['operations'][0]==workers[0] and plan['operations'][-1]==workers[1] and
              all(workers[0][k]==workers[1][k] for k in ('candidate','previous','configurationSha256')),
@@ -187,7 +191,7 @@ class Controller:
         p = state['published']
         for op in a['plan']['operations']:
             if op['service']=='worker-group':
-                if op['kind']=='resume':
+                if op['kind'] in ('resume','update'):
                     p.setdefault('backendWorkerImages',{}).update(op['candidate']['images'])
                     for role,image in op['candidate']['images'].items():
                         state.setdefault('serviceVersions',{})[role]={'imageId':image,
