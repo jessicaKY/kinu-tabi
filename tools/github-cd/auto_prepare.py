@@ -115,7 +115,8 @@ def run(env, event, store, adapter, output, clock=time.time, sleep=time.sleep):
     need(adapter.branch_head() == source, '測試分支已有更新，停止舊版本')
     need(adapter.github('repos/' + REPO + '/git/ref/heads/main')['object']['sha'] == env['GITHUB_SHA'], 'main 已改動')
     validate_quota(state['quota'], int(clock()))
-    github_ci.collect(adapter.policy, source, ci_run, 1, api=adapter.github)
+    github_ci.collect(adapter.policy, source, ci_run, 1, api=adapter.github,
+                      required_services=('frontend',))
     adapter.frontend_only(state.get('stagedMain', state['published']['sourceCommit']), source)
     executor.update(sourceCommit=source, ciRun=ci_run)
     controller = CloudPublisher(store, adapter, clock)

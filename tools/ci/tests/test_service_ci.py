@@ -8,6 +8,15 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import service_ci as ci
 
 class ServiceCiTests(unittest.TestCase):
+    def test_reviewed_ci_verifier_reuse_does_not_include_product_changes(self):
+        paths=['tools/github-cd/github_ci.py','tools/github-cd/test_github_ci.py']
+        for reviewed in [[paths[0]],[paths[1]],paths]:
+            self.assertTrue(ci.eligible(reviewed))
+        for unreviewed in ['react/src/main.tsx','backend/app/orders.py','mcp-preview/production_server.py',
+                           'tools/github-cd/github_ci_other.py','tools/github-cd/test_unreviewed.py']:
+            with self.subTest(path=unreviewed):
+                self.assertFalse(ci.eligible(paths+[unreviewed]))
+
     def test_frontend_automatic_preparation_reuses_only_unchanged_products(self):
         paths=['.github/workflows/frontend-auto-prepare.yml','tools/github-cd/auto_prepare.py',
                'tools/github-cd/test_auto_prepare.py']

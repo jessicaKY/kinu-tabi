@@ -1,5 +1,5 @@
 {
-  "baselineCommit": "bd88e3e36d3b4105783fea8e50817b46c4e49c63",
+  "baselineCommit": "d2475c47a8cfe2a0b7bb5c1d2a1c33aed2b05673",
   "controlFiles": {
     ".github/workflows/aws-services-cd.yml": {
       "mode": "100644",
@@ -83,7 +83,7 @@
     },
     "tools/ci/service_ci.py": {
       "mode": "100644",
-      "sha": "3999b7dd2eec9f9a4fbca8bd0a0378b28cec7e80",
+      "sha": "345c84e9382595cd8016454c48d1a57d4f153061",
       "type": "blob"
     },
     "tools/ci/test-policy.json": {
@@ -103,7 +103,7 @@
     },
     "tools/ci/tests/test_service_ci.py": {
       "mode": "100644",
-      "sha": "52d8f62528edfc26255de974a775d86a8928cb89",
+      "sha": "f44900534111396d4cdc1e7ff87623c209ece93d",
       "type": "blob"
     }
   },

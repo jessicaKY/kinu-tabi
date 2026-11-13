@@ -86,7 +86,8 @@ class Adapters:
         return json.loads(raw) if raw else {}
 
     def stage_source(self, source, ci_run, ci_attempt, previous, previous_deployment):
-        ci = github_ci.collect(self.policy, source, ci_run, ci_attempt, api=self.github)
+        ci = github_ci.collect(self.policy, source, ci_run, ci_attempt, api=self.github,
+                               required_services=('frontend',))
         # Product updates cannot replace the code that will later receive secrets.
         trusted = os.environ.get('GITHUB_SHA', '')
         need(re.fullmatch('[0-9a-f]{40}', trusted) is not None, '缺少目前受審查的發布程式版本')
@@ -139,7 +140,7 @@ class Adapters:
 
     def observe(self, candidate):
         ci = github_ci.collect(self.policy, candidate['sourceCommit'], candidate['ciRun'],
-                               candidate['ciAttempt'], api=self.github)
+                               candidate['ciAttempt'], api=self.github, required_services=('frontend',))
         ref = self.github('repos/' + github_ci.REPO + '/git/ref/heads/main')
         project = self.vercel('/v9/projects/' + PROJECT)
         deployment = self.vercel('/v13/deployments/' + candidate['deployment'])

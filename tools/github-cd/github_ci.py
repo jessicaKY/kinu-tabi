@@ -98,7 +98,11 @@ def validate_run(run, candidate, run_id, attempt):
     return {key: run[key] for key in ("id", "run_attempt", "head_sha", "path", "head_branch", "event", "status", "conclusion")}
 
 
-def validate_jobs(response, candidate, run_id):
+def validate_jobs(response, candidate, run_id, attempt=1, required_services=()):
+    require(type(required_services) in (tuple, list) and all(
+        type(service) is str and service in ('frontend', 'backend', 'mcp')
+        for service in required_services), 'Unknown required service')
+    mandatory = {'changes', 'ci-policy', 'ci-gate'} | {s + '-ci' for s in required_services}
     require(type(response) is dict and type(response.get("total_count")) is int and
             response["total_count"] == 6 and type(response.get("jobs")) is list and
             len(response["jobs"]) == 6, "Incomplete jobs response; pagination or count mismatch")
@@ -108,8 +112,10 @@ def validate_jobs(response, candidate, run_id):
             "Missing/duplicate/unexpected job")
     for job in jobs:
         require(positive(job.get("id")) and type(job.get("run_id")) is int and job["run_id"] == run_id and
+                type(job.get("run_attempt")) is int and job['run_attempt'] == attempt and
                 job.get("head_sha") == candidate and job.get("status") == "completed" and
-                job.get("conclusion") == "success", "Job did not succeed for the exact candidate")
+                job.get("conclusion") in ({'success'} if job['name'] in mandatory else {'success', 'skipped'}),
+                "Job did not satisfy the required CI result for the exact candidate/attempt")
     return [{k: job[k] for k in ("id", "name", "run_id", "head_sha", "status", "conclusion")}
             for job in sorted(jobs, key=lambda j: j["name"])]
 
@@ -130,17 +136,21 @@ def validate_tree(tree, tree_sha, policy):
     return files
 
 
-def collect(policy, candidate, run_id, attempt, api=get_api):
+def collect(policy, candidate, run_id, attempt, api=get_api, required_services=()):
     validate_policy(policy)
     require(sha(candidate) and positive(run_id) and positive(attempt), "Invalid SHA/run/attempt")
     path = f"repos/{REPO}/actions/runs/{run_id}"
     run = validate_run(api(path), candidate, run_id, attempt)
-    jobs = validate_jobs(api(f"{path}/attempts/{attempt}/jobs?per_page=100"), candidate, run_id)
+    jobs = validate_jobs(api(f"{path}/attempts/{attempt}/jobs?per_page=100"), candidate, run_id,
+                         attempt, required_services)
     commit = api(f"repos/{REPO}/git/commits/{candidate}")
     require(type(commit) is dict and commit.get("sha") == candidate and type(commit.get("tree")) is dict and
             sha(commit["tree"].get("sha")), "Commit/tree mismatch")
     tree_sha = commit["tree"]["sha"]
     files = validate_tree(api(f"repos/{REPO}/git/trees/{tree_sha}?recursive=1"), tree_sha, policy)
+    # Only this exact, trusted CI gate can attest that a skipped product was
+    # unselected. Never return passed before its full control policy is matched;
+    # preserve skipped in the evidence rather than claiming fresh test success.
     # Detect a rerun or status change while collecting the evidence.
     require(validate_run(api(path), candidate, run_id, attempt) == run, "Run changed during collection")
     return {"schemaVersion": 1, "mode": "github-readonly-preflight", "passed": True,
