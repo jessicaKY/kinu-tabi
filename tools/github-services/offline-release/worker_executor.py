@@ -8,7 +8,7 @@ import sys
 import time
 
 from common import need,digest,sha
-from host_github import HostGitReader,read_authority
+from host_github import HostGitReader,read_authority,AuthorityChanged
 from bootstrap_host import BootstrapHost,ROOT
 import worker_request
 import worker_bootstrap
@@ -23,9 +23,16 @@ def durable_new(path,value):
     finally:os.close(directory)
 
 
+def read_initial_authority(reader):
+    # SSM may start before the runner records its command ID. Only this initial
+    # read, before journals or service actions, may restart once with fresh data.
+    try:return read_authority(reader)
+    except AuthorityChanged:return read_authority(reader)
+
+
 def execute(ticket):
     need(os.geteuid()==0 and sha(ticket) and os.environ.get('SSM_Ticket')==ticket,'Fixed SSM invocation required')
-    reader=HostGitReader();state,_=read_authority(reader)
+    reader=HostGitReader();state,_=read_initial_authority(reader)
     value=state.get('active',{}).get('hostContext',{})
     worker_request.verify(state,value,ticket,int(time.time()))
     plan=value['bootstrapPlan'];inner=digest(plan)
@@ -68,7 +75,13 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('--ticket',required=True);args=p.parse_args()
     os.umask(0o077)
     try:result=execute(args.ticket)
-    except Exception:
+    except Exception as error:
+        import traceback
+        frames=traceback.extract_tb(error.__traceback__)
+        location=frames[-1] if frames else None
+        print(json.dumps({'errorType':type(error).__name__,
+            'module':Path(location.filename).name if location else None,
+            'line':location.lineno if location else None}),file=sys.stderr)
         print('Worker operation incomplete; retain shared lock and inspect the fixed transaction journal.',file=sys.stderr)
         return 1
     print(json.dumps(result,sort_keys=True,separators=(',',':')));return 0

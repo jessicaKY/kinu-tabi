@@ -18,7 +18,7 @@ import time
 import urllib.error
 import urllib.request
 
-from common import need, sha
+from common import need, sha, Stop
 from shared_store import PREFIX, STATE, BRANCH, blob_sha
 
 TOKEN_PATH = Path('/opt/kinu/cd/github-read-token')
@@ -27,6 +27,10 @@ KNOWN_HOSTS = Path('/opt/kinu/cd/github-known-hosts')
 API = 'https://api.github.com'
 LIMIT = 800000
 REF = PREFIX + 'git/ref/heads/' + BRANCH
+
+
+class AuthorityChanged(Stop):
+    """The branch moved during a read; no snapshot may authorize a mutation."""
 
 
 def protected_token():
@@ -101,7 +105,7 @@ class HostGitReader:
             self.git(['fetch', '--depth=1', '--no-tags', self.REPOSITORY,
                       'refs/heads/' + BRANCH], directory)
             actual = self.git(['rev-parse', 'FETCH_HEAD'], directory).decode().strip()
-            need(actual == revision, '抓取期間GitHub權威分支改變')
+            if actual != revision: raise AuthorityChanged('抓取期間GitHub權威分支改變')
             mode = self.git(['ls-tree', revision, '--', STATE], directory).decode().strip()
             need(re.fullmatch('100644 blob [0-9a-f]{40}\t' + re.escape(STATE), mode),
                  '權威狀態不是普通Git檔案')
@@ -168,7 +172,7 @@ def read_authority(get, clock=time.time):
     need(len(raw) <= 512000 and blob_sha(raw) == value.get('sha') and
          value.get('size') == len(raw), 'GitHub權威內容雜湊不符')
     state = json.loads(raw, object_pairs_hook=unique_object)
-    need(head() == revision, '讀取期間共用狀態改變；停止，不自動重試')
+    if head() != revision: raise AuthorityChanged('讀取期間共用狀態改變；停止，不自動重試')
     observed = clock()
     need(0 <= observed - started <= 30, '主機讀鎖超時或時鐘倒退')
     need(state.get('authority') == 'github' and state.get('enabled') is True and

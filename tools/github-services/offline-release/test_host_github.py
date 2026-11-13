@@ -36,6 +36,28 @@ class HostGitHubTests(unittest.TestCase):
         with self.assertRaises(Stop): subject.read_authority(get, lambda: 100)
         self.assertEqual(get.call_count, 3)
 
+    def test_initial_worker_read_restarts_once_only_for_state_race(self):
+        import worker_executor
+        moved=copy.deepcopy(self.ref);moved['object']['sha']='b'*40
+        get=Mock(side_effect=[self.ref,self.file,moved,moved,self.file,moved])
+        state,proof=worker_executor.read_initial_authority(get)
+        self.assertEqual(proof['revision'],'b'*40)
+        self.assertEqual(get.call_count,6)
+        with patch.object(worker_executor,'read_authority',side_effect=subject.AuthorityChanged('moved')) as read:
+            with self.assertRaises(subject.AuthorityChanged):worker_executor.read_initial_authority(get)
+            self.assertEqual(read.call_count,2)
+        with patch.object(worker_executor,'read_authority',side_effect=Stop('corrupt')) as read:
+            with self.assertRaises(Stop):worker_executor.read_initial_authority(get)
+            self.assertEqual(read.call_count,1)
+
+    def test_executor_error_location_does_not_export_error_values(self):
+        import worker_executor,io
+        output=io.StringIO()
+        with patch('sys.argv',['worker_executor','--ticket','a'*64]),patch.object(worker_executor,'execute',side_effect=ValueError('private-value')),patch('sys.stderr',output):
+            self.assertEqual(worker_executor.main(),1)
+        self.assertIn('"errorType": "ValueError"',output.getvalue())
+        self.assertNotIn('private-value',output.getvalue())
+
     def test_corrupt_content_and_wrong_path_rejected(self):
         for field, bad in [('sha', '0' * 40), ('path', 'untrusted.json'), ('size', 0), ('type', 'symlink')]:
             with self.subTest(field=field):
