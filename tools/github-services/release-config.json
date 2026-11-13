@@ -1,1 +1,263 @@
-{"releaseType":"selectable","releases":{"mcp":{"archivePins":[{"commit":"a73cbb92127bfc14f06366ee39bef1602eb1250b","manifestSha256":"78b8fda392730c7d20056fd2481f0126385722d6c5f27d966be88db68a029004","path":"artifacts/mcp-manifest.json","plan":"CD-MCP-IMAGE-PRESERVE-01","recordSha256":"a1902e9c26b2325bb2c679de22c694e2abb00c4b0e3b733d808b57c99dc99870"},{"commit":"e75240470a67f1c26ca2bea3920835eee435acc8","manifestSha256":"53b4b59fc6db37dfcbeae73101fabeba10827db081e92ad04a4acebc2d694631","path":"tools/github-services/mcp-release/artifacts/manifest.json","plan":"CD-MCP-ROUTINE-IMAGE-PRESERVE-01","recordSha256":"7dce4d538f06179817f8ce17bae6798672290edf9f3aef722c9622a3d05eda69"}],"frontendSource":"published-before","mcp":{"baseline":{"image":"asia-east1-docker.pkg.dev/project-b089868a-2341-4678-b6d/kinu-mcp-test/transport@sha256:3dca661ea2092e08ec09557b1e50448fbfa6a3ef9df9f40c31190c3e2236f6aa","protectedSha256":"152ab6a96053b82afde1fdb202a7989cef07e75c0d5d6a7716b8f57b03208347","revision":"kinu-tabi-mcp-test-cd-712b00b5116f31a79fdf","snapshotSha256":"41a61c42e4a3d637c5c3b5e7a97b7c1384287351e5bb3132fe7152655f2b6205"},"image":"asia-east1-docker.pkg.dev/project-b089868a-2341-4678-b6d/kinu-mcp-test/transport@sha256:b86a3478f53f940910e5974105d3f3c1299cc66569e91d912f522f4b0edf5f35"},"releaseType":"mcp"},"workers":{"archivePins":[{"commit":"fd8a64e7998a0de5621df046ddeac1029f95fb70","manifestSha256":"0a700b1337fe78791ceb3bfecd4e732fb1170d21463fca7418ed5be6165214c2","path":"artifacts/manifest.json","plan":"CD-WORKER-IMAGE-PRESERVE-01","recordSha256":"62940da7195c97b02fb3481d0af0b6a1b10976d23a0a60d68033accd83af809d"},{"commit":"e75240470a67f1c26ca2bea3920835eee435acc8","manifestSha256":"b761b128199ceb437dd12e0f45f54b710a915525a756eb1a8ff31de9c665f115","path":"tools/github-services/worker-release/artifacts/manifest.json","plan":"CD-WORKER-ROUTINE-IMAGE-PRESERVE-01","recordSha256":"068803f7bf695c6a79c794ceda6af420b8e72de9f47918557e84c4c9ba826a8a"}],"frontendSource":"published-before","hostRuntime":{"bundleSha256":"ca74bcaf74c2cd8d07fee90ee6da928ea0fd5f4da22a0417f45f9c45047fb082","loaderSha256":"722d1534a67420c6e3c642090c748819928ff5bfb5f16d2fd9de083124817477","plan":"WORKER-CD-STOP-FIX-01","planSha256":"bbf679a14f809d2a410610ac45e4d912cd9951b232d2951bceadc8326ecfe7cd","runtimeDocument":{"executionTimeoutSeconds":900,"name":"KinuPublishApprovedService","sha256":"61da3f11dea9fb7da82d16c52f0bc314fee3fa05c71d3e0abcd2ff8c130ec833","version":"2"}},"releaseType":"workers","workerPlan":{"archive":{"bytes":105749734,"sha256":"f223a0616819a826f75050f9a13b873ac47f4b4c4b6e3004fc4b5ae2d81b2f8b"},"baseline":{"api":{"composeFiles":{"/opt/kinu/cd/transactions/7707d7d702c876d0fba184f86426b7a3878b3972db678c2b1f808e805c8add23/api.yaml":"eb0b1eab7e887b3ee5a3bc9339584547056e054479229d850f976f8825e9fce6","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml":"84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml":"dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0","/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml":"e294812597d45782aa930b00368673d88bcea5afd3b85626dd5bf46cade1e29b","/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml":"28d7c7f91a675a42a71e7858bf975d7d5407500edece04bb065779f274767131","/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml":"c2c594c3d8eb7576a0fcee84962f5dbd85d5e5b9a1c38497c573349334200511","/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml":"dd0dc658ba5aec827b08baf7495245c9a26b87cf86ba7240481faf78b469aa21","/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml":"be3792b287da754b9b181ef116892d24ad096efed39fe0a3b49e14b197cb0d27","/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml":"abbdd45214f243db0edd69b476d4a803ade22abb92d37cb9cc147234576661c0","/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml":"85c5c61d68880c981f648e3fe11db2f3063305bceaf4ba30b9e628916836e012","/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml":"f48c5c8df5a2c2cfb4a33c9d0a9a4770f17b142098318f3a8c015ee8a3f0af40","/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml":"1d9c193f64910e104fc8e5dd3bfea75113797c172533b4d3cc885548bf52fa67","/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml":"672fabd5b6db4280800df203adf0bfdfed0903b62683af3c318d9c38c6ac2be8","/opt/kinu/runtime/tryon-gallery-20261024/release.yaml":"cf26da7264e937aee62cc4b09e773356e08ac8849f372b5bc174cd03a3fc5d8b"},"composeOrder":["/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml","/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml","/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml","/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml","/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml","/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml","/opt/kinu/runtime/tryon-gallery-20261024/release.yaml","/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml","/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml","/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml","/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml","/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml","/opt/kinu/cd/transactions/7707d7d702c876d0fba184f86426b7a3878b3972db678c2b1f808e805c8add23/api.yaml"],"configurationSha256":"f570bcd7376aac9bf8c3e61301699df1a049d567256fa443f17b2b97bb7599dd","containerId":"60aa85d6cc7f11364843e040aa15d41ab2b33eff5f9147e25ee204e676a0fdbd","imageId":"sha256:d25f18e7cb950310c83f3cc42fca6668b9b77aef7dcc3c3f660aa5fd54c925ad","restarts":0,"startedAt":"2026-11-13T03:27:28.881075658Z"},"hold-expiry":{"composeFiles":{"/opt/kinu/cd/transactions/15bcda850b63e51b5e4fb09da9ec031b0e7911672e5a4c7b1a985c0c4ae9624d/restore-original-hold-environment.yaml":"308096de75ee2eeacb7e7bc6925962d6e4fee614466ae0db40852ca8d5ada5a4","/opt/kinu/cd/transactions/15bcda850b63e51b5e4fb09da9ec031b0e7911672e5a4c7b1a985c0c4ae9624d/rollback-original-hold-expiry.json":"b5b24bf3773707afbf6b26de5c041b83f6174f1e38fab80043522b73b27cc775","/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/hold-expiry.yaml":"f4ea95459b527dafb4cbc3fc2bfb9096034fef9b84ee080fb4b65b9264d63d6d","/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-hold-expiry.yaml":"33e21fddde12869f6d364f20ee40e80ebb610b97f091a0e605eb9ff2a78972c1","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml":"84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml":"dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0"},"composeOrder":["/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml","/opt/kinu/cd/transactions/15bcda850b63e51b5e4fb09da9ec031b0e7911672e5a4c7b1a985c0c4ae9624d/rollback-original-hold-expiry.json","/opt/kinu/cd/transactions/15bcda850b63e51b5e4fb09da9ec031b0e7911672e5a4c7b1a985c0c4ae9624d/restore-original-hold-environment.yaml","/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-hold-expiry.yaml","/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/hold-expiry.yaml"],"configurationSha256":"1aaa6115c28f26da314f029008d538faf72da7563448e0c5f013f1c343a8d2cf","containerId":"683e018df07aff840d0b8c892346005df2921b5015214e5980c731129efa0820","imageId":"sha256:27083b56539ab51c3879284a63bb1bb6381bdf02ddc7837da6d42f56a60443fc","restarts":0,"startedAt":"2026-11-13T08:54:11.845369659Z"},"lifecycle-worker":{"composeFiles":{"/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/lifecycle-worker.yaml":"5160c4359c5afc0d6509d006a32c88a0f312546ce67c66e2298a350006e86e9d","/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-lifecycle-worker.yaml":"fc32cdc5e5e1c80f68290749a28e7c6c74de46610f13bda27fb835a6cf82aa1d","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml":"84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml":"dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0","/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml":"e294812597d45782aa930b00368673d88bcea5afd3b85626dd5bf46cade1e29b","/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml":"28d7c7f91a675a42a71e7858bf975d7d5407500edece04bb065779f274767131","/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml":"c2c594c3d8eb7576a0fcee84962f5dbd85d5e5b9a1c38497c573349334200511","/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml":"dd0dc658ba5aec827b08baf7495245c9a26b87cf86ba7240481faf78b469aa21","/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml":"be3792b287da754b9b181ef116892d24ad096efed39fe0a3b49e14b197cb0d27","/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml":"abbdd45214f243db0edd69b476d4a803ade22abb92d37cb9cc147234576661c0","/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml":"85c5c61d68880c981f648e3fe11db2f3063305bceaf4ba30b9e628916836e012","/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml":"f48c5c8df5a2c2cfb4a33c9d0a9a4770f17b142098318f3a8c015ee8a3f0af40","/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml":"1d9c193f64910e104fc8e5dd3bfea75113797c172533b4d3cc885548bf52fa67","/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml":"672fabd5b6db4280800df203adf0bfdfed0903b62683af3c318d9c38c6ac2be8","/opt/kinu/runtime/tryon-gallery-20261024/release.yaml":"cf26da7264e937aee62cc4b09e773356e08ac8849f372b5bc174cd03a3fc5d8b"},"composeOrder":["/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml","/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml","/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml","/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml","/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml","/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml","/opt/kinu/runtime/tryon-gallery-20261024/release.yaml","/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml","/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml","/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml","/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml","/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml","/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-lifecycle-worker.yaml","/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/lifecycle-worker.yaml"],"configurationSha256":"1c3347526d8a6bbc7057e7b1ce96415c482bf4f025cdd7eece0a9bf8e9647dc2","containerId":"3b5a4391d5a477c29447b15d74c91db4be42b47314b5d44a42bef883f5f2d5e3","imageId":"sha256:df42e62f2177e79a2a0839bc82f33cdd4f0dec6d1a0cfe7b69f326f8f59dfd3c","restarts":0,"startedAt":"2026-11-13T01:12:11.168039037Z"},"payment-reconcile":{"composeFiles":{"/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/payment-reconcile.yaml":"b991d9551dad6af483620fc2ef82ecd56b200ce3c55a4642eed31f6ae50e64e9","/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-payment-reconcile.yaml":"6cc26c194f5b04fe1788b4e2890ee8c1d2b25ceaa6e13835924d9d69c2107457","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml":"84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml":"dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0"},"composeOrder":["/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml","/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-payment-reconcile.yaml","/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/payment-reconcile.yaml"],"configurationSha256":"9335374b2d700b83458641aeeb8c85a087b5a2b7d20ce61178b6ee761fa70742","containerId":"fd9cefc6c1fd688993367da56a30434f7349e3c3189910d8819eb55c5f5f458c","imageId":"sha256:43a8142fde819c3b31323840a3086ec0770118d89552eecbb7de5ba53ad5d937","restarts":0,"startedAt":"2026-11-13T01:13:07.919175983Z"},"try-on-worker":{"composeFiles":{"/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/try-on-worker.yaml":"433ad0cb824579a655d823140ec8ca91a9e949f4060965e98f31507ea8e60a23","/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-try-on-worker.yaml":"f219b67269737fd4c90765f1766833ad524e98ed337e08c8d67d2d9deb8f8c60","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml":"84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml":"dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0","/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml":"c2c594c3d8eb7576a0fcee84962f5dbd85d5e5b9a1c38497c573349334200511","/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml":"dd0dc658ba5aec827b08baf7495245c9a26b87cf86ba7240481faf78b469aa21","/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml":"be3792b287da754b9b181ef116892d24ad096efed39fe0a3b49e14b197cb0d27","/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml":"1d9c193f64910e104fc8e5dd3bfea75113797c172533b4d3cc885548bf52fa67","/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml":"672fabd5b6db4280800df203adf0bfdfed0903b62683af3c318d9c38c6ac2be8"},"composeOrder":["/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml","/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml","/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml","/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml","/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml","/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml","/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml","/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-try-on-worker.yaml","/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/try-on-worker.yaml"],"configurationSha256":"521123e7dc92a0406a79a761505764e9a64fac8ea4e0a8a2917395ff43fe2750","containerId":"50193d6cae3205fd15fd0cac585d8313d93a7a1ee1a98bc6320e45d80b5a5de5","imageId":"sha256:20d5b553504a1fc654c41534c67e8107a910558ae5b821f254c9adaf6055c150","restarts":0,"startedAt":"2026-11-13T01:14:04.028844836Z"}},"candidates":{"hold-expiry":{"fenceSha256":"4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e","imageId":"sha256:b94afe5c36f27fa4a43ca5333b21d4cce7003035a51b68886d974d0a3007219c","markerSha256":"cd4bcffa6378347b041daea5faf2b61f42b2f66b2ea372992f8fe2ce640521fc","previousSourceSha256":"6360bd32dc457125fd6bf32e0374554a9922f2c93dfb929e6126cbfdf678c0c9","sourceMapSha256":"a044252a4604ba6fd3a9d8d231746cfc9ea69b03287b3066e92c3c974bc44b2a","sourceSha256":"6360bd32dc457125fd6bf32e0374554a9922f2c93dfb929e6126cbfdf678c0c9"},"lifecycle-worker":{"fenceSha256":"4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e","imageId":"sha256:c0ecbb84fe20416461a6988a594d60d397273279be523670629b82a8fc987c9b","markerSha256":"fe3f50b09f77b28ba7381967517db97f0a96ca95c39e4241bbad398dc638e142","previousSourceSha256":"c08e958a8bfbfcc4b0959a35721b40b3e20f76af81c56bb7854440ac62dc2dcc","sourceMapSha256":"5ba6b7d025e5d335467f1a95aaf1b6fdb7fada02b1c24b52b42ba0d6d17960d2","sourceSha256":"c08e958a8bfbfcc4b0959a35721b40b3e20f76af81c56bb7854440ac62dc2dcc"},"payment-reconcile":{"fenceSha256":"4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e","imageId":"sha256:304710e1d8d6dcf36e6bfa834accbacb068f1fd7171d260f296ff357eece9585","markerSha256":"e222a549b7ee8bbe9e2c894fa132e16579773023d6820dab435c629dce4205a6","previousSourceSha256":"cae07a53d34aa298b76d5e01022640d254217999afbf323512211265519e24a0","sourceMapSha256":"4fbae2bc4f61e8fd0a5ac27408d1e254777bcf8ec985776786fd32a71abe2641","sourceSha256":"cae07a53d34aa298b76d5e01022640d254217999afbf323512211265519e24a0"},"try-on-worker":{"fenceSha256":"4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e","imageId":"sha256:00e161f4d7dd05313839bf0a3882464570e6b25b758c132b9a6c5e5ac0510a13","markerSha256":"43100f9b16f87aa7e9f5dd5c5e075e0487661036b4e6000de7b4e32ed351db6f","previousSourceSha256":"9a140617633d9e5b277d7dab504ff29b49a5147ca24256cffdd94fcb83bbba25","sourceMapSha256":"bcabb61d7afb5e33dc82d4aff85002e8a01b3567d26d8274fbf577da29fecba1","sourceSha256":"9a140617633d9e5b277d7dab504ff29b49a5147ca24256cffdd94fcb83bbba25"}},"instance":"i-0822339ee16c1a738","maintenanceApproved":true,"version":1}}}}
+{
+  "releaseType": "selectable",
+  "releases": {
+    "mcp": {
+      "archivePins": [
+        {
+          "commit": "a73cbb92127bfc14f06366ee39bef1602eb1250b",
+          "manifestSha256": "78b8fda392730c7d20056fd2481f0126385722d6c5f27d966be88db68a029004",
+          "path": "artifacts/mcp-manifest.json",
+          "plan": "CD-MCP-IMAGE-PRESERVE-01",
+          "recordSha256": "a1902e9c26b2325bb2c679de22c694e2abb00c4b0e3b733d808b57c99dc99870"
+        },
+        {
+          "commit": "e75240470a67f1c26ca2bea3920835eee435acc8",
+          "manifestSha256": "53b4b59fc6db37dfcbeae73101fabeba10827db081e92ad04a4acebc2d694631",
+          "path": "tools/github-services/mcp-release/artifacts/manifest.json",
+          "plan": "CD-MCP-ROUTINE-IMAGE-PRESERVE-01",
+          "recordSha256": "7dce4d538f06179817f8ce17bae6798672290edf9f3aef722c9622a3d05eda69"
+        }
+      ],
+      "frontendSource": "published-before",
+      "mcp": {
+        "baseline": {
+          "image": "asia-east1-docker.pkg.dev/project-b089868a-2341-4678-b6d/kinu-mcp-test/transport@sha256:3dca661ea2092e08ec09557b1e50448fbfa6a3ef9df9f40c31190c3e2236f6aa",
+          "protectedSha256": "152ab6a96053b82afde1fdb202a7989cef07e75c0d5d6a7716b8f57b03208347",
+          "revision": "kinu-tabi-mcp-test-cd-712b00b5116f31a79fdf",
+          "snapshotSha256": "41a61c42e4a3d637c5c3b5e7a97b7c1384287351e5bb3132fe7152655f2b6205",
+          "trafficTag": "cd-712b00b5116f"
+        },
+        "image": "asia-east1-docker.pkg.dev/project-b089868a-2341-4678-b6d/kinu-mcp-test/transport@sha256:b86a3478f53f940910e5974105d3f3c1299cc66569e91d912f522f4b0edf5f35"
+      },
+      "releaseType": "mcp"
+    },
+    "workers": {
+      "archivePins": [
+        {
+          "commit": "fd8a64e7998a0de5621df046ddeac1029f95fb70",
+          "manifestSha256": "0a700b1337fe78791ceb3bfecd4e732fb1170d21463fca7418ed5be6165214c2",
+          "path": "artifacts/manifest.json",
+          "plan": "CD-WORKER-IMAGE-PRESERVE-01",
+          "recordSha256": "62940da7195c97b02fb3481d0af0b6a1b10976d23a0a60d68033accd83af809d"
+        },
+        {
+          "commit": "e75240470a67f1c26ca2bea3920835eee435acc8",
+          "manifestSha256": "b761b128199ceb437dd12e0f45f54b710a915525a756eb1a8ff31de9c665f115",
+          "path": "tools/github-services/worker-release/artifacts/manifest.json",
+          "plan": "CD-WORKER-ROUTINE-IMAGE-PRESERVE-01",
+          "recordSha256": "068803f7bf695c6a79c794ceda6af420b8e72de9f47918557e84c4c9ba826a8a"
+        }
+      ],
+      "frontendSource": "published-before",
+      "hostRuntime": {
+        "bundleSha256": "ca74bcaf74c2cd8d07fee90ee6da928ea0fd5f4da22a0417f45f9c45047fb082",
+        "loaderSha256": "722d1534a67420c6e3c642090c748819928ff5bfb5f16d2fd9de083124817477",
+        "plan": "WORKER-CD-STOP-FIX-01",
+        "planSha256": "bbf679a14f809d2a410610ac45e4d912cd9951b232d2951bceadc8326ecfe7cd",
+        "runtimeDocument": {
+          "executionTimeoutSeconds": 900,
+          "name": "KinuPublishApprovedService",
+          "sha256": "61da3f11dea9fb7da82d16c52f0bc314fee3fa05c71d3e0abcd2ff8c130ec833",
+          "version": "2"
+        }
+      },
+      "releaseType": "workers",
+      "workerPlan": {
+        "archive": {
+          "bytes": 105749734,
+          "sha256": "f223a0616819a826f75050f9a13b873ac47f4b4c4b6e3004fc4b5ae2d81b2f8b"
+        },
+        "baseline": {
+          "api": {
+            "composeFiles": {
+              "/opt/kinu/cd/transactions/7707d7d702c876d0fba184f86426b7a3878b3972db678c2b1f808e805c8add23/api.yaml": "eb0b1eab7e887b3ee5a3bc9339584547056e054479229d850f976f8825e9fce6",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml": "84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml": "dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0",
+              "/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml": "e294812597d45782aa930b00368673d88bcea5afd3b85626dd5bf46cade1e29b",
+              "/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml": "28d7c7f91a675a42a71e7858bf975d7d5407500edece04bb065779f274767131",
+              "/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml": "c2c594c3d8eb7576a0fcee84962f5dbd85d5e5b9a1c38497c573349334200511",
+              "/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml": "dd0dc658ba5aec827b08baf7495245c9a26b87cf86ba7240481faf78b469aa21",
+              "/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml": "be3792b287da754b9b181ef116892d24ad096efed39fe0a3b49e14b197cb0d27",
+              "/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml": "abbdd45214f243db0edd69b476d4a803ade22abb92d37cb9cc147234576661c0",
+              "/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml": "85c5c61d68880c981f648e3fe11db2f3063305bceaf4ba30b9e628916836e012",
+              "/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml": "f48c5c8df5a2c2cfb4a33c9d0a9a4770f17b142098318f3a8c015ee8a3f0af40",
+              "/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml": "1d9c193f64910e104fc8e5dd3bfea75113797c172533b4d3cc885548bf52fa67",
+              "/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml": "672fabd5b6db4280800df203adf0bfdfed0903b62683af3c318d9c38c6ac2be8",
+              "/opt/kinu/runtime/tryon-gallery-20261024/release.yaml": "cf26da7264e937aee62cc4b09e773356e08ac8849f372b5bc174cd03a3fc5d8b"
+            },
+            "composeOrder": [
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml",
+              "/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml",
+              "/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml",
+              "/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml",
+              "/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml",
+              "/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml",
+              "/opt/kinu/runtime/tryon-gallery-20261024/release.yaml",
+              "/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml",
+              "/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml",
+              "/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml",
+              "/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml",
+              "/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml",
+              "/opt/kinu/cd/transactions/7707d7d702c876d0fba184f86426b7a3878b3972db678c2b1f808e805c8add23/api.yaml"
+            ],
+            "configurationSha256": "f570bcd7376aac9bf8c3e61301699df1a049d567256fa443f17b2b97bb7599dd",
+            "containerId": "60aa85d6cc7f11364843e040aa15d41ab2b33eff5f9147e25ee204e676a0fdbd",
+            "imageId": "sha256:d25f18e7cb950310c83f3cc42fca6668b9b77aef7dcc3c3f660aa5fd54c925ad",
+            "restarts": 0,
+            "startedAt": "2026-11-13T03:27:28.881075658Z"
+          },
+          "hold-expiry": {
+            "composeFiles": {
+              "/opt/kinu/cd/transactions/15bcda850b63e51b5e4fb09da9ec031b0e7911672e5a4c7b1a985c0c4ae9624d/restore-original-hold-environment.yaml": "308096de75ee2eeacb7e7bc6925962d6e4fee614466ae0db40852ca8d5ada5a4",
+              "/opt/kinu/cd/transactions/15bcda850b63e51b5e4fb09da9ec031b0e7911672e5a4c7b1a985c0c4ae9624d/rollback-original-hold-expiry.json": "b5b24bf3773707afbf6b26de5c041b83f6174f1e38fab80043522b73b27cc775",
+              "/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/hold-expiry.yaml": "f4ea95459b527dafb4cbc3fc2bfb9096034fef9b84ee080fb4b65b9264d63d6d",
+              "/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-hold-expiry.yaml": "33e21fddde12869f6d364f20ee40e80ebb610b97f091a0e605eb9ff2a78972c1",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml": "84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml": "dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0"
+            },
+            "composeOrder": [
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml",
+              "/opt/kinu/cd/transactions/15bcda850b63e51b5e4fb09da9ec031b0e7911672e5a4c7b1a985c0c4ae9624d/rollback-original-hold-expiry.json",
+              "/opt/kinu/cd/transactions/15bcda850b63e51b5e4fb09da9ec031b0e7911672e5a4c7b1a985c0c4ae9624d/restore-original-hold-environment.yaml",
+              "/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-hold-expiry.yaml",
+              "/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/hold-expiry.yaml"
+            ],
+            "configurationSha256": "1aaa6115c28f26da314f029008d538faf72da7563448e0c5f013f1c343a8d2cf",
+            "containerId": "683e018df07aff840d0b8c892346005df2921b5015214e5980c731129efa0820",
+            "imageId": "sha256:27083b56539ab51c3879284a63bb1bb6381bdf02ddc7837da6d42f56a60443fc",
+            "restarts": 0,
+            "startedAt": "2026-11-13T08:54:11.845369659Z"
+          },
+          "lifecycle-worker": {
+            "composeFiles": {
+              "/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/lifecycle-worker.yaml": "5160c4359c5afc0d6509d006a32c88a0f312546ce67c66e2298a350006e86e9d",
+              "/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-lifecycle-worker.yaml": "fc32cdc5e5e1c80f68290749a28e7c6c74de46610f13bda27fb835a6cf82aa1d",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml": "84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml": "dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0",
+              "/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml": "e294812597d45782aa930b00368673d88bcea5afd3b85626dd5bf46cade1e29b",
+              "/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml": "28d7c7f91a675a42a71e7858bf975d7d5407500edece04bb065779f274767131",
+              "/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml": "c2c594c3d8eb7576a0fcee84962f5dbd85d5e5b9a1c38497c573349334200511",
+              "/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml": "dd0dc658ba5aec827b08baf7495245c9a26b87cf86ba7240481faf78b469aa21",
+              "/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml": "be3792b287da754b9b181ef116892d24ad096efed39fe0a3b49e14b197cb0d27",
+              "/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml": "abbdd45214f243db0edd69b476d4a803ade22abb92d37cb9cc147234576661c0",
+              "/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml": "85c5c61d68880c981f648e3fe11db2f3063305bceaf4ba30b9e628916836e012",
+              "/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml": "f48c5c8df5a2c2cfb4a33c9d0a9a4770f17b142098318f3a8c015ee8a3f0af40",
+              "/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml": "1d9c193f64910e104fc8e5dd3bfea75113797c172533b4d3cc885548bf52fa67",
+              "/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml": "672fabd5b6db4280800df203adf0bfdfed0903b62683af3c318d9c38c6ac2be8",
+              "/opt/kinu/runtime/tryon-gallery-20261024/release.yaml": "cf26da7264e937aee62cc4b09e773356e08ac8849f372b5bc174cd03a3fc5d8b"
+            },
+            "composeOrder": [
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml",
+              "/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml",
+              "/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml",
+              "/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml",
+              "/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml",
+              "/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml",
+              "/opt/kinu/runtime/tryon-gallery-20261024/release.yaml",
+              "/opt/kinu/runtime/archive-returned-release/20261024T182723Z/release.yaml",
+              "/opt/kinu/runtime/archive-returned-release/20261024T183024Z/release.yaml",
+              "/opt/kinu/runtime/mcp-result-release/20261025T120434Z/release.yaml",
+              "/opt/kinu/runtime/mcp-scenes-release/20261025T133135Z/release.yaml",
+              "/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml",
+              "/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-lifecycle-worker.yaml",
+              "/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/lifecycle-worker.yaml"
+            ],
+            "configurationSha256": "1c3347526d8a6bbc7057e7b1ce96415c482bf4f025cdd7eece0a9bf8e9647dc2",
+            "containerId": "3b5a4391d5a477c29447b15d74c91db4be42b47314b5d44a42bef883f5f2d5e3",
+            "imageId": "sha256:df42e62f2177e79a2a0839bc82f33cdd4f0dec6d1a0cfe7b69f326f8f59dfd3c",
+            "restarts": 0,
+            "startedAt": "2026-11-13T01:12:11.168039037Z"
+          },
+          "payment-reconcile": {
+            "composeFiles": {
+              "/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/payment-reconcile.yaml": "b991d9551dad6af483620fc2ef82ecd56b200ce3c55a4642eed31f6ae50e64e9",
+              "/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-payment-reconcile.yaml": "6cc26c194f5b04fe1788b4e2890ee8c1d2b25ceaa6e13835924d9d69c2107457",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml": "84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml": "dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0"
+            },
+            "composeOrder": [
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml",
+              "/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-payment-reconcile.yaml",
+              "/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/payment-reconcile.yaml"
+            ],
+            "configurationSha256": "9335374b2d700b83458641aeeb8c85a087b5a2b7d20ce61178b6ee761fa70742",
+            "containerId": "fd9cefc6c1fd688993367da56a30434f7349e3c3189910d8819eb55c5f5f458c",
+            "imageId": "sha256:43a8142fde819c3b31323840a3086ec0770118d89552eecbb7de5ba53ad5d937",
+            "restarts": 0,
+            "startedAt": "2026-11-13T01:13:07.919175983Z"
+          },
+          "try-on-worker": {
+            "composeFiles": {
+              "/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/try-on-worker.yaml": "433ad0cb824579a655d823140ec8ca91a9e949f4060965e98f31507ea8e60a23",
+              "/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-try-on-worker.yaml": "f219b67269737fd4c90765f1766833ad524e98ed337e08c8d67d2d9deb8f8c60",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml": "84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml": "dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0",
+              "/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml": "c2c594c3d8eb7576a0fcee84962f5dbd85d5e5b9a1c38497c573349334200511",
+              "/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml": "dd0dc658ba5aec827b08baf7495245c9a26b87cf86ba7240481faf78b469aa21",
+              "/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml": "be3792b287da754b9b181ef116892d24ad096efed39fe0a3b49e14b197cb0d27",
+              "/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml": "1d9c193f64910e104fc8e5dd3bfea75113797c172533b4d3cc885548bf52fa67",
+              "/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml": "672fabd5b6db4280800df203adf0bfdfed0903b62683af3c318d9c38c6ac2be8"
+            },
+            "composeOrder": [
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml",
+              "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml",
+              "/opt/kinu/runtime/inventory-release/20261023T204052Z/inventory.yaml",
+              "/opt/kinu/runtime/booking-states-release/20261024T055500Z/release.yaml",
+              "/opt/kinu/runtime/schedule-12m-release/20261024T061406Z/release.yaml",
+              "/opt/kinu/runtime/inventory-multi-release/20261024T063722Z/release.yaml",
+              "/opt/kinu/runtime/scene-backgrounds-20261024/release.yaml",
+              "/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-try-on-worker.yaml",
+              "/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/try-on-worker.yaml"
+            ],
+            "configurationSha256": "521123e7dc92a0406a79a761505764e9a64fac8ea4e0a8a2917395ff43fe2750",
+            "containerId": "50193d6cae3205fd15fd0cac585d8313d93a7a1ee1a98bc6320e45d80b5a5de5",
+            "imageId": "sha256:20d5b553504a1fc654c41534c67e8107a910558ae5b821f254c9adaf6055c150",
+            "restarts": 0,
+            "startedAt": "2026-11-13T01:14:04.028844836Z"
+          }
+        },
+        "candidates": {
+          "hold-expiry": {
+            "fenceSha256": "4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e",
+            "imageId": "sha256:b94afe5c36f27fa4a43ca5333b21d4cce7003035a51b68886d974d0a3007219c",
+            "markerSha256": "cd4bcffa6378347b041daea5faf2b61f42b2f66b2ea372992f8fe2ce640521fc",
+            "previousSourceSha256": "6360bd32dc457125fd6bf32e0374554a9922f2c93dfb929e6126cbfdf678c0c9",
+            "sourceMapSha256": "a044252a4604ba6fd3a9d8d231746cfc9ea69b03287b3066e92c3c974bc44b2a",
+            "sourceSha256": "6360bd32dc457125fd6bf32e0374554a9922f2c93dfb929e6126cbfdf678c0c9"
+          },
+          "lifecycle-worker": {
+            "fenceSha256": "4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e",
+            "imageId": "sha256:c0ecbb84fe20416461a6988a594d60d397273279be523670629b82a8fc987c9b",
+            "markerSha256": "fe3f50b09f77b28ba7381967517db97f0a96ca95c39e4241bbad398dc638e142",
+            "previousSourceSha256": "c08e958a8bfbfcc4b0959a35721b40b3e20f76af81c56bb7854440ac62dc2dcc",
+            "sourceMapSha256": "5ba6b7d025e5d335467f1a95aaf1b6fdb7fada02b1c24b52b42ba0d6d17960d2",
+            "sourceSha256": "c08e958a8bfbfcc4b0959a35721b40b3e20f76af81c56bb7854440ac62dc2dcc"
+          },
+          "payment-reconcile": {
+            "fenceSha256": "4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e",
+            "imageId": "sha256:304710e1d8d6dcf36e6bfa834accbacb068f1fd7171d260f296ff357eece9585",
+            "markerSha256": "e222a549b7ee8bbe9e2c894fa132e16579773023d6820dab435c629dce4205a6",
+            "previousSourceSha256": "cae07a53d34aa298b76d5e01022640d254217999afbf323512211265519e24a0",
+            "sourceMapSha256": "4fbae2bc4f61e8fd0a5ac27408d1e254777bcf8ec985776786fd32a71abe2641",
+            "sourceSha256": "cae07a53d34aa298b76d5e01022640d254217999afbf323512211265519e24a0"
+          },
+          "try-on-worker": {
+            "fenceSha256": "4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e",
+            "imageId": "sha256:00e161f4d7dd05313839bf0a3882464570e6b25b758c132b9a6c5e5ac0510a13",
+            "markerSha256": "43100f9b16f87aa7e9f5dd5c5e075e0487661036b4e6000de7b4e32ed351db6f",
+            "previousSourceSha256": "9a140617633d9e5b277d7dab504ff29b49a5147ca24256cffdd94fcb83bbba25",
+            "sourceMapSha256": "bcabb61d7afb5e33dc82d4aff85002e8a01b3567d26d8274fbf577da29fecba1",
+            "sourceSha256": "9a140617633d9e5b277d7dab504ff29b49a5147ca24256cffdd94fcb83bbba25"
+          }
+        },
+        "instance": "i-0822339ee16c1a738",
+        "maintenanceApproved": true,
+        "version": 1
+      }
+    }
+  }
+}

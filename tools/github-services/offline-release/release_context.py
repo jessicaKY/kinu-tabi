@@ -6,7 +6,10 @@ import worker_bootstrap
 
 
 def mcp_summary(plan,baseline):
-    exact(baseline,'snapshotSha256 protectedSha256 image revision')
+    exact(baseline,'snapshotSha256 protectedSha256 image revision'+(' trafficTag' if 'trafficTag' in baseline else ''))
+    old_tag=baseline.get('trafficTag')
+    need(old_tag is None or (mcp_plan.re.fullmatch(mcp_plan.SERVICE_ID+r'-cd-[0-9a-f]{20}',baseline['revision']) and
+         old_tag=='cd-'+baseline['revision'].removeprefix(mcp_plan.SERVICE_ID+'-cd-')[:12]),'MCP baseline tag mismatch')
     need(sha(baseline['snapshotSha256']) and sha(baseline['protectedSha256']) and
          mcp_plan.image(baseline['image']) and mcp_plan.revision(baseline['revision']) and
          plan['baselineSha256']==baseline['snapshotSha256'],'MCP baseline metadata mismatch')
@@ -14,7 +17,7 @@ def mcp_summary(plan,baseline):
     return {'mode':'offline-preparation','ticket':ticket,'previousRevision':baseline['revision'],
         'candidateRevision':candidate,'candidateImage':plan['image'],'tag':tag,
         'protectedSha256':baseline['protectedSha256'],
-        'stagedTraffic':[mcp_plan.target(baseline['revision'],100),mcp_plan.target(candidate,0,tag)],
+        'stagedTraffic':[mcp_plan.target(baseline['revision'],100,old_tag),mcp_plan.target(candidate,0,tag)],
         'promotedTraffic':[mcp_plan.target(candidate,100,tag)],'expiresAt':plan['expiresAt']}
 
 

@@ -41,6 +41,30 @@ class Tests(unittest.TestCase):
   self.assertEqual(self.google.sends[0][1]['body']['traffic'][1]['percent'],0)
   s,_=self.store.read();self.assertIsNone(s['active']);self.assertEqual(set(s['serviceVersions']),{'mcp'})
   self.assertEqual(s['published']['backendImage'],'sha256:'+'f'*64);self.assertEqual(self.final_calls,1)
+ def tagged_baseline(self):
+  old=mcp_plan.SERVICE_ID+'-cd-'+'1'*20;tag='cd-'+'1'*12
+  snapshot=self.google.mcp;snapshot['template']['revision']=old
+  snapshot['latestReadyRevision']=snapshot['latestCreatedRevision']=mcp_plan.SERVICE+'/revisions/'+old
+  snapshot['traffic']=[mcp_plan.target(old,100,tag)];snapshot['trafficStatuses']=copy.deepcopy(snapshot['traffic'])
+  self.config['mcp']['baseline'].update(snapshotSha256=digest(snapshot),revision=old,trafficTag=tag)
+  return tag
+ def test_next_release_preserves_previous_publisher_tag_until_promotion(self):
+  tag=self.tagged_baseline();ready=self.call();result=self.call('執行已核准批次',ready['ticket'])
+  self.assertTrue(result['completed']);self.assertEqual(len(self.google.sends),2)
+  self.assertEqual(self.google.sends[0][1]['body']['traffic'][0]['tag'],tag)
+  self.assertEqual(self.google.sends[0][1]['body']['traffic'][0]['percent'],100)
+  self.assertNotEqual(self.google.sends[1][1]['body']['traffic'][0]['tag'],tag)
+ def test_unreviewed_tag_is_rejected_without_cloud_write(self):
+  self.tagged_baseline();self.google.mcp['traffic'][0]['tag']='foreign-tag'
+  self.google.mcp['trafficStatuses']=copy.deepcopy(self.google.mcp['traffic'])
+  self.config['mcp']['baseline']['snapshotSha256']=digest(self.google.mcp)
+  ready=self.call()
+  with self.assertRaises(ValueError):self.call('執行已核准批次',ready['ticket'])
+  self.assertFalse(self.google.sends)
+ def test_missing_tag_metadata_stops_before_write(self):
+  self.tagged_baseline();self.config['mcp']['baseline'].pop('trafficTag');ready=self.call()
+  with self.assertRaises(ValueError):self.call('執行已核准批次',ready['ticket'])
+  self.assertFalse(self.google.sends)
  def test_failed_candidate_never_promotes(self):
   ready=self.call();self.google.status='failed'
   with self.assertRaises(ValueError):self.call('執行已核准批次',ready['ticket'])

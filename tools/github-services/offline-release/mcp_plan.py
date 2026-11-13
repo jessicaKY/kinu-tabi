@@ -87,7 +87,12 @@ def compile_candidate(plan, snapshot, now):
     old = snapshot['latestReadyRevision'].removeprefix(SERVICE + '/revisions/')
     need(revision(old) and snapshot['latestCreatedRevision'] == SERVICE + '/revisions/' + old and
          snapshot['template']['revision'] == old, '現行revision不一致')
-    traffic = [target(old, 100)]
+    rows = snapshot['traffic']
+    old_tag = rows[0].get('tag') if len(rows) == 1 else None
+    need(old_tag is None or (re.fullmatch(SERVICE_ID+r'-cd-[0-9a-f]{20}', old) and
+         old_tag == 'cd-' + old.removeprefix(SERVICE_ID+'-cd-')[:12]),
+         '既有標籤不屬於本發布器，須另審')
+    traffic = [target(old, 100, old_tag)]
     need(traffic_rows(snapshot['traffic']) == traffic_rows(traffic) and observed_traffic(snapshot) == traffic_rows(traffic),
          '本候選只處理單一固定revision的100%流量；其他配置須另審')
     need(plan['image'] != snapshot['template']['containers'][0]['image'], '同一映像不能冒充新版本驗收')
