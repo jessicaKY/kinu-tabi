@@ -1,3 +1,4 @@
+import { InventoryAlerts } from './InventoryAlerts'
 import { useState } from 'react'
 import { InventoryCalendar } from './InventoryCalendar'
 import { Link, useParams } from 'react-router-dom'
@@ -34,11 +35,12 @@ export function InventoryManager(){
  const [editingUnits,setEditingUnits]=useState<Unit[]>([])
  const [editing,setEditing]=useState<Unit|null>(null);const [state,setState]=useState('CLEANING');const [reason,setReason]=useState('');const [error,setError]=useState('');const [message,setMessage]=useState('');const [busy,setBusy]=useState(false)
  const data=usePrivateResource<Unit[]>('/api/admin/inventory?current=true&storeId='+encodeURIComponent(store)+'&date='+encodeURIComponent(day),[])
- const rows=(data.data??[]).map(row=>inventoryForDate(row,day));const groups=groupInventory(rows);const ready=!data.loading&&!data.error
+ const rows=(data.data??[]).filter(row=>row.storeId===store).map(row=>inventoryForDate(row,day));const groups=groupInventory(rows);const ready=!data.loading&&!data.error
  async function save(){if(!editing||busy)return;setBusy(true);setError('');try{await request('/api/admin/inventory/'+encodeURIComponent(editing.inventoryId),{method:'PATCH',token:await auth.token(),key:actionKey(),body:{status:state,reason:reason.trim()||'門市整備：'+states[state]}});setMessage(editing.name+'：已更新為'+states[state]);setEditing(null);data.reload()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  function open(row:Unit,units:Unit[]=[row]){setEditingUnits(units);setEditing(row);setState(row.status==='AVAILABLE'?'CLEANING':'AVAILABLE');setReason('');setError('')}
- return <div className="space-y-6"><h2 className="font-serif text-2xl">實體庫存</h2><div className="grid gap-4 sm:grid-cols-2"><Field label="門市"><Select value={store} onChange={e=>{setStore(e.target.value);setMessage('')}}><option value="store-tokyo-asakusa">東京・淺草</option><option value="store-kyoto-gion">京都・祇園</option></Select></Field><Field label="查詢日期（日本時間）"><InventoryCalendar value={day} onChange={setDay}/></Field></div>
+ return <div className="space-y-6"><h2 className="font-serif text-2xl">實體庫存｜{store==='store-tokyo-asakusa'?'東京・淺草':'京都・祇園'}</h2><div className="grid gap-4 sm:grid-cols-2"><Field label="目前門市"><div role="group" aria-label="切換庫存門市" className="flex flex-wrap gap-2">{[['store-tokyo-asakusa','東京・淺草'],['store-kyoto-gion','京都・祇園']].map(([id,label])=><Button key={id} type="button" aria-pressed={store===id} variant={store===id?'primary':'secondary'} disabled={busy} onClick={()=>{setStore(id);setMessage('');setEditing(null);setEditingUnits([]);setError('')}}>{label}</Button>)}</div></Field><Field label="查詢日期（日本時間）"><InventoryCalendar value={day} onChange={setDay}/></Field></div>
  <p className="text-sm">{store==='store-tokyo-asakusa'?'東京・淺草':'京都・祇園'} · {day}（日本時間）</p>
+ <InventoryAlerts key={store} store={store}/>
  {message&&<p role="status" className="text-sm text-forest">{message}</p>}
  {data.loading?<Loading/>:data.error?<Notice tone="error">{data.error}<Button onClick={data.reload}>重試</Button></Notice>:<>
  <Panel><div className="grid grid-cols-2 gap-4 sm:grid-cols-4">{[['總件數',rows.length],['當日可預約',rows.filter(r=>r.availability==='AVAILABLE').length],['當日預約',dailyBookingCount(rows,day)],['目前整備中',rows.filter(r=>['CLEANING','MAINTENANCE'].includes(r.status)).length]].map(([label,n])=><p key={label} className="text-sm">{label}<strong className="mt-2 block text-2xl">{n} 件</strong></p>)}</div>
