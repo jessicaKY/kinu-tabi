@@ -24,6 +24,7 @@ def check_request(method,path,body):
             r'contents/'+re.escape(STATE)+r'\?ref=(?:cd%2Fstate|[0-9a-f]{40})',
             r'contents/(?:'+evidence+'|'+record+r')\?ref=(?:cd%2Fstate|[0-9a-f]{40})',
             r'contents/(?:artifacts/(?:mcp-)?manifest\.json|tools/github-cd/ci-policy\.json)\?ref=[0-9a-f]{40}',
+            r'contents/tools/github-services/api-release/artifacts/manifest\.json\?ref=[0-9a-f]{40}',
             r'git/ref/heads/(?:cd/state|main)',r'git/commits/[0-9a-f]{40}',
             r'git/trees/[0-9a-f]{40}(?:\?recursive=1)?',r'actions/runs/[1-9][0-9]{0,19}',
             r'actions/runs/[1-9][0-9]{0,19}/attempts/1/jobs\?per_page=100')),

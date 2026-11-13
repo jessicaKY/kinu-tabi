@@ -4,6 +4,15 @@ from github_transport import check_request
 from shared_store import PREFIX,STATE
 
 class Tests(unittest.TestCase):
+    def test_api_manifest_read_requires_exact_path_and_immutable_commit(self):
+        path=PREFIX+'contents/tools/github-services/api-release/artifacts/manifest.json'
+        check_request('GET',path+'?ref='+'a'*40,None)
+        for bad in (path+'?ref=main',path+'?ref=cd/state',
+                    path.replace('manifest.json','other.json')+'?ref='+'a'*40):
+            with self.subTest(path=bad),self.assertRaises(Stop):check_request('GET',bad,None)
+        with self.assertRaises(Stop):
+            check_request('PUT',path,{'branch':'cd/state','content':'x'})
+
     def test_state_cas_and_create_only_evidence_are_allowed(self):
         check_request('PUT',PREFIX+'contents/'+STATE,{'branch':'cd/state','sha':'a'*40,'content':'encoded','message':'transition'})
         check_request('PUT',PREFIX+'contents/release-state/service-evidence/'+'a'*64+'.json',{'branch':'cd/state','content':'encoded','message':'proof'})
