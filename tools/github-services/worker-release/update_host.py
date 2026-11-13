@@ -97,11 +97,14 @@ class UpdateHost(ApiHost):
         need(s['activeWork']==0 and s['uncertainWork']==0,'Worker not drained')
     def stop(self,role):
         self.verify_drained(role)
-        self.command(['docker','stop','--time','-1',self.plan['baseline'][role]['containerId']],30)
+        # The fixed Python workers are PID 1 and have no SIGTERM handler.
+        # Python handles SIGINT; fences are drained before requesting shutdown.
+        # Infinite Docker grace time forbids escalation to SIGKILL.
+        self.command(['docker','stop','--signal','SIGINT','--time','-1',self.plan['baseline'][role]['containerId']],30)
     def verify_stopped(self,role):
         v=self.inspect(role);b=self.plan['baseline'][role];s=v['State']
         need(v['Id']==b['containerId'] and v['Image']==b['imageId'] and not s['Running'] and
-             s['Status']=='exited' and not s['OOMKilled'] and s['ExitCode'] in (0,143) and
+             s['Status']=='exited' and not s['OOMKilled'] and s['ExitCode'] in (0,130) and
              v['RestartCount']==b['restarts'] and digest(normalized_configuration(v,role))==b['configurationSha256'],
              'Worker did not stop cleanly')
         snap=self.fence(role).snapshot(self.ticket)

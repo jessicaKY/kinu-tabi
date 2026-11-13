@@ -7,6 +7,7 @@ import update_plan as u
 from common import digest
 from worker_fence import FileFence
 from update_host import UpdateHost
+from unittest.mock import patch
 NOW=1800000000
 
 def plan(selected=None):
@@ -31,6 +32,22 @@ class Host:
   return call
 
 class Tests(unittest.TestCase):
+ def test_drained_python_shutdown_and_reject_forced_or_unknown_exit(self):
+  p=plan(['hold-expiry']);h=object.__new__(UpdateHost);h.plan=p;calls=[]
+  h.verify_drained=lambda r:calls.append(('drained',r))
+  h.command=lambda args,timeout:calls.append((args,timeout))
+  h.stop('hold-expiry')
+  self.assertEqual(calls[0],('drained','hold-expiry'))
+  self.assertEqual(calls[1],(['docker','stop','--signal','SIGINT','--time','-1',p['baseline']['hold-expiry']['containerId']],30))
+  b=p['baseline']['hold-expiry'];v={'Id':b['containerId'],'Image':b['imageId'],'RestartCount':0,
+   'State':{'Running':False,'Status':'exited','OOMKilled':False,'ExitCode':130}}
+  h.inspect=lambda r:v;h.fence=lambda r:type('F',(),{'snapshot':lambda *_:{'activeWork':0,'uncertainWork':0}})()
+  h.context={}
+  with patch('update_host.normalized_configuration',return_value={}),patch('update_host.digest',return_value=b['configurationSha256']):
+   h.verify_stopped('hold-expiry')
+   for code in (137,143,1):
+    v['State']['ExitCode']=code
+    with self.assertRaises(ValueError):h.verify_stopped('hold-expiry')
  def test_subset_and_four_workers(self):
   for roles in [['hold-expiry'],list(u.ROLES)]:
    p=plan(roles);op=u.operation(p,NOW);self.assertEqual(set(op['candidate']['images']),set(roles))
