@@ -6,6 +6,15 @@ from common import digest,Stop
 
 
 class BootstrapHostTests(unittest.TestCase):
+    def test_bind_order_is_ignored_but_sources_and_permissions_are_protected(self):
+        old=self.raw();old['HostConfig']['Binds']=['/host/private:/app/private:rw','/host/assets:/app/assets:ro','/host/wif:/app/wif:ro','/host/retention:/app/retention:rw']
+        new=copy.deepcopy(old);new['HostConfig']['Binds'].reverse()
+        expected=digest(normalized_configuration(old,'try-on-worker'))
+        self.assertEqual(expected,digest(normalized_configuration(new,'try-on-worker')))
+        for value in ('/other:/app/private:rw','/host/private:/app/private:ro','/host/private:/other:rw'):
+            changed=copy.deepcopy(new);changed['HostConfig']['Binds'][-1]=value
+            self.assertNotEqual(expected,digest(normalized_configuration(changed,'try-on-worker')))
+
     def raw(self):
         return {'Config':{'Image':'old','Hostname':'old-container','User':'',
             'Env':['PORT=8000','DATABASE_URL=synthetic-value'],'Labels':{'app':'kinu',

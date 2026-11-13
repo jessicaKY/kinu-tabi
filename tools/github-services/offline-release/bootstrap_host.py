@@ -48,6 +48,10 @@ def normalized_configuration(raw,role):
     def is_fence(m):return m.get('Source')==directory and m.get('Target',m.get('Destination'))=='/run/kinu-cd'
     mounts=value['HostConfig'].get('Mounts') or []
     value['HostConfig']['Mounts']=[m for m in mounts if not is_fence(m)]
+    # Bind order is not configuration identity; retain every full source/target
+    # and option string so source, destination and read-only changes still fail.
+    if isinstance(value['HostConfig'].get('Binds'),list):
+        value['HostConfig']['Binds']=sorted(value['HostConfig']['Binds'])
     value['Mounts']=sorted((m for m in value['Mounts'] if not is_fence(m)),key=lambda m:m['Destination'])
     return value
 
