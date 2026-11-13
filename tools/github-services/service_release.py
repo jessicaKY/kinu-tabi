@@ -67,6 +67,11 @@ def run(env,*,clock=time.time,sleep=time.sleep,api=None,config=None,policy=None,
         import mcp_runner
         return mcp_runner.run(env,run,api,store,evidence,config,policy,clock=clock,sleep=sleep)
     if config.get('releaseType')=='workers':
+        if env['INPUT_ACTION']=='查核既有批次':
+            current,_=store.read()
+            if current.get('adminWorkerReceiptRecovery',{}).get('controllerSource')==source:
+                import receipt_recovery
+                return receipt_recovery.run(env,run,api,store,evidence,config,policy,clock)
         import update_runner
         return update_runner.run(env,run,api,store,evidence,config,policy,clock=clock,sleep=sleep)
     if config.get('releaseType')=='api':

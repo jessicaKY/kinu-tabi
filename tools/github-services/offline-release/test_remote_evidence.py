@@ -49,4 +49,18 @@ class Tests(unittest.TestCase):
             with self.assertRaises(Stop):RemoteEvidenceStore(api).put(r)
             self.assertEqual(api.writes,0)
 
+    def test_partial_worker_receipt_survives_remote_roundtrip(self):
+        from legacy_idle import ROLES
+        for count in range(1,5):
+            api=API();s=RemoteEvidenceStore(api);r=self.record()
+            r['facts']['identity']={'images':{k:'sha256:'+'e'*64 for k in list(ROLES)[:count]}}
+            key=s.put(r)
+            self.assertEqual(RemoteEvidenceStore(api).get(key),r)
+
+    def test_empty_unknown_and_invalid_worker_receipts_are_rejected_before_write(self):
+        for images in ({},{'unknown':'sha256:'+'e'*64},{'lifecycle-worker':'bad'}):
+            api=API();r=self.record();r['facts']['identity']={'images':images}
+            with self.assertRaises(Stop):RemoteEvidenceStore(api).put(r)
+            self.assertEqual(api.writes,0)
+
 if __name__=='__main__':unittest.main()

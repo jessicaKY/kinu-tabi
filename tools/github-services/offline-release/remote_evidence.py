@@ -35,7 +35,8 @@ def checked_record(record):
         if set(identity)=={'imageId'}:need(image_id(identity['imageId']),'Invalid image ID')
         elif set(identity)=={'images'}:
             from legacy_idle import ROLES
-            need(isinstance(identity['images'],dict) and set(identity['images'])==set(ROLES) and
+            need(isinstance(identity['images'],dict) and 1<=len(identity['images'])<=len(ROLES) and
+                 set(identity['images'])<=set(ROLES) and
                  all(image_id(v) for v in identity['images'].values()),'Invalid worker identities')
         else:
             import mcp_plan

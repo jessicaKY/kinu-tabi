@@ -35,6 +35,11 @@ class Identities:
         now = int(self.clock()); run = context(self.env, now)
         state, _ = self.store.read(); active = state.get('active') or {}
         readonly=self.env.get('INPUT_ACTION')=='查核既有批次'
+        recovery_source=False
+        if readonly and state.get('adminWorkerReceiptRecovery',{}).get('controllerSource')==run['sourceCommit']:
+            import receipt_recovery
+            receipt_recovery.authorization(state,run['sourceCommit'],now)
+            recovery_source=True
         before=dict(active.get('publishedBefore') or {});current=dict(state.get('published') or {})
         if readonly:
             before.pop('recoveryRequired',None);current.pop('recoveryRequired',None)
@@ -42,7 +47,7 @@ class Identities:
              state.get('macPublisherEnabled') is False and
              active.get('phase') in ('services-prepared','services-next','services-requested','services-sent',
                                      'services-awaiting-completion','services-recovery-required') and
-             active['plan']['sourceCommit'] == run['sourceCommit'] and
+             (active['plan']['sourceCommit'] == run['sourceCommit'] or recovery_source) and
              (readonly or active['plan']['expiresAt'] > now) and before == current and
              (readonly or not state['published'].get('recoveryRequired')),
              'No matching active service batch for cloud credentials')
