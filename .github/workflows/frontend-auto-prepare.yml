@@ -1,0 +1,54 @@
+name: 前端自動準備
+on:
+  workflow_run:
+    workflows: [Independent CI]
+    types: [completed]
+    branches: [ci/independent-services-20261030]
+  # Activation backfill uses an already successful CI; never a deployment button.
+  workflow_dispatch:
+    inputs:
+      ci_run:
+        description: 啟用接續用：指定候選已成功的 CI 編號
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: kinu-single-publication
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: >-
+      github.ref == 'refs/heads/main' && github.actor_id == '55948621' &&
+      vars.FRONTEND_CD_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.repository.id == 1410039264 &&
+        github.event.workflow_run.head_repository.id == 1410039264))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      # Execute only the trusted main controller; never checkout triggering code.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: 自動登記、等待成品、封存核對；不切正式流量
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          INPUT_CI_RUN: ${{ inputs.ci_run }}
+        run: python3 -B tools/github-cd/auto_prepare.py
+      - name: 保存準備結果
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frontend-auto-prepare-${{ github.run_id }}-${{ github.run_attempt }}
+          path: cd-output/result.json
+          if-no-files-found: ignore
+          retention-days: 30

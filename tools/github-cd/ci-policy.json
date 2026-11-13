@@ -19,6 +19,11 @@
       "type": "blob",
       "sha": "4b7fe70e03fa4a1594d52e12db6ca8feea836a71"
     },
+    ".github/workflows/frontend-auto-prepare.yml": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "119b0c0c6abeabb290d3097420b2616608971688"
+    },
     ".github/workflows/frontend-cd.yml": {
       "mode": "100644",
       "type": "blob",
@@ -84,6 +89,11 @@
       "type": "blob",
       "sha": "3267a3e8ad97378baad743d737c5f7c507628d6b"
     },
+    "tools/ci/service_ci.py": {
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3999b7dd2eec9f9a4fbca8bd0a0378b28cec7e80"
+    },
     "tools/ci/test-policy.json": {
       "mode": "100644",
       "type": "blob",
@@ -99,15 +109,10 @@
       "type": "blob",
       "sha": "5a43f65dc5d10af8a6d3d73f82b6f81b9b074603"
     },
-    "tools/ci/service_ci.py": {
-      "mode": "100644",
-      "type": "blob",
-      "sha": "3a28c34cca0892ea03d6c8467f8b2fca23ad1371"
-    },
     "tools/ci/tests/test_service_ci.py": {
       "mode": "100644",
       "type": "blob",
-      "sha": "84c0d0d588b64c74c191d1c8e64e25ec78c57986"
+      "sha": "52d8f62528edfc26255de974a775d86a8928cb89"
     }
   }
 }

@@ -17,7 +17,8 @@ from adapters import request
 from store import Store
 import github_ci
 
-REVIEWED_CONTROL_FILES={'.github/workflows/ci.yml','.github/workflows/services-cd.yml',
+REVIEWED_CONTROL_FILES={'.github/workflows/frontend-auto-prepare.yml',
+    'tools/github-cd/auto_prepare.py','tools/github-cd/test_auto_prepare.py','.github/workflows/ci.yml','.github/workflows/services-cd.yml',
     '.github/workflows/aws-services-cd.yml','tools/ci/service_ci.py','tools/ci/tests/test_service_ci.py',
     'tools/github-cd/ci-policy.json','tools/github-cd/adapters.py','tools/github-cd/cloud.py',
     'tools/github-cd/test_cloud.py','tools/github-cd/test_acceptance.py','tools/github-cd/README.md'}

@@ -8,6 +8,13 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import service_ci as ci
 
 class ServiceCiTests(unittest.TestCase):
+    def test_frontend_automatic_preparation_reuses_only_unchanged_products(self):
+        paths=['.github/workflows/frontend-auto-prepare.yml','tools/github-cd/auto_prepare.py',
+               'tools/github-cd/test_auto_prepare.py']
+        self.assertTrue(ci.eligible(paths))
+        for added in ['react/src/pages/Home.tsx','backend/app.py','tools/github-cd/unreviewed.py']:
+            self.assertFalse(ci.eligible(paths+[added]))
+
     def test_baseline_policy_comes_from_published_commit(self):
         policy={'schemaVersion':1,'purpose':'review-only','repository':'jessicaKY/kinu-tabi',
             'repositoryId':1410039264,'baselineCommit':'c'*40,'controlRoots':['.github/','tools/ci/'],

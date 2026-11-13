@@ -328,9 +328,25 @@ class Adapters:
     def archive_ready(self, run, candidate):
         prefix = 'repos/' + github_ci.REPO + '/actions/runs/' + str(run['id'])
         value = self.github(prefix)
+        manual = (value.get('event') == 'workflow_dispatch' and
+                  value.get('path') == '.github/workflows/frontend-cd.yml' and
+                  value.get('head_sha') == candidate['sourceCommit'] and 'event' not in run)
+        automatic = False
+        if run.get('workflow') == '.github/workflows/frontend-auto-prepare.yml':
+            from auto_prepare import validate_ci_run
+            need(run.get('event') in ('workflow_run', 'workflow_dispatch') and
+                 value.get('event') == run['event'] and value.get('path') == run['workflow'] and
+                 github_ci.sha(run.get('controllerCommit')) and value.get('head_sha') == run['controllerCommit'] and
+                 value.get('head_branch') == 'main' and run.get('sourceCommit') == candidate['sourceCommit'] and
+                 run.get('ciRun') == candidate['ciRun'] and
+                 (value.get('actor') or {}).get('id') == 55948621 and
+                 (value.get('triggering_actor') or {}).get('id') == 55948621,
+                 '自動準備來源或控制版本不符')
+            validate_ci_run(self.github('repos/' + github_ci.REPO + '/actions/runs/' + str(run['ciRun'])),
+                            candidate['sourceCommit'])
+            automatic = True
         need(value.get('status') == 'completed' and value.get('conclusion') == 'success' and
-             value.get('event') == 'workflow_dispatch' and value.get('path') == '.github/workflows/frontend-cd.yml' and
-             value.get('head_sha') == candidate['sourceCommit'] and value.get('run_attempt') == 1 and
+             (manual or automatic) and value.get('run_attempt') == 1 and
              (value.get('repository') or {}).get('full_name') == github_ci.REPO,
              '準備工作尚未成功完成，不能上線')
         tag = 'cd-frontend-' + str(run['id']) + '-1'
