@@ -16,3 +16,11 @@ export function blockedDescription(a:StockAlert) {
  if(a.physicalCount>a.baseline)counts.set('超出基準登記',a.physicalCount-a.baseline)
  return [...counts].map(([label,count])=>`${label} ${count} 件`).join('、')||'請核對商品與預約分配'
 }
+
+// Civil calendar arithmetic, independent of the computer's local timezone.
+export function nextInventoryDay(day:string) {
+ const date=new Date(day+'T00:00:00Z')
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==day)return ''
+ date.setUTCDate(date.getUTCDate()+1)
+ return date.toISOString().slice(0,10)
+}

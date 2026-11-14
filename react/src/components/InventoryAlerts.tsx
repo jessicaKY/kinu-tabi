@@ -4,13 +4,23 @@ import {usePrivateResource} from '../lib/hooks'
 import {useAuth} from '../lib/auth'
 import {request,actionKey} from '../lib/api'
 import {Panel,Button,Field,Select,Notice,inputClass} from './ui'
-import {InventoryCalendar} from './InventoryCalendar'
 import {formatBookingTime} from '../lib/bookingTime'
-import {japanDay,stockAlertTitle,blockedDescription,handlingLabels,type StockAlert} from '../lib/inventoryAlerts'
+import {nextInventoryDay,japanDay,stockAlertTitle,blockedDescription,handlingLabels,type StockAlert} from '../lib/inventoryAlerts'
 type Entry={actorUid?:string;action:string;createdAt:string;details:{reason?:string;resourceId?:string;bookingNo?:string;handlingAction?:keyof typeof handlingLabels;note?:string}}
 type Report={storeId:string;date:string;asOf:string;alerts:StockAlert[];history:Entry[]}
-export function InventoryAlerts({store}:{store:string}) {
- const [day,setDay]=useState(()=>japanDay(1));const auth=useAuth()
+function CheckHeading({day}:{day:string}) {
+ return <><h3 className="font-serif text-xl">次日履約檢查｜{day}</h3><p className="mt-2 text-sm text-muted">依上方庫存查詢日期，自動檢查下一天的履約風險。以目前登記的實物狀態核對，不代表過去日期的庫存快照；收店時請一併確認現場實物。</p></>
+}
+function CheckDate({day}:{day:string}) {
+ return <div><p className="text-sm">檢查服務日期（日本時間）</p><p className="mt-2 min-h-11 py-3 text-sm"><time dateTime={day}>{day}</time>（自動帶入）</p></div>
+}
+export function InventoryAlerts({store,inventoryDay,onBusyChange}:{store:string;inventoryDay:string;onBusyChange:(busy:boolean)=>void}) {
+ const day=nextInventoryDay(inventoryDay)
+ if(!day||day<japanDay())return <Panel><CheckHeading day={day}/><div className="mt-4 flex flex-wrap items-end gap-3"><CheckDate day={day}/><Button disabled>保存收店檢查紀錄</Button><Button disabled>更新檢查結果</Button></div><p className="mt-3 text-sm">不提供歷史履約風險推算。請在上方選擇日期，讓次日檢查日期為今天或未來日期。</p></Panel>
+ return <CurrentInventoryAlerts key={store+day} store={store} day={day} onBusyChange={onBusyChange}/>
+}
+function CurrentInventoryAlerts({store,day,onBusyChange}:{store:string;day:string;onBusyChange:(busy:boolean)=>void}) {
+ const auth=useAuth()
  const data=usePrivateResource<Report|null>('/api/admin/inventory-checks?storeId='+encodeURIComponent(store)+'&date='+encodeURIComponent(day),null)
  const [selected,setSelected]=useState<StockAlert|null>(null);const [action,setAction]=useState<keyof typeof handlingLabels>('PHYSICAL_CHECKED');const [note,setNote]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [message,setMessage]=useState('')
  const [bookingNo,setBookingNo]=useState('')
@@ -18,14 +28,13 @@ export function InventoryAlerts({store}:{store:string}) {
  const reload=useRef(data.reload);reload.current=data.reload
  useEffect(()=>{const id=setInterval(()=>{if(document.visibilityState==='visible')reload.current()},30000);return()=>clearInterval(id)},[])
  async function save(record: boolean) {
-  if(busy)return;setBusy(true);setError('');setMessage('')
-  try {await request('/api/admin/inventory-checks'+(record?'/actions':''),{method:'POST',token:await auth.token(),key:actionKey(),body:record&&selected?{storeId:store,date:day,kind:selected.kind,resourceId:selected.resourceId,action,note:note.trim(),bookingNo:bookingNo||null}:{storeId:store,date:day}});setMessage(record?'已記錄處理進度；庫存狀態及預約分配未變更。':'已保存本次收店檢查；請核對現場實物。');setSelected(null);setNote('');setBookingNo('');data.reload()}catch(e){setError((e as Error).message)}finally{setBusy(false)}
+  if(busy)return;setBusy(true);onBusyChange(true);setError('');setMessage('')
+  try {await request('/api/admin/inventory-checks'+(record?'/actions':''),{method:'POST',token:await auth.token(),key:actionKey(),body:record&&selected?{storeId:store,date:day,kind:selected.kind,resourceId:selected.resourceId,action,note:note.trim(),bookingNo:bookingNo||null}:{storeId:store,date:day}});setMessage(record?'已記錄處理進度；庫存狀態及預約分配未變更。':'已保存本次收店檢查；請核對現場實物。');setSelected(null);setNote('');setBookingNo('');data.reload()}catch(e){setError((e as Error).message)}finally{setBusy(false);onBusyChange(false)}
  }
  const valid=data.data?.storeId===store&&data.data?.date===day
  const report=valid?data.data:null
- return <Panel><h3 className="font-serif text-xl">庫存差異與履約提醒</h3><p className="mt-2 text-sm text-muted">依目前登記的實物狀態，核對指定日期可提供的商品；不代表過去日期的庫存快照。收店時請一併確認現場實物。</p>
- <div className="mt-4 flex flex-wrap items-end gap-3"><fieldset disabled={busy} className="[&_[role=dialog]]:left-0 [&_[role=dialog]]:right-auto [&_[role=dialog]]:w-96 [&_[role=dialog]]:max-w-[calc(100vw-6rem)]"><Field label="檢查服務日期（日本時間）"><InventoryCalendar label="檢查服務日期（日本時間）" value={day} min={japanDay()} onChange={value=>{if(busy)return;setDay(value);setSelected(null);setBookingNo('');setMessage('');setError('')}}/></Field></fieldset><Button disabled={busy||day<japanDay()||data.loading||!report} onClick={()=>void save(false)}>保存收店檢查紀錄</Button><Button disabled={busy||data.loading} onClick={data.reload}>更新檢查結果</Button></div>
- {day<japanDay()&&<p className="mt-3 text-sm">請選今天或未來日期；歷史庫存不能用目前狀態推算。</p>}
+ return <Panel><CheckHeading day={day}/>
+ <div className="mt-4 flex flex-wrap items-end gap-3"><CheckDate day={day}/><Button disabled={busy||data.loading||!report} onClick={()=>void save(false)}>保存收店檢查紀錄</Button><Button disabled={busy||data.loading} onClick={data.reload}>更新檢查結果</Button></div>
  {(error||data.error)&&<div className="mt-3" role="alert"><Notice tone="error">{error||data.error}</Notice></div>}{message&&<p role="status" className="mt-3 text-sm">{message}</p>}
  {data.loading&&!report&&<p className="mt-3 text-sm">正在核對庫存…</p>}
  {report&&<><p className="mt-3 text-xs text-muted">檢查時間：{new Date(report.asOf).toLocaleString('zh-TW',{timeZone:'Asia/Tokyo'})}（日本時間）</p>
