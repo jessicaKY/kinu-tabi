@@ -1,0 +1,1 @@
+正式前端來源 af31aa0847d35975ac9415a16006bc5053049f28。本次僅更新Admin.tsx單行封存狀態標示；其他來源與建置工具沿用server/current 9f521715。隔離還原於react執行npm ci及GITHUB_SHA=af31aa0847d35975ac9415a16006bc5053049f28 npm run build（Node22）；精確成品使用publication.json固定GitHub Release archive並驗digest。前版部署/報告見publication.json。秘密與資料另依server/MIGRATION.md，未演練新機完整還原。server/current停用自動部署，正式發布須走唯一協調與本人最後Run。
