@@ -1,0 +1,1 @@
+正式前端來源 bda57edb3361130b1107228b22924a1e2a313b3d。本次僅更新Admin.tsx報到成功後焦點與刷新顯示、一筆en.json提示；其他來源與建置工具沿用server/current 1cf555bf。隔離還原於react執行npm ci及GITHUB_SHA=bda57edb3361130b1107228b22924a1e2a313b3d npm run build（Node22）；精確成品使用publication.json固定GitHub Release archive並驗digest。前版部署/報告見publication.json。秘密與資料另依server/MIGRATION.md，未演練新機完整還原。server/current停用自動部署，正式發布須走唯一協調與本人最後Run。
