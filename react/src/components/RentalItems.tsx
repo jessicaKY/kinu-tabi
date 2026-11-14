@@ -3,15 +3,17 @@ import { Check } from './ui'
 import { useTranslation } from '../lib/i18n'
 import type { RentalUnit } from '../lib/rentalSelection'
 
-export function RentalItems({ label, units, selected = [], onChange, focusRef }: {
-  focusRef?: Ref<HTMLFieldSetElement>
+export function RentalItems({ label, units, selected = [], onChange, containerRef, minHeight, disabled }: {
+  containerRef?: Ref<HTMLFieldSetElement>
+  minHeight?: number
+  disabled?: boolean
   label: string
   units: RentalUnit[]
   selected?: string[]
   onChange?: (ids: string[]) => void
 }) {
   const t = useTranslation()
-  return <fieldset ref={focusRef} tabIndex={focusRef ? -1 : undefined} style={focusRef ? {scrollMarginTop:'7rem'} : undefined} className="min-w-0 space-y-3">
+  return <fieldset ref={containerRef} style={{minHeight}} disabled={disabled} className="min-w-0 space-y-3">
     <legend className="mb-2 text-sm">{label}</legend>
     {units.map(unit => {
       const description = <span className="flex items-start gap-3">
