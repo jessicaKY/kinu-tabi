@@ -1544,5 +1544,9 @@
   "備註（選填）": "Notes (optional)",
   "可用": "Available",
   "停用／遺失": "Inactive / lost",
-  "整備完成，恢復可用": "Preparation complete — make available"
+  "整備完成，恢復可用": "Preparation complete — make available",
+  "此預約尚有 {count} 件已歸還商品待整備。": "This booking has {count} returned item(s) awaiting preparation.",
+  "此預約已歸還商品整備": "Prepare returned items for this booking",
+  "僅帶入此預約已歸還且尚待整備的商品。完成實際檢查、清潔或維修後，再逐件確認恢復可用。": "Only returned items from this booking that still need preparation are included. After inspection, cleaning or repair, confirm each item is ready to rent.",
+  "此商品已不屬於這筆租借的待整備項目，請重新核對。": "This item no longer needs preparation for this rental. Please check its latest record."
 }
