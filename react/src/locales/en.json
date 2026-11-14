@@ -1514,5 +1514,18 @@
   "這筆租借已無待歸還商品。": "No items remain outstanding for this rental.",
   "僅處理勾選的商品；未勾選的商品仍保留出借紀錄。": "Only selected items will be processed. Unselected items remain on loan.",
   "單件": "Unit",
-  "清除補登日期與時間": "Clear handover date and time"
+  "清除補登日期與時間": "Clear handover date and time",
+  "請勾選本次要歸還或異常處理的商品。": "Select the items to return or resolve as an exception.",
+  "已選 {count} 件商品。": "Selected: {count}.",
+  "歸還後處理": "After-return handling",
+  "待檢查／清潔": "Inspection / cleaning required",
+  "需維修": "Repair required",
+  "已選 {count} 件，本次將全數歸還。": "All outstanding items selected for return: {count}.",
+  "本次歸還 {count} 件，尚有 {remaining} 件未歸還。": "Return count: {count}; remaining on loan: {remaining}.",
+  "登記歸還（{count} 件）": "Register return ({count})",
+  "商品遺失／異常結案": "Lost items / exception resolution",
+  "確認商品遺失／異常結案": "Confirm lost items / exception resolution",
+  "商品未收回，記錄遺失／停用": "Items not recovered; record as lost / inactive",
+  "登記遺失／異常（{count} 件）": "Record loss / exception ({count})",
+  "適用於未收回的商品；上方勾選的商品將記為遺失／停用。請先填寫上方處理原因。": "For items not recovered: mark the selected items as lost / inactive. Enter the reason above first."
 }

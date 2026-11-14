@@ -1,0 +1,1 @@
+正式前端來源 3acf425afd2c417dd47ca8907df2d892e2346575。本次更新Admin.tsx歸還操作區及en.json；其他來源、鎖定依賴與建置工具沿用上一版server/current 375a2314。隔離還原於react執行npm ci及GITHUB_SHA=3acf425afd2c417dd47ca8907df2d892e2346575 npm run build（Node22）；精確成品使用publication.json固定GitHub Release archive並驗digest。前版部署/報告見publication.json。秘密與資料另依server/MIGRATION.md，未演練新機完整還原。server/current停用自動部署，正式發布須走唯一協調與本人最後Run。
