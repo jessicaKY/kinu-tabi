@@ -1527,5 +1527,22 @@
   "確認商品遺失／異常結案": "Confirm lost items / exception resolution",
   "商品未收回，記錄遺失／停用": "Items not recovered; record as lost / inactive",
   "登記遺失／異常（{count} 件）": "Record loss / exception ({count})",
-  "適用於未收回的商品；上方勾選的商品將記為遺失／停用。請先填寫上方處理原因。": "For items not recovered: mark the selected items as lost / inactive. Enter the reason above first."
+  "適用於未收回的商品；上方勾選的商品將記為遺失／停用。請先填寫上方處理原因。": "For items not recovered: mark the selected items as lost / inactive. Enter the reason above first.",
+  "本次歸還已登記，可直接處理這次歸還商品的整備。": "This return is recorded. Continue directly to prepare these returned items.",
+  "前往整備處理": "Go to item preparation",
+  "本次歸還商品整備": "Prepare items from this return",
+  "僅帶入這次已歸還的商品。完成實際檢查、清潔或維修後，再逐件確認恢復可用。": "Only items from this return are included. Finish inspection, cleaning or repairs before confirming each item is ready to rent.",
+  "本次歸還商品": "Items from this return",
+  "商品資料不符，請重新載入。": "Item details do not match. Please reload.",
+  "商品狀態已變更，已重新載入，請核對後再處理。": "The item status changed. Details have been reloaded; review them before proceeding.",
+  "已完成整備，恢復可用。": "Preparation complete; available again.",
+  "本次歸還商品已全數恢復可用。": "All items from this return are available again.",
+  "尚有 {count} 件待整備。": "Awaiting preparation: {count}.",
+  "此商品目前不在清潔或維修狀態，不能從本次歸還直接恢復可用。": "This item is no longer awaiting cleaning or repair and cannot be made available from this return.",
+  "重新載入商品": "Reload items",
+  "目前狀態：": "Current status: ",
+  "備註（選填）": "Notes (optional)",
+  "可用": "Available",
+  "停用／遺失": "Inactive / lost",
+  "整備完成，恢復可用": "Preparation complete — make available"
 }
