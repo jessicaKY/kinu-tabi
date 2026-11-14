@@ -1,16 +1,16 @@
+import { needsReturnedPreparation, type PreparationUnit as Unit } from '../lib/returnedPreparation'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../lib/auth'
 import { actionKey, request, unwrap } from '../lib/api'
 import { useTranslation } from '../lib/i18n'
 import { Button, Field, Loading, Modal, Notice, Select, inputClass } from './ui'
 
-type Unit = { inventoryId: string; name: string; imageUrl?: string; storeName?: string; status: string }
-const needsPreparation = (unit: Unit) => ['CLEANING', 'MAINTENANCE'].includes(unit.status)
 const statusLabels: Record<string, string> = { AVAILABLE: '可用', CLEANING: '清潔中', MAINTENANCE: '維修中', RENTED: '出借中', INACTIVE: '停用／遺失' }
 
-export function ReturnedItemPreparation({ inventoryIds, onClose, onUpdated }: {
-  inventoryIds: string[]; onClose: () => void; onUpdated: () => void
+export function ReturnedItemPreparation({ inventoryIds, rentalId, onClose, onUpdated }: {
+  inventoryIds: string[]; rentalId: string; onClose: () => void; onUpdated: () => void
 }) {
+  const needsPreparation = (unit: Unit) => needsReturnedPreparation(unit, rentalId)
   const t = useTranslation()
   const auth = useAuth()
   const [units, setUnits] = useState<Unit[]>([])
@@ -36,7 +36,7 @@ export function ReturnedItemPreparation({ inventoryIds, onClose, onUpdated }: {
     }).catch(error => { if (!controller.signal.aborted) setError((error as Error).message) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [inventoryIds, auth.user?.uid, reload])
+  }, [inventoryIds, rentalId, auth.user?.uid, reload])
 
   const selected = units.find(unit => unit.inventoryId === selectedId)
   const remaining = units.filter(needsPreparation)
@@ -61,9 +61,9 @@ export function ReturnedItemPreparation({ inventoryIds, onClose, onUpdated }: {
     } catch (error) { setError((error as Error).message) }
     finally { setBusy(false) }
   }
-  return <Modal title={t('本次歸還商品整備')} open onClose={() => { if (!busy) onClose() }}>
+  return <Modal title={t('此預約已歸還商品整備')} open onClose={() => { if (!busy) onClose() }}>
     <div className="space-y-5" onKeyDownCapture={event => { if (busy && event.key === 'Escape') event.preventDefault() }}>
-      <p className="text-sm text-muted">{t('僅帶入這次已歸還的商品。完成實際檢查、清潔或維修後，再逐件確認恢復可用。')}</p>
+      <p className="text-sm text-muted">{t('僅帶入此預約已歸還且尚待整備的商品。完成實際檢查、清潔或維修後，再逐件確認恢復可用。')}</p>
       {loading ? <Loading/> : units.length > 0 ? <>
         <Field label={t('本次歸還商品')}><Select value={selectedId} disabled={busy} onChange={event => { setSelectedId(event.target.value); setReason(''); setError(''); setMessage('') }}>
           {units.map(unit => <option key={unit.inventoryId} value={unit.inventoryId}>{t(unit.name)} · {t('單件')} {unit.inventoryId.split('-').at(-1)} · {t(statusLabels[unit.status] ?? unit.status)}</option>)}
@@ -73,7 +73,7 @@ export function ReturnedItemPreparation({ inventoryIds, onClose, onUpdated }: {
         {selected && needsPreparation(selected) ? <form className="space-y-5" onSubmit={event => { event.preventDefault(); void save() }}>
           <Field label={t('備註（選填）')}><input className={inputClass} value={reason} maxLength={500} disabled={busy} onChange={event => setReason(event.target.value)}/></Field>
           <Button variant="primary" type="submit" disabled={busy}>{t(busy ? '處理中…' : '整備完成，恢復可用')}</Button>
-        </form> : selected && selected.status !== 'AVAILABLE' ? <Notice>{t('此商品目前不在清潔或維修狀態，不能從本次歸還直接恢復可用。')}</Notice> : null}
+        </form> : selected && selected.status !== 'AVAILABLE' ? <Notice>{t('此商品已不屬於這筆租借的待整備項目，請重新核對。')}</Notice> : null}
       </> : null}
       {message && <Notice tone="success">{message}</Notice>}
       {error && <Notice tone="error">{error}<Button disabled={busy} onClick={() => setReload(value => value + 1)}>{t('重新載入商品')}</Button></Notice>}
