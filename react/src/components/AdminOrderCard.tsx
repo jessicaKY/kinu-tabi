@@ -1,3 +1,4 @@
+import '../admin-mobile.css'
 import type { ReactNode } from 'react'
 import { CircleCheck, ClipboardList } from 'lucide-react'
 import { useTranslation, displayLocale } from '../lib/i18n'
@@ -7,7 +8,7 @@ import { bookingStatus } from '../lib/bookingStates'
 import { adminBookingLabel, adminVisit, adminOrderGuidance, adminNotificationLabel, type AdminOrderRow } from '../lib/adminOrderPresentation'
 import { Panel } from './ui'
 
-export function AdminOrderCard({ row, actions, detail = false }: { row: AdminOrderRow; actions: ReactNode; detail?: boolean }) {
+export function AdminOrderCard({ row, actions, detail = false, mobileActions = false }: { row: AdminOrderRow; actions: ReactNode; detail?: boolean; mobileActions?: boolean }) {
   const t = useTranslation()
   const guests = row.participants ?? row.guests ?? []
   const name = row.contact?.name?.trim()
@@ -18,12 +19,12 @@ export function AdminOrderCard({ row, actions, detail = false }: { row: AdminOrd
   const store = row.storeName ?? ({ 'store-tokyo-asakusa': '東京・淺草店', 'store-kyoto-gion': '京都・祇園店' }[row.storeId ?? ''] ?? row.storeId)
   const financeItems = financeSummaryItems(row)
   return <Panel>
-    <div className="flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0 flex-1 break-words">
+    <div className={`flex flex-wrap items-start justify-between gap-4${mobileActions ? ' admin-mobile-order-header' : ''}`}>
+      <div className="admin-order-identity min-w-0 flex-1 break-words">
         <h3 className="font-serif text-2xl">{heading}</h3>
         <p className="mt-1 break-all text-xs text-muted">{t(row.bookingNo ? '預約編號：' : '交易編號：')}{row.bookingNo ?? row.orderNo ?? row.id}</p>
       </div>
-      <div className="flex shrink-0 flex-wrap justify-end gap-2 empty:hidden">{actions}</div>
+      <div className="admin-order-actions flex shrink-0 flex-wrap justify-end gap-2 empty:hidden">{actions}</div>
     </div>
     <div className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1">
       <p className="text-lg font-medium">{adminVisit(row) || t('預約時間未提供')} <span className="text-xs font-normal text-muted">{t('日本時間')}</span></p>
