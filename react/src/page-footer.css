@@ -1,0 +1,15 @@
+.page-footer-top { position: relative; }
+.page-footer-brand > a { display: inline-block; vertical-align: top; }
+.page-footer-up { position: absolute; top: 0; right: 0; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 2px solid #7d8c76; border-radius: 50%; background: #7d8c76; color: #f2eee4; cursor: pointer; }
+.page-footer-up svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.page-footer-up:hover { background: #536452; border-color: #536452; }
+.page-footer-up:focus-visible { outline: 2px solid #536452; outline-offset: 4px; }
+@media (min-width: 768px) {
+  .page-footer-brand { flex-shrink: 0; }
+  .page-footer-links { margin-top: 84px; justify-content: flex-end; align-content: flex-start; }
+}
+@media (min-width: 1377px) {
+  .page-footer-up { width: 56px; height: 56px; }
+  .page-footer-up svg { width: 21px; height: 21px; }
+  .page-footer-links { margin-top: 92px; }
+}
