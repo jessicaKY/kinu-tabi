@@ -1,0 +1,1 @@
+正式前端來源 18917d99b4e97d19290fd624fbb46a66c368a32a。本次僅更新react/src/pages/TryOn.tsx。其他來源、鎖定依賴與建置工具沿用上一版server/current281c784。隔離還原於react執行npm ci及GITHUB_SHA=18917d99b4e97d19290fd624fbb46a66c368a32a npm run build（Node22）；精確成品使用publication.json固定GitHub Release archive並驗digest。前版部署/報告見publication.json。秘密與資料另依server/MIGRATION.md，未演練新機完整還原。server/current停用自動部署，正式發布須走唯一協調與本人最後Run。
