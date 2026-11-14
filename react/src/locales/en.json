@@ -1291,7 +1291,7 @@
   "已選取": "Selected",
   "已選取預約：": "Selected booking: ",
   "請先選擇要報到的預約。": "Select a booking to check in.",
-  "僅限指定門市人員。預約、庫存與票券須以後端紀錄為準，所有操作限制於本人負責門市。": "For designated store staff only. Bookings, inventory and tickets follow server records. You can only operate within your assigned stores.",
+  "本後台供授權門市人員使用，可查詢及管理所屬門市的預約、庫存與票券資料。": "For authorized store staff to view and manage bookings, inventory and tickets for their assigned stores.",
   "已扣款": "Charged",
   "扣款扣除退款": "Charged minus refunded",
   "商家收款入帳：尚未接入銀行對帳資料。": "Merchant receipts: bank reconciliation data is not connected yet.",

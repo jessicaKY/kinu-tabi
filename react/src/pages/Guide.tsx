@@ -1,5 +1,4 @@
 import { useTranslation } from '../lib/i18n'
-import { Link } from 'react-router-dom'
 import { ButtonLink, Container, PageHeading } from '../components/ui'
 
 const sections = [
@@ -106,6 +105,5 @@ export function Guide() {
       </div>))}
     </section>))}
     <div className="mt-8 flex flex-wrap gap-3"><ButtonLink to="/plans">{t("探索方案")}</ButtonLink><ButtonLink to="/booking">{t("開始預約")}</ButtonLink></div>
-    <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-xs text-muted"><Link to="/faq" className="underline underline-offset-4">{t("常見問題")}</Link><Link to="/cancellation" className="underline underline-offset-4">{t("取消與退款")}</Link></div>
   </Container>
 }
