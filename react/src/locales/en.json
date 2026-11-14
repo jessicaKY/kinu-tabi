@@ -1502,5 +1502,17 @@
   "請依實際到場與交付情形接續核銷、出借作業。": "Continue ticket redemption and rental according to actual attendance and handover.",
   "預約已成立，請依預約時間準備接待。": "The booking is confirmed. Prepare for the scheduled visit.",
   "請依服務紀錄確認後續處理。": "Review the service records to determine the next steps.",
-  "通知紀錄待查核": "Notification records require review"
+  "通知紀錄待查核": "Notification records require review",
+  "本次交付商品": "Items for handover",
+  "商品資料讀取失敗，請重新載入。": "Unable to load item details. Please reload.",
+  "商品資料載入中…": "Loading item details…",
+  "補登交付日期（日本時間）": "Actual handover date (Japan time)",
+  "補登交付時刻（日本時間）": "Actual handover time (Japan time)",
+  "補登時請同時選擇日期與時間。": "Select both the date and time for a backdated handover.",
+  "勾選本次歸還或異常處理的商品": "Select items being returned or reported",
+  "此預約尚未出借。": "No items have been handed over for this booking.",
+  "這筆租借已無待歸還商品。": "No items remain outstanding for this rental.",
+  "僅處理勾選的商品；未勾選的商品仍保留出借紀錄。": "Only selected items will be processed. Unselected items remain on loan.",
+  "單件": "Unit",
+  "清除補登日期與時間": "Clear handover date and time"
 }
