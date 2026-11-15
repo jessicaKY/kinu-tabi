@@ -14,12 +14,12 @@ function CheckHeading({day}:{day:string}) {
 function CheckDate({day}:{day:string}) {
  return <div><p className="text-sm">檢查服務日期（日本時間）</p><p className="mt-2 min-h-11 py-3 text-sm"><time dateTime={day}>{day}</time>（自動帶入）</p></div>
 }
-export function InventoryAlerts({store,inventoryDay,onBusyChange}:{store:string;inventoryDay:string;onBusyChange:(busy:boolean)=>void}) {
+export function InventoryAlerts({store,inventoryDay,onBusyChange,onManualRefresh}:{store:string;inventoryDay:string;onBusyChange:(busy:boolean)=>void;onManualRefresh:()=>void}) {
  const day=nextInventoryDay(inventoryDay)
  if(!day||day<japanDay())return <Panel><CheckHeading day={day}/><div className="mt-4 flex flex-wrap items-end gap-3"><CheckDate day={day}/><Button disabled>保存收店檢查紀錄</Button><Button disabled>更新檢查結果</Button></div><p className="mt-3 text-sm">不提供歷史履約風險推算。請在上方選擇日期，讓次日檢查日期為今天或未來日期。</p></Panel>
- return <CurrentInventoryAlerts key={store+day} store={store} day={day} onBusyChange={onBusyChange}/>
+ return <CurrentInventoryAlerts key={store+day} store={store} day={day} onBusyChange={onBusyChange} onManualRefresh={onManualRefresh}/>
 }
-function CurrentInventoryAlerts({store,day,onBusyChange}:{store:string;day:string;onBusyChange:(busy:boolean)=>void}) {
+function CurrentInventoryAlerts({store,day,onBusyChange,onManualRefresh}:{store:string;day:string;onBusyChange:(busy:boolean)=>void;onManualRefresh:()=>void}) {
  const auth=useAuth()
  const data=usePrivateResource<Report|null>('/api/admin/inventory-checks?storeId='+encodeURIComponent(store)+'&date='+encodeURIComponent(day),null)
  const [selected,setSelected]=useState<StockAlert|null>(null);const [action,setAction]=useState<keyof typeof handlingLabels>('PHYSICAL_CHECKED');const [note,setNote]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [message,setMessage]=useState('')
@@ -34,7 +34,7 @@ function CurrentInventoryAlerts({store,day,onBusyChange}:{store:string;day:strin
  const valid=data.data?.storeId===store&&data.data?.date===day
  const report=valid?data.data:null
  return <Panel><CheckHeading day={day}/>
- <div className="mt-4 flex flex-wrap items-end gap-3"><CheckDate day={day}/><Button disabled={busy||data.loading||!report} onClick={()=>void save(false)}>保存收店檢查紀錄</Button><Button disabled={busy||data.loading} onClick={data.reload}>更新檢查結果</Button></div>
+ <div className="mt-4 flex flex-wrap items-end gap-3"><CheckDate day={day}/><Button disabled={busy||data.loading||!report} onClick={()=>void save(false)}>保存收店檢查紀錄</Button><Button disabled={busy||data.loading} onClick={()=>{onManualRefresh();data.reload()}}>更新檢查結果</Button></div>
  {(error||data.error)&&<div className="mt-3" role="alert"><Notice tone="error">{error||data.error}</Notice></div>}{message&&<p role="status" className="mt-3 text-sm">{message}</p>}
  {data.loading&&!report&&<p className="mt-3 text-sm">正在核對庫存…</p>}
  {report&&<><p className="mt-3 text-xs text-muted">檢查時間：{new Date(report.asOf).toLocaleString('zh-TW',{timeZone:'Asia/Tokyo'})}（日本時間）</p>
