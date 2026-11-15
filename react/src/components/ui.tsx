@@ -48,7 +48,7 @@ export function Check({ children, ...props }: { children: ReactNode } & ButtonHT
   const t = useTranslation()
  return <label className="flex min-h-11 items-start gap-3 text-sm leading-7"><input type="checkbox" className="mt-1.5 size-4 shrink-0 accent-forest" {...props} /><span>{t(children)}</span></label> }
 
-export function Modal({ title, open, onClose, children }: { title: string; open: boolean; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, open, onClose, children, preventScrollOnClose = false }: { title: string; open: boolean; onClose: () => void; children: ReactNode; preventScrollOnClose?: boolean }) {
   const t = useTranslation()
 
   const ref = useRef<HTMLDialogElement>(null)
@@ -59,7 +59,7 @@ export function Modal({ title, open, onClose, children }: { title: string; open:
     dialog?.showModal()
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { dialog?.close(); document.body.style.overflow = previousOverflow; previous?.focus() }
-  }, [open])
+    return () => { dialog?.close(); document.body.style.overflow = previousOverflow; previous?.focus({preventScroll:preventScrollOnClose}) }
+  }, [open, preventScrollOnClose])
   return <dialog ref={ref} aria-label={t(title)} onCancel={onClose} onClick={event => { if (event.target === ref.current) { const rect = ref.current!.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose() } }} className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto border border-line bg-paper p-6 text-ink backdrop:bg-ink/60 md:p-9"><div className="mb-6 flex items-start justify-between gap-4"><h2 className="font-serif text-2xl">{t(title)}</h2><button onClick={onClose} aria-label={t("關閉對話框")} className="-mt-2 -mr-2 flex size-11 shrink-0 items-center justify-center"><X size={20} /></button></div>{t(open && children)}</dialog>
 }
