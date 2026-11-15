@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from core import need, digest, validate_request, match, PROJECT, TEAM, DOMAINS, ORIGINS
 
 
-def validate_quota(quota, now):
+def validate_quota(quota, now, *, storage_allowance=None, source=None):
     need(type(quota) is dict and set(quota) == {'checkedAt', 'storageUsedGB', 'storageLimitGB',
          'transferUsedGB', 'transferLimitGB', 'githubComputeUsedUSD', 'githubComputeLimitUSD',
          'githubStorageUsedGB', 'githubStorageLimitGB', 'noPaidOverage'}, '先確認額度')
@@ -19,11 +19,23 @@ def validate_quota(quota, now):
     need(quota['noPaidOverage'] is True, '不能新增付費用量')
     need(quota['storageLimitGB'] == 10 and quota['githubComputeLimitUSD'] == 12 and
          quota['githubStorageLimitGB'] == .5 and quota['transferLimitGB'] == 100, '方案額度有變，先停止')
+    storage_ok = quota['storageUsedGB'] + 1 < .8 * quota['storageLimitGB']
+    if storage_allowance is not None:
+        a = storage_allowance
+        need(type(a) is dict and set(a) == {'sourceCommit', 'maxTotalGB', 'approvedAt', 'expiresAt',
+             'approvedBy', 'approvalQuote'}, '本批儲存例外格式不符')
+        need(match(source, '[0-9a-f]{40}') and a['sourceCommit'] == source and
+             type(a['maxTotalGB']) in (int, float) and a['maxTotalGB'] == 9 and
+             type(a['approvedAt']) is int and type(a['expiresAt']) is int and
+             a['approvedAt'] <= now < a['expiresAt'] <= a['approvedAt'] + 86400 and
+             a['approvedBy'] == 'jessicaKY' and type(a['approvalQuote']) is str and
+             0 < len(a['approvalQuote']) <= 400, '儲存例外版本、本人核准或期限不符')
+        storage_ok = quota['storageUsedGB'] + 1 <= a['maxTotalGB']
     # Conservative reservations: <=1GB storage, 2GB transfer, $1 compute, 10MB Actions receipts; full artifact goes to private GitHub Release.
-    need(quota['storageUsedGB'] + 1 < .8 * quota['storageLimitGB'] and
+    need(storage_ok and
          quota['transferUsedGB'] + 2 < .8 * quota['transferLimitGB'] and
          quota['githubComputeUsedUSD'] + 1 < .8 * quota['githubComputeLimitUSD'] and
-         quota['githubStorageUsedGB'] + .01 < .8 * quota['githubStorageLimitGB'], '本次預留用量會超過80%，先停止')
+         quota['githubStorageUsedGB'] + .01 < .8 * quota['githubStorageLimitGB'], '本次預留用量會超過額度門檻，先停止')
 
 
 def validate_release_report(report, request):
@@ -73,8 +85,8 @@ class CloudPublisher:
         state, rev = self.read()
         need(not state['active'] and not state['published'].get('recoveryRequired'), '已有發布工作，請先完成或恢復')
         if quota is not None:
-            validate_quota(quota, int(self.clock())); state['quota'] = quota
-        validate_quota(state['quota'], int(self.clock()))
+            validate_quota(quota, int(self.clock()), storage_allowance=state.get('oneTimeStorageAllowance'), source=source); state['quota'] = quota
+        validate_quota(state['quota'], int(self.clock()), storage_allowance=state.get('oneTimeStorageAllowance'), source=source)
         previous = state['published']['sourceCommit']
         base_main = state.get('stagedMain', previous)
         need(source != previous, '這個來源已經上線')
@@ -111,8 +123,8 @@ class CloudPublisher:
             need(not reservation, '已有發布工作')
         need(not state['published'].get('recoveryRequired'), '已有未處理的異常')
         if quota is not None:
-            validate_quota(quota, int(self.clock())); state['quota'] = quota
-        validate_quota(state['quota'], int(self.clock()))
+            validate_quota(quota, int(self.clock()), storage_allowance=state.get('oneTimeStorageAllowance'), source=request['sourceCommit']); state['quota'] = quota
+        validate_quota(state['quota'], int(self.clock()), storage_allowance=state.get('oneTimeStorageAllowance'), source=request['sourceCommit'])
         previous = state['published']['deployment']
         previous = previous if previous.startswith('dpl_') else 'dpl_' + previous
         need(request['deployment'] != previous, '這個版本已經在線上')
@@ -137,6 +149,8 @@ class CloudPublisher:
         ticket = {'request': copy.deepcopy(request), 'previousDeployment': previous,
                   'previousCommit': state['published']['sourceCommit'], 'fingerprint': after['fingerprint'],
                   'prepareRun': run, 'issuedAt': int(self.clock()), 'expiresAt': int(self.clock()) + 3600}
+        if state.get('oneTimeStorageAllowance') is not None:
+            ticket['storageAllowance'] = copy.deepcopy(state['oneTimeStorageAllowance'])
         state['active'].update(phase='prepared', ticket=ticket, ticketDigest=digest(ticket), preparedArchive=archived)
         self.store.write(rev, state, 'Frontend ready for manual publication')
         return {'ready': True, 'ticketDigest': digest(ticket), 'deployment': request['deployment']}
@@ -147,7 +161,8 @@ class CloudPublisher:
         need(a and a['phase'] == 'prepared' and ticket_digest == a['ticketDigest'] == digest(a['ticket']), '請選擇已準備好的這一批版本')
         t = a['ticket']; request = t['request']
         need(t['issuedAt'] <= self.clock() < t['expiresAt'], '這批準備資料已過期，先核對再重新準備')
-        validate_quota(state['quota'], int(self.clock()))
+        validate_quota(state['quota'], int(self.clock()), storage_allowance=state.get('oneTimeStorageAllowance'), source=request['sourceCommit'])
+        need(t.get('storageAllowance') == state.get('oneTimeStorageAllowance'), '本批儲存例外已變更，停止上線')
         archive = self.adapter.archive_ready(a['prepareRun'], request)
         need(archive == a['preparedArchive'], '已驗證封存被替換，停止上線')
         observed = self.live(request, a['previousDeployment'])
@@ -191,6 +206,8 @@ class CloudPublisher:
             manifest={'authority': 'cd/state', 'ticketDigest': ticket_digest, 'files': request['files']},
             acceptanceReport={'authority': 'cd/state', 'ticketDigest': ticket_digest, 'report': report})
         state['published']['ciEvidence']['sourceCommit'] = request['sourceCommit']
+        if state.get('oneTimeStorageAllowance') == t.get('storageAllowance'):
+            state.pop('oneTimeStorageAllowance', None)
         state['history'].append(completed)
         state['active'] = None
         self.store.complete(rev, state, completed)

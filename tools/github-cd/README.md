@@ -51,3 +51,9 @@
 Release 管理者仍能移除資產，固定雜湊提供完整性核對，不代表永久不可刪。前版部署、原始碼及資料／秘密備份仍須分開保留；不能承諾任意歷史資料還原。未改後端、MCP、workers 沿用現有來源/功能證據，本前端流程不會部署它們。
 
 啟用前：先保存舊發布鎖與狀態，確認雲端狀態一致，再讓本機 `github-authority.json` 停用舊發布指令，最後啟用遠端狀態和 `FRONTEND_CD_ENABLED`。任何一半失敗就保留鎖停止；不得讓 Mac 與 GitHub 同時發布。
+
+## 單批儲存上限例外
+
+一般門檻仍為預留1GB後低於10GB方案的80%。本人明確核准本批9GB時，唯一cd/state可保存`oneTimeStorageAllowance`：固定完整sourceCommit、maxTotalGB=9、approvedAt/expiresAt（最多24小時）、approvedBy=jessicaKY及approvalQuote原話。實際方案仍10GB、用量仍據實記錄；只有相符版本可在含1GB預留總量不超過9GB時通過。流量、運算、Actions儲存與noPaidOverage限制不變。
+
+來源登記、自動等待、準備與正式上線都核對版本及期限。例外寫入本批固定票據，準備後不可悄悄替換；成功complete後從active設定移除並保留在歷史票據，下一批自動回到80%。既有鎖、CI、封存、本人最後Run及權威complete不變。首次安裝控制修改須獨立審查並依既有controller升級流程持鎖快轉同一成功CI版本；日常前端自動準備仍不接受控制檔差異。

@@ -19,6 +19,11 @@ def quota():
                 githubStorageUsedGB=0, githubStorageLimitGB=.5, noPaidOverage=True)
 
 
+def storage_allowance():
+    return dict(sourceCommit='b'*40, maxTotalGB=9, approvedAt=1000, expiresAt=2000,
+                approvedBy='jessicaKY', approvalQuote='這次可以允許到9ＧＢ，記續執行')
+
+
 class Memory:
     def __init__(self):
         self.revision = 0
@@ -166,6 +171,51 @@ class Transactions(unittest.TestCase):
                         {'githubStorageUsedGB':.395},{'noPaidOverage':False},{'checkedAt':1001},
                         {'storageLimitGB':20},{'storageUsedGB':float('nan')}):
             with self.subTest(changes=changes),self.assertRaises(Stop):validate_quota(dict(quota(),**changes),1000)
+
+    def test_storage_exception_allows_inclusive_9gb_with_reservation_only_for_this_source(self):
+        q=dict(quota(),storageUsedGB=8)
+        validate_quota(q,1000,storage_allowance=storage_allowance(),source='b'*40)
+        for source in (None,'a'*40):
+            with self.subTest(source=source),self.assertRaises(Stop):
+                validate_quota(q,1000,storage_allowance=storage_allowance(),source=source)
+        with self.assertRaises(Stop):validate_quota(q,1000)
+        with self.assertRaises(Stop):
+            validate_quota(dict(q,storageUsedGB=8.00001),1000,storage_allowance=storage_allowance(),source='b'*40)
+
+    def test_storage_exception_cannot_expand_other_limits_or_fake_plan(self):
+        for changes in ({'transferUsedGB':79},{'githubComputeUsedUSD':9},{'githubStorageUsedGB':.395},
+                        {'noPaidOverage':False},{'storageLimitGB':11},{'checkedAt':-3000}):
+            with self.subTest(changes=changes),self.assertRaises(Stop):
+                validate_quota(dict(quota(),storageUsedGB=7.1,**changes),1000,
+                               storage_allowance=storage_allowance(),source='b'*40)
+
+    def test_storage_exception_invalid_expired_or_unapproved_stops(self):
+        for changes in ({'maxTotalGB':10},{'approvedAt':1001},{'expiresAt':1000},
+                        {'expiresAt':87401},{'approvedBy':'other'},{'approvalQuote':''},
+                        {'unexpected':True}):
+            with self.subTest(changes=changes),self.assertRaises(Stop):
+                validate_quota(dict(quota(),storageUsedGB=7.1),1000,
+                               storage_allowance=dict(storage_allowance(),**changes),source='b'*40)
+
+    def test_exception_is_ticket_bound_and_consumed_on_complete(self):
+        self.store.value['quota']['storageUsedGB']=7.1
+        self.store.value['oneTimeStorageAllowance']=storage_allowance()
+        ticket=self.ready()
+        self.assertEqual(self.store.value['active']['ticket']['storageAllowance'],storage_allowance())
+        self.cd.publish(ticket,self.run);self.cd.finish(ticket)
+        self.assertNotIn('oneTimeStorageAllowance',self.store.value)
+        self.assertEqual(self.store.value['history'][-1]['ticket']['storageAllowance'],storage_allowance())
+        with self.assertRaises(Stop):validate_quota(self.store.value['quota'],1000)
+
+    def test_exception_changed_or_expired_after_prepare_never_promotes(self):
+        for mode in ('changed','expired','removed'):
+            self.setUp();self.store.value['quota']['storageUsedGB']=7.1
+            self.store.value['oneTimeStorageAllowance']=storage_allowance();ticket=self.ready()
+            if mode=='changed':self.store.value['oneTimeStorageAllowance']['approvalQuote']='different'
+            if mode=='expired':self.now=2000
+            if mode=='removed':self.store.value.pop('oneTimeStorageAllowance')
+            with self.subTest(mode=mode),self.assertRaises(Stop):self.cd.publish(ticket,self.run)
+            self.assertEqual(self.api.count,0)
 
 
 class Boundaries(unittest.TestCase):

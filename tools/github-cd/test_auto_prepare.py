@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 import auto_prepare as auto
 from adapters import Adapters
 from core import Stop, PROJECT
-from test_cloud import quota
+from test_cloud import quota, storage_allowance
 
 SOURCE = 'b' * 40
 CONTROL = 'a' * 40
@@ -61,6 +61,27 @@ class AutomaticPreparation(unittest.TestCase):
         self.sleep.assert_called_once_with(20)
         self.assertEqual(self.controller.prepare.call_args.args[0]['routes'], ['/booking', '/looks'])
         self.assertEqual(self.controller.prepare.call_args.args[1]['event'], 'workflow_run')
+
+    def test_matching_storage_exception_prepares_and_never_promotes(self):
+        self.state['quota']['storageUsedGB']=7.1
+        self.state['oneTimeStorageAllowance']=storage_allowance()
+        self.assertTrue(self.execute()['ready'])
+        self.controller.publish.assert_not_called()
+
+    def test_wrong_storage_exception_stops_before_reservation(self):
+        self.state['quota']['storageUsedGB']=7.1
+        self.state['oneTimeStorageAllowance']=dict(storage_allowance(),sourceCommit='f'*40)
+        with self.assertRaises(Stop):self.execute()
+        self.controller.reserve_source.assert_not_called()
+
+    def test_expiring_storage_exception_during_build_keeps_lock(self):
+        self.state['quota']['storageUsedGB']=7.1
+        self.state['oneTimeStorageAllowance']=storage_allowance()
+        def expire(_):self.now=2000
+        self.sleep.side_effect=expire
+        with self.assertRaises(Stop):self.execute()
+        self.assertEqual(self.state['active']['phase'],'source-reserved')
+        self.controller.prepare.assert_not_called()
 
     def test_failed_foreign_pr_retried_and_wrong_sha_ci_rejected_before_writes(self):
         for changes in ({'conclusion':'failure'}, {'event':'pull_request'}, {'run_attempt':2},
