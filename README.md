@@ -1,5 +1,7 @@
 # KINU TABI｜AI 和服風格預覽＋門市預約
 
+[![KINU TABI 18 秒品牌動畫](docs/demo.gif)](https://www.jessicakylin.com/)
+
 KINU TABI 是面向首次赴日旅客的虛構和服租借服務。本專案以「三分鐘內找到適合方案並開始預約」為核心，透過 AI 和服風格預覽降低款式選擇焦慮，並把收藏的造型直接帶入門市預約流程。
 
 ## 資料夾結構
