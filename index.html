@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>KINU TABI｜品牌動畫</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #161816; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
+    .viewer { position: fixed; inset: 0; overflow: hidden; }
+    .stage { position: absolute; inset: 0; }
+    .stage img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+    .close { position: absolute; z-index: 1; top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right)); min-height: 44px; display: grid;
+      place-items: center; padding: 0 16px; color: #fff; background: #171917;
+      border: 1px solid #fff8; border-radius: 24px; text-decoration: none; }
+    @media (orientation: portrait) {
+      .stage { inset: 50% auto auto 50%; width: 100vh; width: 100dvh; height: 100vw;
+        transform: translate(-50%, -50%) rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+  <main class="viewer" aria-label="滿版觀看 KINU TABI GIF">
+    <div class="stage">
+      <img src="docs/assets/kinu-tabi-demo-1080p.gif" width="1920" height="1080" alt="KINU TABI 18 秒品牌動畫">
+    </div>
+    <a class="close" href="https://github.com/jessicaKY/kinu-tabi#readme">返回 README</a>
+  </main>
+</body>
+</html>
