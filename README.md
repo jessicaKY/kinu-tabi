@@ -2,9 +2,9 @@
 
 ---
 
-[![KINU TABI 專案展示](docs/assets/kinu-tabi-demo.gif)](https://raw.githubusercontent.com/jessicaKY/kinu-tabi/refs/heads/main/docs/assets/kinu-tabi-demo.gif)
+[![KINU TABI 專案展示](docs/assets/kinu-tabi-demo.gif)](https://jessicaky.github.io/kinu-tabi/)
 
-[開啟高畫質 GIF](docs/assets/kinu-tabi-demo-1080p.gif)
+[開啟高畫質 GIF](https://jessicaky.github.io/kinu-tabi/)
 
 KINU TABI 以「絹與旅」為品牌核心，整合和服方案探索、AI 造型預覽與 MCP 對話選款，並提供東京、京都門市預約，讓旅客輕鬆規劃專屬的和服體驗。
 
