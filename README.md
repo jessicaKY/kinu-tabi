@@ -2,7 +2,7 @@
 
 ---
 
-[![KINU TABI 專案展示](docs/assets/kinu-tabi-demo.gif)](docs/assets/kinu-tabi-demo-1080p.gif)
+[![KINU TABI 專案展示](docs/assets/kinu-tabi-demo.gif)](https://raw.githubusercontent.com/jessicaKY/kinu-tabi/refs/heads/main/docs/assets/kinu-tabi-demo.gif)
 
 [開啟高畫質 GIF](docs/assets/kinu-tabi-demo-1080p.gif)
 
