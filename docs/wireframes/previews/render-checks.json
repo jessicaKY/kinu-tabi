@@ -1,0 +1,602 @@
+{
+  "date": "2026-11-28",
+  "desktop": [
+    {
+      "id": "home",
+      "overflow": false,
+      "regions": 7,
+      "title": "首頁"
+    },
+    {
+      "id": "plans",
+      "overflow": false,
+      "regions": 3,
+      "title": "探索和服方案"
+    },
+    {
+      "id": "detail",
+      "overflow": false,
+      "regions": 2,
+      "title": "方案與和服詳情"
+    },
+    {
+      "id": "photo-compare",
+      "overflow": false,
+      "regions": 4,
+      "title": "外拍服務比較"
+    },
+    {
+      "id": "stores",
+      "overflow": false,
+      "regions": 2,
+      "title": "選一座城市，開始散策"
+    },
+    {
+      "id": "store-detail",
+      "overflow": false,
+      "regions": 1,
+      "title": "門市詳情"
+    },
+    {
+      "id": "login",
+      "overflow": false,
+      "regions": 2,
+      "title": "歡迎回來"
+    },
+    {
+      "id": "register",
+      "overflow": false,
+      "regions": 2,
+      "title": "開始你的和服旅程"
+    },
+    {
+      "id": "verify",
+      "overflow": false,
+      "regions": 2,
+      "title": "驗證電子郵件"
+    },
+    {
+      "id": "reset",
+      "overflow": false,
+      "regions": 2,
+      "title": "重設密碼"
+    },
+    {
+      "id": "tryon",
+      "overflow": false,
+      "regions": 5,
+      "title": "預覽，屬於你的造型"
+    },
+    {
+      "id": "tryon-couple",
+      "overflow": false,
+      "regions": 4,
+      "title": "情侶試穿：兩人獨立照片"
+    },
+    {
+      "id": "tryon-working",
+      "overflow": false,
+      "regions": 2,
+      "title": "AI 試穿生成中"
+    },
+    {
+      "id": "tryon-result",
+      "overflow": false,
+      "regions": 2,
+      "title": "AI 試穿結果"
+    },
+    {
+      "id": "scene",
+      "overflow": false,
+      "regions": 2,
+      "title": "外拍場景生成確認"
+    },
+    {
+      "id": "scene-result",
+      "overflow": false,
+      "regions": 2,
+      "title": "外拍場景結果"
+    },
+    {
+      "id": "looks",
+      "overflow": false,
+      "regions": 2,
+      "title": "我的造型收藏"
+    },
+    {
+      "id": "looks-compare",
+      "overflow": false,
+      "regions": 4,
+      "title": "和服造型比較"
+    },
+    {
+      "id": "generations",
+      "overflow": false,
+      "regions": 1,
+      "title": "我的生成圖"
+    },
+    {
+      "id": "bookings",
+      "overflow": false,
+      "regions": 2,
+      "title": "我的預約"
+    },
+    {
+      "id": "booking-detail",
+      "overflow": false,
+      "regions": 1,
+      "title": "預約詳情與到店票券"
+    },
+    {
+      "id": "cancel-booking",
+      "overflow": false,
+      "regions": 1,
+      "title": "確認取消預約"
+    },
+    {
+      "id": "voucher",
+      "overflow": false,
+      "regions": 2,
+      "title": "到店動態票券"
+    },
+    {
+      "id": "account",
+      "overflow": false,
+      "regions": 1,
+      "title": "會員中心"
+    },
+    {
+      "id": "mcp",
+      "overflow": false,
+      "regions": 3,
+      "title": "連接自己的 AI 小幫手"
+    },
+    {
+      "id": "delete-account",
+      "overflow": false,
+      "regions": 2,
+      "title": "永久刪除帳號"
+    },
+    {
+      "id": "booking-store",
+      "overflow": false,
+      "regions": 3,
+      "title": "預約 1／6：門市與人數"
+    },
+    {
+      "id": "booking-date",
+      "overflow": false,
+      "regions": 3,
+      "title": "預約 2／6：日期時段"
+    },
+    {
+      "id": "booking-outfits",
+      "overflow": false,
+      "regions": 3,
+      "title": "預約 3／6：逐人搭配"
+    },
+    {
+      "id": "booking-addons",
+      "overflow": false,
+      "regions": 3,
+      "title": "預約 4／6：攝影加值"
+    },
+    {
+      "id": "booking-contact",
+      "overflow": false,
+      "regions": 3,
+      "title": "預約 5／6：聯絡資料"
+    },
+    {
+      "id": "booking-review",
+      "overflow": false,
+      "regions": 3,
+      "title": "預約 6／6：摘要確認"
+    },
+    {
+      "id": "payment",
+      "overflow": false,
+      "regions": 3,
+      "title": "信用卡付款與確認"
+    },
+    {
+      "id": "payment-pending",
+      "overflow": false,
+      "regions": 1,
+      "title": "付款確認中"
+    },
+    {
+      "id": "payment-failed",
+      "overflow": false,
+      "regions": 1,
+      "title": "付款失敗或保留到期"
+    },
+    {
+      "id": "booking-complete",
+      "overflow": false,
+      "regions": 1,
+      "title": "預約完成"
+    },
+    {
+      "id": "mcp-request",
+      "overflow": false,
+      "regions": 2,
+      "title": "MCP ① 對話提出需求"
+    },
+    {
+      "id": "mcp-picker",
+      "overflow": false,
+      "regions": 3,
+      "title": "MCP ② 逐人看圖選款"
+    },
+    {
+      "id": "mcp-return",
+      "overflow": false,
+      "regions": 2,
+      "title": "MCP ③ 原對話收到搭配"
+    },
+    {
+      "id": "admin-login",
+      "overflow": false,
+      "regions": 1,
+      "title": "後台登入"
+    },
+    {
+      "id": "admin-bookings",
+      "overflow": false,
+      "regions": 1,
+      "title": "預約管理"
+    },
+    {
+      "id": "admin-orders",
+      "overflow": false,
+      "regions": 1,
+      "title": "付款交易"
+    },
+    {
+      "id": "admin-detail",
+      "overflow": false,
+      "regions": 1,
+      "title": "後台預約詳情"
+    },
+    {
+      "id": "admin-checkin",
+      "overflow": false,
+      "regions": 1,
+      "title": "本人報到／核銷"
+    },
+    {
+      "id": "admin-inventory",
+      "overflow": false,
+      "regions": 1,
+      "title": "實體庫存"
+    },
+    {
+      "id": "admin-inventory-detail",
+      "overflow": false,
+      "regions": 1,
+      "title": "單件庫存整備"
+    },
+    {
+      "id": "admin-rentals",
+      "overflow": false,
+      "regions": 1,
+      "title": "出借與歸還"
+    },
+    {
+      "id": "admin-slots",
+      "overflow": false,
+      "regions": 1,
+      "title": "接待與攝影名額"
+    },
+    {
+      "id": "admin-catalog",
+      "overflow": false,
+      "regions": 1,
+      "title": "商品與方案"
+    },
+    {
+      "id": "admin-editor",
+      "overflow": false,
+      "regions": 1,
+      "title": "商品／方案資料維護"
+    },
+    {
+      "id": "admin-refund",
+      "overflow": false,
+      "regions": 1,
+      "title": "取消與退款"
+    },
+    {
+      "id": "guide",
+      "overflow": false,
+      "regions": 6,
+      "title": "服務與預約須知"
+    },
+    {
+      "id": "faq",
+      "overflow": false,
+      "regions": 2,
+      "title": "常見問題"
+    },
+    {
+      "id": "about",
+      "overflow": false,
+      "regions": 2,
+      "title": "絹と旅、その一日を記憶に"
+    },
+    {
+      "id": "contact",
+      "overflow": false,
+      "regions": 2,
+      "title": "聯絡我們"
+    },
+    {
+      "id": "privacy",
+      "overflow": false,
+      "regions": 2,
+      "title": "隱私權與照片使用"
+    },
+    {
+      "id": "cancellation",
+      "overflow": false,
+      "regions": 2,
+      "title": "取消與退款"
+    },
+    {
+      "id": "terms",
+      "overflow": false,
+      "regions": 2,
+      "title": "服務條款"
+    }
+  ],
+  "mobile390": [
+    {
+      "overflow": false,
+      "title": "首頁"
+    },
+    {
+      "overflow": false,
+      "title": "探索和服方案"
+    },
+    {
+      "overflow": false,
+      "title": "方案與和服詳情"
+    },
+    {
+      "overflow": false,
+      "title": "外拍服務比較"
+    },
+    {
+      "overflow": false,
+      "title": "選一座城市，開始散策"
+    },
+    {
+      "overflow": false,
+      "title": "門市詳情"
+    },
+    {
+      "overflow": false,
+      "title": "歡迎回來"
+    },
+    {
+      "overflow": false,
+      "title": "開始你的和服旅程"
+    },
+    {
+      "overflow": false,
+      "title": "驗證電子郵件"
+    },
+    {
+      "overflow": false,
+      "title": "重設密碼"
+    },
+    {
+      "overflow": false,
+      "title": "預覽，屬於你的造型"
+    },
+    {
+      "overflow": false,
+      "title": "情侶試穿：兩人獨立照片"
+    },
+    {
+      "overflow": false,
+      "title": "AI 試穿生成中"
+    },
+    {
+      "overflow": false,
+      "title": "AI 試穿結果"
+    },
+    {
+      "overflow": false,
+      "title": "外拍場景生成確認"
+    },
+    {
+      "overflow": false,
+      "title": "外拍場景結果"
+    },
+    {
+      "overflow": false,
+      "title": "我的造型收藏"
+    },
+    {
+      "overflow": false,
+      "title": "和服造型比較"
+    },
+    {
+      "overflow": false,
+      "title": "我的生成圖"
+    },
+    {
+      "overflow": false,
+      "title": "我的預約"
+    },
+    {
+      "overflow": false,
+      "title": "預約詳情與到店票券"
+    },
+    {
+      "overflow": false,
+      "title": "確認取消預約"
+    },
+    {
+      "overflow": false,
+      "title": "到店動態票券"
+    },
+    {
+      "overflow": false,
+      "title": "會員中心"
+    },
+    {
+      "overflow": false,
+      "title": "連接自己的 AI 小幫手"
+    },
+    {
+      "overflow": false,
+      "title": "永久刪除帳號"
+    },
+    {
+      "overflow": false,
+      "title": "預約 1／6：門市與人數"
+    },
+    {
+      "overflow": false,
+      "title": "預約 2／6：日期時段"
+    },
+    {
+      "overflow": false,
+      "title": "預約 3／6：逐人搭配"
+    },
+    {
+      "overflow": false,
+      "title": "預約 4／6：攝影加值"
+    },
+    {
+      "overflow": false,
+      "title": "預約 5／6：聯絡資料"
+    },
+    {
+      "overflow": false,
+      "title": "預約 6／6：摘要確認"
+    },
+    {
+      "overflow": false,
+      "title": "信用卡付款與確認"
+    },
+    {
+      "overflow": false,
+      "title": "付款確認中"
+    },
+    {
+      "overflow": false,
+      "title": "付款失敗或保留到期"
+    },
+    {
+      "overflow": false,
+      "title": "預約完成"
+    },
+    {
+      "overflow": false,
+      "title": "MCP ① 對話提出需求"
+    },
+    {
+      "overflow": false,
+      "title": "MCP ② 逐人看圖選款"
+    },
+    {
+      "overflow": false,
+      "title": "MCP ③ 原對話收到搭配"
+    },
+    {
+      "overflow": false,
+      "title": "後台登入"
+    },
+    {
+      "overflow": false,
+      "title": "預約管理"
+    },
+    {
+      "overflow": false,
+      "title": "付款交易"
+    },
+    {
+      "overflow": false,
+      "title": "後台預約詳情"
+    },
+    {
+      "overflow": false,
+      "title": "本人報到／核銷"
+    },
+    {
+      "overflow": false,
+      "title": "實體庫存"
+    },
+    {
+      "overflow": false,
+      "title": "單件庫存整備"
+    },
+    {
+      "overflow": false,
+      "title": "出借與歸還"
+    },
+    {
+      "overflow": false,
+      "title": "接待與攝影名額"
+    },
+    {
+      "overflow": false,
+      "title": "商品與方案"
+    },
+    {
+      "overflow": false,
+      "title": "商品／方案資料維護"
+    },
+    {
+      "overflow": false,
+      "title": "取消與退款"
+    },
+    {
+      "overflow": false,
+      "title": "服務與預約須知"
+    },
+    {
+      "overflow": false,
+      "title": "常見問題"
+    },
+    {
+      "overflow": false,
+      "title": "絹と旅、その一日を記憶に"
+    },
+    {
+      "overflow": false,
+      "title": "聯絡我們"
+    },
+    {
+      "overflow": false,
+      "title": "隱私權與照片使用"
+    },
+    {
+      "overflow": false,
+      "title": "取消與退款"
+    },
+    {
+      "overflow": false,
+      "title": "服務條款"
+    }
+  ],
+  "bookingSteps": [
+    "預約 1／6：門市與人數",
+    "預約 2／6：日期時段",
+    "預約 3／6：逐人搭配",
+    "預約 4／6：攝影加值",
+    "預約 5／6：聯絡資料",
+    "預約 6／6：摘要確認"
+  ],
+  "mcp": [
+    "mcp-request",
+    "mcp-picker",
+    "mcp-return"
+  ],
+  "maleBeltHidden": true,
+  "coupleSeparatePhotoControls": true
+}

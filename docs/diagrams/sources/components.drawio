@@ -1,0 +1,189 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="components-approved" name="Components 功能組件架構圖">
+    <mxGraphModel dx="1600" dy="940" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="940" math="0" shadow="0" background="#f7f5ef">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="component-1" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#f7f5ef;strokeColor=none;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="0" y="0" width="1600" height="940" as="geometry" />
+        </mxCell>
+        <mxCell id="component-2" value="Components 組件架構圖" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=48;fontStyle=1;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="90.0" y="60.16" width="556.9599999999999" height="62.400000000000006" as="geometry" />
+        </mxCell>
+        <mxCell id="component-3" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=none;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="505.0" y="280.0" as="sourcePoint" />
+            <mxPoint x="505.0" y="325.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-4" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=none;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="205.0" y="325.0" as="sourcePoint" />
+            <mxPoint x="805.0" y="325.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-5" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=block;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="205.0" y="325.0" as="sourcePoint" />
+            <mxPoint x="205.0" y="365.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-6" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=block;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="505.0" y="325.0" as="sourcePoint" />
+            <mxPoint x="505.0" y="365.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-7" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=block;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="805.0" y="325.0" as="sourcePoint" />
+            <mxPoint x="805.0" y="365.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-8" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=none;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="505.0" y="455.0" as="sourcePoint" />
+            <mxPoint x="505.0" y="500.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-9" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=none;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350.0" y="500.0" as="sourcePoint" />
+            <mxPoint x="660.0" y="500.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-10" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=block;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350.0" y="500.0" as="sourcePoint" />
+            <mxPoint x="350.0" y="540.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-11" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=block;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="660.0" y="500.0" as="sourcePoint" />
+            <mxPoint x="660.0" y="540.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-12" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=block;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="505.0" y="500.0" as="sourcePoint" />
+            <mxPoint x="505.0" y="730.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-13" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=none;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="350.0" y="630.0" as="sourcePoint" />
+            <mxPoint x="505.0" y="680.0" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="350.0" y="680.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-14" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=none;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="660.0" y="630.0" as="sourcePoint" />
+            <mxPoint x="505.0" y="680.0" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="660.0" y="680.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-15" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#98aa9d;strokeWidth=2;startArrow=none;endArrow=block;endFill=1;endSize=10;" parent="1" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="920.0" y="410.0" as="sourcePoint" />
+            <mxPoint x="895.0" y="775.0" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="965.0" y="410.0" />
+              <mxPoint x="965.0" y="775.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="component-16" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e5ece5;strokeColor=#98aa9d;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="365" y="190" width="280" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="component-17" value="網站介面" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=30;fontStyle=0;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="437.0" y="212.6" width="136" height="39.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-18" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e5ece5;strokeColor=#98aa9d;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="90" y="365" width="230" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="component-19" value="會員驗證" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=30;fontStyle=0;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="137.0" y="387.6" width="136" height="39.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-20" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e5ece5;strokeColor=#98aa9d;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="390" y="365" width="230" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="component-21" value="預約" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=30;fontStyle=0;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="467.0" y="387.6" width="76" height="39.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-22" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e5ece5;strokeColor=#98aa9d;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="230" y="540" width="240" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="component-23" value="庫存" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=30;fontStyle=0;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="312.0" y="562.6" width="76" height="39.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-24" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e5ece5;strokeColor=#98aa9d;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="540" y="540" width="240" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="component-25" value="付款" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=30;fontStyle=0;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="622.0" y="562.6" width="76" height="39.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-26" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e5ece5;strokeColor=#98aa9d;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="690" y="365" width="230" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="component-27" value="AI 試穿" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=30;fontStyle=0;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="741.35" y="387.6" width="127.3" height="39.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-28" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e5ece5;strokeColor=#98aa9d;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="125" y="730" width="770" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="component-29" value="資料儲存：會員、預約、庫存、付款與工作紀錄" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=27;fontStyle=0;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="218.5" y="755.84" width="583" height="35.1" as="geometry" />
+        </mxCell>
+        <mxCell id="component-30" value="" style="ellipse;html=0;fillColor=#183f3a;strokeColor=none;" parent="1" vertex="1">
+          <mxGeometry x="1035.0" y="265.0" width="10.0" height="10.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-31" value="每個組件各有職責" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=30;fontStyle=1;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="1060.0" y="247.6" width="256" height="39.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-32" value="預約、付款、試穿各自分工" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=25;fontStyle=0;fontColor=#49635b;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="1060.0" y="308.0" width="316" height="32.5" as="geometry" />
+        </mxCell>
+        <mxCell id="component-33" value="" style="ellipse;html=0;fillColor=#183f3a;strokeColor=none;" parent="1" vertex="1">
+          <mxGeometry x="1035.0" y="425.0" width="10.0" height="10.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-34" value="箭頭表示呼叫或依賴" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=30;fontStyle=1;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="1060.0" y="407.6" width="286" height="39.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-35" value="依操作需要使用相關功能" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=25;fontStyle=0;fontColor=#49635b;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="1060.0" y="468.0" width="291" height="32.5" as="geometry" />
+        </mxCell>
+        <mxCell id="component-36" value="" style="ellipse;html=0;fillColor=#183f3a;strokeColor=none;" parent="1" vertex="1">
+          <mxGeometry x="1035.0" y="585.0" width="10.0" height="10.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-37" value="可以共用後端服務" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=30;fontStyle=1;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="1060.0" y="567.6" width="256" height="39.0" as="geometry" />
+        </mxCell>
+        <mxCell id="component-38" value="預約、庫存、付款可一起部署" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=25;fontStyle=0;fontColor=#49635b;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="1060.0" y="628.0" width="341" height="32.5" as="geometry" />
+        </mxCell>
+        <mxCell id="component-39" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e5ece5;strokeColor=#98aa9d;strokeWidth=1;" parent="1" vertex="1">
+          <mxGeometry x="1030" y="725" width="480" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="component-40" value="MCP 對話選款" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=27;fontStyle=1;fontColor=#183f3a;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="1055.0" y="735.84" width="185.56" height="35.1" as="geometry" />
+        </mxCell>
+        <mxCell id="component-41" value="經網站 API 使用會員驗證、預約、" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=22;fontStyle=0;fontColor=#49635b;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="1055.0" y="783.24" width="364.69999999999993" height="28.6" as="geometry" />
+        </mxCell>
+        <mxCell id="component-42" value="庫存與 AI 試穿功能。" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=22;fontStyle=0;fontColor=#49635b;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="1055.0" y="816.24" width="242.16" height="28.6" as="geometry" />
+        </mxCell>
+        <mxCell id="component-43" value="系統功能模組示意；組件代表程式分工，不等於一台伺服器或一個檔案。箭頭不表示操作步驟。" style="text;html=0;whiteSpace=wrap;overflow=visible;rounded=0;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontFamily=Arial,PingFang TC,Microsoft JhengHei,sans-serif;fontSize=19;fontStyle=0;fontColor=#7d8880;spacing=0;" parent="1" vertex="1">
+          <mxGeometry x="90.0" y="887.48" width="814" height="24.7" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
