@@ -4,6 +4,7 @@
   --color-paper: #f2eee4;
   --color-ink: #343832;
   --color-muted: #74776f;
+  --color-form-hint-on-paper: #666960;
   --color-line: #cbc9c0;
   --color-vermilion: #a64036;
   --color-forest: #536452;
@@ -27,6 +28,11 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
+}
+
+/* The registration password guidance sits on the paper surface. */
+form input[type="password"][autocomplete="new-password"] + p.text-muted {
+  color: var(--color-form-hint-on-paper);
 }
 
 /* Shared dropdown arrow: 16px from the right edge, with space for the label. */
