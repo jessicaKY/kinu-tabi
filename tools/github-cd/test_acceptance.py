@@ -6,7 +6,7 @@ import unittest
 import urllib.error
 from unittest.mock import Mock, patch
 
-from adapters import Adapters, InspectRedirect
+from adapters import ARCHIVE_ID, ARCHIVE_REPO, Adapters, InspectRedirect
 from cloud import validate_release_report
 from core import DOMAINS, ORIGINS, Stop
 import test_cloud as transaction_fixtures
@@ -172,13 +172,13 @@ class ReleaseArchive(unittest.TestCase):
     def transport(self, tail, body=None, binary=None):
         self.calls.append((tail, body, binary is not None))
         if tail == 'releases':
-            return dict(id=12, tag_name=body['tag_name'], draft=False, target_commitish=body['target_commitish'])
+            return dict(id=12, tag_name=body['tag_name'], draft=False, body=body['body'], target_commitish=body['target_commitish'])
         self.raw = binary
         return dict(id=34, state='uploaded', name=tail.split('name=')[1],
                     digest='sha256:'+hashlib.sha256(binary).hexdigest(), size=len(binary))
 
     def save(self):
-        repository = json.dumps(dict(private=True,id=1410039264,full_name='jessicaKY/kinu-tabi')).encode()
+        repository = json.dumps(dict(private=True,id=ARCHIVE_ID,full_name=ARCHIVE_REPO)).encode()
         with patch('adapters.request', return_value=repository), \
              patch.object(self.adapter,'release_api',side_effect=self.transport), \
              patch.object(self.adapter,'release_bytes',side_effect=lambda i,n:self.raw):
@@ -193,13 +193,21 @@ class ReleaseArchive(unittest.TestCase):
         self.assertTrue(self.adapter.verify_release_zip(self.raw,self.candidate))
         self.assertEqual(self.calls[0][1]['make_latest'],'false')
 
+    def test_archive_privacy_and_identity_must_both_match(self):
+        for private, name, identifier in [(False, ARCHIVE_REPO, ARCHIVE_ID),
+                                           (True, 'other/repository', ARCHIVE_ID),
+                                           (True, ARCHIVE_REPO, 1)]:
+            metadata = dict(private=private, id=identifier, full_name=name)
+            with self.subTest(metadata=metadata), patch('adapters.request', return_value=json.dumps(metadata).encode()), self.assertRaises(Stop):
+                self.adapter.verify_archive_repository()
+
     def test_local_file_tampering_stops_before_upload(self):
         (self.location/'files/index.html').write_bytes(b'evil')
         with self.assertRaises(Stop):self.save()
         self.assertEqual(self.calls,[])
 
     def test_download_corruption_prevents_ready(self):
-        repository=json.dumps(dict(private=True,id=1410039264,full_name='jessicaKY/kinu-tabi')).encode()
+        repository=json.dumps(dict(private=True,id=ARCHIVE_ID,full_name=ARCHIVE_REPO)).encode()
         with patch('adapters.request',return_value=repository), \
              patch.object(self.adapter,'release_api',side_effect=self.transport), \
              patch.object(self.adapter,'release_bytes',return_value=b'bad'), self.assertRaises(Stop):
@@ -217,7 +225,7 @@ class ReleaseArchive(unittest.TestCase):
             value=self.transport(tail,body,binary)
             if binary is not None:raise TimeoutError('response lost')
             return value
-        repository=json.dumps(dict(private=True,id=1410039264,full_name='jessicaKY/kinu-tabi')).encode()
+        repository=json.dumps(dict(private=True,id=ARCHIVE_ID,full_name=ARCHIVE_REPO)).encode()
         with patch('adapters.request',return_value=repository), \
              patch.object(self.adapter,'release_api',side_effect=lose), self.assertRaises(TimeoutError):
             self.adapter.archive_release(self.run,self.candidate,self.location)

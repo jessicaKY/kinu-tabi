@@ -143,13 +143,20 @@ class AutoArchiveIdentity(unittest.TestCase):
                      'actor':{'id':55948621},'triggering_actor':{'id':55948621},'status':'completed',
                      'conclusion':'success','run_attempt':1,'repository':{'full_name':auto.REPO}}
         self.a.github=Mock(side_effect=lambda p:ci_run() if p.endswith('/101') else self.actual)
+        from adapters import ARCHIVE_ANCHOR, archive_description
+        self.a.verify_archive_repository=Mock()
         self.a.release_api=Mock(side_effect=[{'id':1,'tag_name':'cd-frontend-202-1','draft':False,
-                                             'target_commitish':SOURCE},
+                                             'target_commitish':ARCHIVE_ANCHOR, 'body':archive_description(self.candidate)},
                                             [{'id':2,'state':'uploaded','name':'frontend-'+'d'*64+'.zip',
                                               'digest':'sha256:'+'d'*64,'size':10}]])
 
     def test_prepared_archive_binds_controller_and_exact_candidate_ci(self):
         self.assertEqual(self.a.archive_ready(self.run,self.candidate)['sourceCommit'],SOURCE)
+
+    def test_archive_with_different_manifest_blocks_promotion(self):
+        self.candidate['routes'] = ['/another-route']
+        with self.assertRaises(Stop):
+            self.a.archive_ready(self.run, self.candidate)
 
     def test_foreign_failed_or_changed_controller_is_rejected(self):
         for key,value in [('head_sha','e'*40),('event','push'),('path','other.yml'),('conclusion','failure'),

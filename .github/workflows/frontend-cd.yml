@@ -60,6 +60,7 @@ jobs:
           node --test tools/github-cd/test_build_manifest.mjs
       - name: 執行選擇的發布步驟
         env:
+          FRONTEND_ARCHIVE_TOKEN: ${{ secrets.FRONTEND_ARCHIVE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}

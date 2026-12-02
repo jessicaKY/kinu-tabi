@@ -39,6 +39,7 @@ jobs:
           persist-credentials: false
       - name: 自動登記、等待成品、封存核對；不切正式流量
         env:
+          FRONTEND_ARCHIVE_TOKEN: ${{ secrets.FRONTEND_ARCHIVE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}

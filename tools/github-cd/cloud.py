@@ -6,6 +6,7 @@ This is an operational guard, not protection against repository administrators.
 import copy
 import time
 from datetime import datetime, timezone
+from adapters import ARCHIVE_REPO
 from core import need, digest, validate_request, match, PROJECT, TEAM, DOMAINS, ORIGINS
 
 
@@ -91,6 +92,7 @@ class CloudPublisher:
         base_main = state.get('stagedMain', previous)
         need(source != previous, '這個來源已經上線')
         deployment = state['published']['deployment']
+        self.adapter.verify_archive_repository()
         state['active'] = {'phase': 'source-checking', 'sourceCommit': source, 'ciRun': ci_run,
             'previousCommit': previous, 'previousDeployment': deployment, 'baseMain': base_main, 'reserveRun': run}
         rev = self.store.write(rev, state, 'Reserve shared lock before main fast-forward')
@@ -139,7 +141,7 @@ class CloudPublisher:
             request['files'] = self.adapter.discover_files(observed['origin'], request['sourceCommit'])
             validate_request(request)
             state['active']['request'] = copy.deepcopy(request)
-        state['active']['archiveIntent'] = {'backend': 'github-release', 'tag': 'cd-frontend-' + str(run['id']) + '-1'}
+        state['active']['archiveIntent'] = {'backend': 'github-release', 'repository': ARCHIVE_REPO, 'tag': 'cd-frontend-' + str(run['id']) + '-1'}
         rev = self.store.write(rev, state, 'Record fixed archive intent before upload')
         archive = self.adapter.archive_location(archive)
         self.adapter.check_assets(observed['origin'], request, archive)

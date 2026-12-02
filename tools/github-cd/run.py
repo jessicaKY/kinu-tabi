@@ -40,7 +40,10 @@ def main():
             private = Path(directory)
             os.chmod(private, 0o700)
             for name, variable in [('github-token', 'GH_TOKEN'), ('vercel-token', 'VERCEL_TOKEN'),
-                                   ('vercel-bypass', 'VERCEL_AUTOMATION_BYPASS_SECRET')]:
+                                   ('vercel-bypass', 'VERCEL_AUTOMATION_BYPASS_SECRET'),
+                                   ('archive-token', 'FRONTEND_ARCHIVE_TOKEN')]:
+                if variable == 'FRONTEND_ARCHIVE_TOKEN' and not os.environ.get(variable):
+                    continue  # Only the private archive operations require this credential.
                 value = os.environ.get(variable, '').strip()
                 need(len(value) >= 10, '尚未設定 ' + variable + '；不要貼到聊天')
                 fd = os.open(str(private / name), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)

@@ -20,6 +20,15 @@ from core import PROJECT, TEAM, DOMAINS, ORIGINS, NAMESPACE, Stop, need, canonic
 import github_ci
 
 
+ARCHIVE_REPO = 'jessicaKY/kinu-tabi-release-archive'
+ARCHIVE_ID = 1480153974
+ARCHIVE_ANCHOR = '4e993f33d5753197881ac7590b54f534df370014'
+
+
+def archive_description(candidate):
+    return 'Verified KINU TABI frontend ' + candidate['sourceCommit'] + '\nManifest SHA-256 ' + digest(candidate)
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         raise Stop('Unexpected HTTP redirect refused')
@@ -230,13 +239,20 @@ class Adapters:
         directory.mkdir(mode=0o700)
         return directory
 
+    def verify_archive_repository(self):
+        metadata = decode(request('https://api.github.com/repos/' + ARCHIVE_REPO,
+                                  {'Authorization': 'Bearer ' + self.token('archive-token'),
+                                   'Accept': 'application/vnd.github+json'}))
+        need(metadata.get('private') is True and metadata.get('id') == ARCHIVE_ID and
+             metadata.get('full_name') == ARCHIVE_REPO, 'Archive repository privacy or identity changed')
+
     def release_api(self, tail, body=None, binary=None):
-        prefix = 'repos/' + github_ci.REPO + '/'
+        prefix = 'repos/' + ARCHIVE_REPO + '/'
         read = re.fullmatch(r'releases/(?:tags/cd-frontend-[1-9][0-9]*-1|assets/[1-9][0-9]*|[1-9][0-9]*/assets\?per_page=100)', tail)
         create = tail == 'releases' and body is not None and binary is None
         upload = re.fullmatch(r'releases/[1-9][0-9]*/assets\?name=frontend-[0-9a-f]{64}\.zip', tail) and binary is not None and body is None
         need((read and body is None and binary is None) or create or upload, 'Release API outside archive scope')
-        headers = {'Authorization': 'Bearer ' + self.token('github-token'),
+        headers = {'Authorization': 'Bearer ' + self.token('archive-token'),
                    'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}
         data = canonical(body) if body is not None else binary
         if upload: headers['Content-Type'] = 'application/zip'
@@ -245,10 +261,10 @@ class Adapters:
 
     def release_bytes(self, asset_id, maximum):
         need(type(asset_id) is int and asset_id > 0 and 0 < maximum <= 200 * 1024**2, 'Invalid release asset')
-        url = 'https://api.github.com/repos/' + github_ci.REPO + '/releases/assets/' + str(asset_id)
+        url = 'https://api.github.com/repos/' + ARCHIVE_REPO + '/releases/assets/' + str(asset_id)
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), InspectRedirect(),
                                             urllib.request.HTTPSHandler(context=ssl.create_default_context()))
-        headers = {'Authorization': 'Bearer ' + self.token('github-token'), 'Accept': 'application/octet-stream'}
+        headers = {'Authorization': 'Bearer ' + self.token('archive-token'), 'Accept': 'application/octet-stream'}
         try:
             try:
                 response = opener.open(urllib.request.Request(url, headers=headers), timeout=30)
@@ -306,15 +322,13 @@ class Adapters:
         self.verify_release_zip(raw, candidate)
         digest_value = 'sha256:' + hashlib.sha256(raw).hexdigest()
         name = 'frontend-' + digest_value[7:] + '.zip'
-        repository = json.loads(request('https://api.github.com/repos/' + github_ci.REPO,
-            {'Authorization': 'Bearer ' + self.token('github-token'), 'Accept': 'application/vnd.github+json'}))
-        need(repository.get('private') is True and repository.get('id') == 1410039264 and
-             repository.get('full_name') == github_ci.REPO, 'Archive repository privacy or identity changed')
-        created = self.release_api('releases', body={'tag_name': tag, 'target_commitish': candidate['sourceCommit'],
-            'name': tag, 'body': 'Verified frontend archive; publishing this record does not promote website traffic.',
+        self.verify_archive_repository()
+        created = self.release_api('releases', body={'tag_name': tag, 'target_commitish': ARCHIVE_ANCHOR,
+            'name': tag, 'body': archive_description(candidate),
             'draft': False, 'prerelease': True, 'make_latest': 'false'})
         need(type(created.get('id')) is int and created['id'] > 0 and created.get('tag_name') == tag and
-             created.get('draft') is False and created.get('target_commitish') == candidate['sourceCommit'], 'Release creation response unclear')
+             created.get('draft') is False and created.get('target_commitish') == ARCHIVE_ANCHOR and
+             created.get('body') == archive_description(candidate), 'Release creation response unclear')
         asset = self.release_api('releases/' + str(created['id']) + '/assets?name=' + name, binary=raw)
         need(asset.get('state') == 'uploaded' and asset.get('name') == name and asset.get('digest') == digest_value and
              asset.get('size') == len(raw) and type(asset.get('id')) is int and asset['id'] > 0, 'Archive upload response unclear')
@@ -322,7 +336,8 @@ class Adapters:
         downloaded = self.release_bytes(asset['id'], len(raw))
         need(hashlib.sha256(downloaded).hexdigest() == digest_value[7:], 'Uploaded archive digest differs')
         self.verify_release_zip(downloaded, candidate)
-        return {'backend': 'github-release', 'releaseId': created['id'], 'tag': tag, 'id': asset['id'],
+        return {'backend': 'github-release', 'repository': ARCHIVE_REPO, 'repositoryId': ARCHIVE_ID,
+                'releaseId': created['id'], 'tag': tag, 'id': asset['id'],
                 'name': name, 'digest': digest_value, 'size_in_bytes': len(raw), 'expires_at': None,
                 'sourceCommit': candidate['sourceCommit'], 'manifestSha256': digest(candidate)}
 
@@ -351,16 +366,19 @@ class Adapters:
              (value.get('repository') or {}).get('full_name') == github_ci.REPO,
              '準備工作尚未成功完成，不能上線')
         tag = 'cd-frontend-' + str(run['id']) + '-1'
+        self.verify_archive_repository()
         release = self.release_api('releases/tags/' + tag)
         need(release.get('tag_name') == tag and release.get('draft') is False and
-             release.get('target_commitish') == candidate['sourceCommit'], 'Release source differs')
+             release.get('target_commitish') == ARCHIVE_ANCHOR and
+             release.get('body') == archive_description(candidate), 'Release source differs')
         items = self.release_api('releases/' + str(release['id']) + '/assets?per_page=100')
         need(len(items) == 1, 'Release archive missing or ambiguous')
         item = items[0]
         need(item.get('state') == 'uploaded' and re.fullmatch(r'frontend-[0-9a-f]{64}\.zip', item.get('name', '')) and
              item.get('digest') == 'sha256:' + item['name'][9:-4] and
              0 < item.get('size', 0) <= 200 * 1024**2, 'Release archive metadata differs')
-        return {'backend': 'github-release', 'releaseId': release['id'], 'tag': tag, 'id': item['id'],
+        return {'backend': 'github-release', 'repository': ARCHIVE_REPO, 'repositoryId': ARCHIVE_ID,
+                'releaseId': release['id'], 'tag': tag, 'id': item['id'],
                 'name': item['name'], 'digest': item['digest'], 'size_in_bytes': item['size'], 'expires_at': None,
                 'sourceCommit': candidate['sourceCommit'], 'manifestSha256': digest(candidate)}
 

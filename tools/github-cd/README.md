@@ -1,6 +1,6 @@
 # GitHub 免費前端發布
 
-這個流程使用既有私人庫和 GitHub 的 Ubuntu 執行器。發布時不需要個人 Mac 開機。Mac 原發布套件保留在 `tools/mac-cd-backup`，不安裝、不啟用。
+發布流程由公開來源庫的 GitHub Actions 執行，前端成品存放於專用私有封存庫。發布時不需要個人 Mac 開機。Mac 原發布套件保留在 `tools/mac-cd-backup`，不安裝、不啟用。
 
 ## 日常前端更新：只確認正式上線一次
 
@@ -25,9 +25,9 @@
 
 ## 額度、權限與入口
 
-- 最後正式上線只接受網站擁有者在 main 手動觸發；自動準備僅接受指定分支成功 CI 的 workflow_run，或啟用時以同版 CI 接續。不接受 PR／fork／排程直接上線。私人 GitHub Free 的手動按鈕不是不可繞過的獨立審批，管理者仍可修改程式或直接使用平台。
+- 最後正式上線只接受網站擁有者在 main 手動觸發；自動準備僅接受指定分支成功 CI 的 workflow_run，或啟用時以同版 CI 接續。不接受 PR／fork／排程直接上線。GitHub 的手動按鈕不是不可繞過的獨立審批，管理者仍可修改程式或直接使用平台。
 - `VERCEL_TOKEN` 是 kinu-tabi 專案範圍；`VERCEL_AUTOMATION_BYPASS_SECRET` 供讀取受保護部署。只有發布步驟取得這兩個 GitHub Secrets；不印出、不中繼保存憑證。
-- GitHub `contents:write` 用於固定發布狀態檔及同一私人庫的成品 Release；不刪除或覆寫封存。狀態以舊 blob SHA 作條件更新。同時保留 workflow concurrency；取消 runner 不會清除持久鎖。
+- 來源庫的 GitHub `contents:write` 用於固定發布狀態與 main 快轉。跨庫成品 Release 由 `FRONTEND_ARCHIVE_TOKEN` 存取，其 Contents 讀寫權限僅授予專用封存庫；不刪除或覆寫封存。狀態以舊 blob SHA 作條件更新。同時保留 workflow concurrency；取消 runner 不會清除持久鎖。
 - Vercel `autoAssignCustomDomains` 必須為 false。提升若恢復自動指派，只修回這個 false 設定並查核，其他設定保持原樣。
 - `cd/*` 分支禁止 Vercel 自動部署；main 仍建置 Production，但須手動提升才接正式網域。
 - 每次使用 Actions 前依共用規則查額度。`release-state/frontend.json` 的 quota 必須是最近一小時的實際觀測；在 GitHub 編輯此非機密數值也可操作，不需要 Mac。無法確認、超過內部 80% 預留門檻即停，不自動付費或清理。quota 是操作證據，不是平台帳務硬上限。
@@ -44,7 +44,7 @@
 
 本機測試及分支程式完成不表示常態流程已正式啟用；啟用進度以KT-CD-GENERAL-WIRING-20261112任務紀錄為準。
 
-完整前端成品保存到同一私人庫的 GitHub Release，標籤固定為 `cd-frontend-<準備工作編號>-1`，資產名稱包含 ZIP SHA256。準備時先確認庫仍是私人庫，再上傳一次並獨立下載，核對 ZIP、manifest 與每一檔案。準備與正式上線之間再比對 Release、資產及雜湊識別；不接受被替換的封存。送出後回應不明時保留鎖查核，不自動重送建立或上傳。
+完整前端成品保存到 `jessicaKY/kinu-tabi-release-archive` 的私有 GitHub Release，標籤固定為 `cd-frontend-<準備工作編號>-1`，資產名稱包含 ZIP SHA256。標籤固定在封存庫的初始提交，來源庫的產品 SHA 與成品清單 SHA-256 則寫入 Release 說明並在兩次核對時比對。準備時先確認庫仍是私人庫，再上傳一次並獨立下載，核對 ZIP、manifest 與每一檔案。準備與正式上線之間再比對 Release、資產及雜湊識別；不接受被替換的封存。送出後回應不明時保留鎖查核，不自動重送建立或上傳。
 
 大型成品暫存於 runner 的獨立私有目錄，不放入 `cd-output`；Actions artifact 只留小型執行收據，保留 30 天並預留 10 MB。GitHub Free 的 500 MB 是帳戶適用的計費儲存額度，不能只憑本庫 artifacts 大小判定全帳戶用量；80%操作門檻保持。Release 採另一種儲存規則，不把搬移說成已刪除舊 Actions 成品。
 

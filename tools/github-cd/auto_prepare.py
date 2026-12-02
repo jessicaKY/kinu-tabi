@@ -152,7 +152,10 @@ def main():
         with tempfile.TemporaryDirectory(prefix='kinu-auto-prepare-') as directory:
             private = Path(directory); os.chmod(private, 0o700)
             for name, variable in [('github-token', 'GH_TOKEN'), ('vercel-token', 'VERCEL_TOKEN'),
-                                   ('vercel-bypass', 'VERCEL_AUTOMATION_BYPASS_SECRET')]:
+                                   ('vercel-bypass', 'VERCEL_AUTOMATION_BYPASS_SECRET'),
+                                   ('archive-token', 'FRONTEND_ARCHIVE_TOKEN')]:
+                if variable == 'FRONTEND_ARCHIVE_TOKEN' and not os.environ.get(variable):
+                    continue  # Only the private archive operations require this credential.
                 value = os.environ.get(variable, '').strip(); need(10 <= len(value) <= 4096, '缺少既有發布憑證')
                 fd = os.open(private / name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
                 with os.fdopen(fd, 'w') as f: f.write(value)

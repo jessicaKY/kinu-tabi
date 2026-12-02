@@ -44,6 +44,7 @@ class Memory:
 
 
 class Fake:
+    def verify_archive_repository(self): pass
     def __init__(self):
         self.current = 'dpl_'+'O'*24; self.count = 0; self.four = True; self.auto = False
         self.fingerprint = 'f'*64; self.asset_hook = lambda: None; self.timeout = False

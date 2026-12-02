@@ -13,12 +13,12 @@
     },
     ".github/workflows/frontend-auto-prepare.yml": {
       "mode": "100644",
-      "sha": "119b0c0c6abeabb290d3097420b2616608971688",
+      "sha": "94c5f498aeee6ffeaf8859e5da9dc848f7c2fbc5",
       "type": "blob"
     },
     ".github/workflows/frontend-cd.yml": {
       "mode": "100644",
-      "sha": "e47bfc3975b11b4f219f314eefcd20dfa49e5487",
+      "sha": "4ef770cafb60514644872703551ca5162d2f17d1",
       "type": "blob"
     },
     ".github/workflows/release-evidence.yml": {
