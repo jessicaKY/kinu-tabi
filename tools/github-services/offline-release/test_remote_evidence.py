@@ -3,7 +3,7 @@ import copy
 import unittest
 from common import Stop,digest
 from evidence_store import receipt
-from remote_evidence import RemoteEvidenceStore,MissingEvidence
+from remote_evidence import RemoteEvidenceStore,MissingEvidence,EvidenceWriteUnconfirmed
 from shared_store import PREFIX,blob_sha
 
 
@@ -62,5 +62,47 @@ class Tests(unittest.TestCase):
             api=API();r=self.record();r['facts']['identity']={'images':images}
             with self.assertRaises(Stop):RemoteEvidenceStore(api).put(r)
             self.assertEqual(api.writes,0)
+
+class CommitReadbackTests(unittest.TestCase):
+    record=Tests.record
+    def test_stale_branch_after_write_uses_acknowledged_commit(self):
+        api=API();original=api.__call__;reads=[]
+        def transport(method,path,body):
+            if method=='GET':
+                reads.append(path)
+                if api.writes and path.endswith('ref=cd%2Fstate'):
+                    raise MissingEvidence()
+            return original(method,path,body)
+        store=RemoteEvidenceStore(transport);record=self.record()
+        key=store.put(record)
+        self.assertEqual(store.get(key),record)
+        self.assertEqual(api.writes,1)
+        self.assertTrue(all(p.endswith('ref='+'1'*40) for p in reads[1:]))
+
+    def test_unconfirmed_commit_keeps_single_write_and_never_retries(self):
+        for failure in ('missing','timeout','corrupt','no-commit'):
+            with self.subTest(failure=failure):
+                api=API();original=api.__call__
+                def transport(method,path,body):
+                    if method=='GET' and api.writes:
+                        if failure=='missing':raise MissingEvidence()
+                        if failure=='timeout':raise TimeoutError('synthetic response detail')
+                    response=original(method,path,body)
+                    if method=='PUT' and failure=='no-commit':response.pop('commit')
+                    if method=='GET' and api.writes and failure=='corrupt':response['sha']='0'*40
+                    return response
+                with self.assertRaises(EvidenceWriteUnconfirmed):
+                    RemoteEvidenceStore(transport).put(self.record())
+                self.assertEqual(api.writes,1)
+
+    def test_write_conflict_is_never_retried(self):
+        calls=[]
+        def transport(method,path,body):
+            calls.append(method)
+            if method=='GET':raise MissingEvidence()
+            raise Stop('synthetic conflict')
+        with self.assertRaises(Stop):RemoteEvidenceStore(transport).put(self.record())
+        self.assertEqual(calls,['GET','PUT'])
+
 
 if __name__=='__main__':unittest.main()

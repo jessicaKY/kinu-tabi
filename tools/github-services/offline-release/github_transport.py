@@ -10,6 +10,15 @@ from shared_store import PREFIX,STATE,BRANCH
 from remote_evidence import MissingEvidence
 
 
+class GithubFailure(Stop):
+    """Only bounded diagnostic metadata; never retain provider response text."""
+    def __init__(self,method,resource,status=None):
+        super().__init__('GitHub request stopped; inspect existing state')
+        self.method=method if method in ('GET','PUT','POST','PATCH') else 'unknown'
+        self.resource=resource if resource in ('evidence','state','other') else 'other'
+        self.status=status if type(status) is int and 100<=status<=599 else None
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args):raise Stop('GitHub redirected; request stopped')
 
@@ -59,6 +68,8 @@ class GithubAPI:
         self.token=token
     def __call__(self,method,path,body=None):
         check_request(method,path,body)
+        resource=('evidence' if '/contents/release-state/service-evidence/' in path else
+                  'state' if '/contents/'+STATE in path else 'other')
         payload=canonical(body) if body is not None else None
         need(payload is None or len(payload)<=3000000,'GitHub write too large')
         req=urllib.request.Request('https://api.github.com'+path,method=method,data=payload,headers={
@@ -76,6 +87,6 @@ class GithubAPI:
                 re.escape(PREFIX)+r'contents/release-state/service-evidence/[0-9a-f]{64}\.json\?ref=cd%2Fstate',path)
             exc.close()
             if missing:raise MissingEvidence() from None
-            raise Stop('GitHub request failed; inspect existing state before writing again') from None
+            raise GithubFailure(method,resource,exc.code) from None
         except (urllib.error.URLError,TimeoutError,OSError):
-            raise Stop('GitHub response unavailable; no automatic retry') from None
+            raise GithubFailure(method,resource) from None

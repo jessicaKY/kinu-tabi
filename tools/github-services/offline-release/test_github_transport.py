@@ -45,3 +45,21 @@ class RoutineManifestTests(__import__('unittest').TestCase):
             with self.assertRaises(ValueError):check_request('GET',PREFIX+'contents/'+path+'?ref=main',None)
             with self.assertRaises(ValueError):check_request('PUT',fixed,{'branch':'cd/state','content':'anything'})
         with self.assertRaises(ValueError):check_request('GET',PREFIX+'contents/release-state/records/'+'a'*64+'/private.json?ref='+'b'*40,None)
+
+
+class FailureMetadataTests(unittest.TestCase):
+    def test_provider_http_error_body_is_never_exposed_and_put_is_not_retried(self):
+        import io,urllib.error
+        from unittest.mock import patch,MagicMock
+        from github_transport import GithubAPI,GithubFailure
+        opener=MagicMock()
+        opener.open.side_effect=urllib.error.HTTPError('https://api.github.com',403,
+            'PRIVATE_PROVIDER_DETAIL',{},io.BytesIO(b'PRIVATE_RESPONSE_DETAIL'))
+        with patch('github_transport.urllib.request.build_opener',return_value=opener):
+            with self.assertRaises(GithubFailure) as caught:
+                GithubAPI('placeholder-not-a-credential')('PUT',PREFIX+'contents/'+STATE,
+                    {'branch':'cd/state','sha':'a'*40,'content':'placeholder'})
+        self.assertEqual(caught.exception.status,403)
+        self.assertEqual(caught.exception.resource,'state')
+        self.assertNotIn('PRIVATE',str(caught.exception))
+        self.assertEqual(opener.open.call_count,1)

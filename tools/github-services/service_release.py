@@ -27,6 +27,7 @@ import preflight_collectors as collectors
 import release_context
 import live_acceptance
 import github_ci
+import release_errors
 
 
 def collector_hashes():
@@ -47,6 +48,8 @@ def contexts_for(active,evidence,config,now):
 
 
 def run(env,*,clock=time.time,sleep=time.sleep,api=None,config=None,policy=None,make_io=None,final_collect=None):
+    if env.get('INPUT_CONFIRM')!='true':
+        raise release_errors.ConfirmationRequired()
     now=int(clock());run=service_identity.context(env,now);source=run['sourceCommit']
     api=api or GithubAPI(env['GH_TOKEN']);store=SharedStore(api);evidence=RemoteEvidenceStore(api)
     config=config or json.loads((HERE/'release-config.json').read_text())
@@ -168,8 +171,8 @@ def run(env,*,clock=time.time,sleep=time.sleep,api=None,config=None,policy=None,
 def main():
     try:
         result=run(os.environ)
-    except Exception:
-        print('本批未完成。共用鎖與原操作編號保留；請查核既有批次，勿重跑或強制解鎖。')
+    except Exception as exc:
+        print(json.dumps(release_errors.report(exc),ensure_ascii=False,sort_keys=True))
         return 1
     print(json.dumps(result,ensure_ascii=False,sort_keys=True))
     return 0

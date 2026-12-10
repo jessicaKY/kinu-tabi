@@ -44,7 +44,7 @@ class Tests(unittest.TestCase):
         self.api=API({'authority':'github','enabled':True,'macPublisherEnabled':False,
             'published':{'sourceCommit':'b'*40,'recoveryRequired':False},'active':None})
         self.run={'sourceCommit':'a'*40,'id':1,'quota':{}}
-        self.env={'INPUT_ACTION':'準備整套發布','INPUT_CI_RUN':'123','INPUT_CAPACITY':'{}'}
+        self.env={'INPUT_CONFIRM':'true','INPUT_ACTION':'準備整套發布','INPUT_CI_RUN':'123','INPUT_CAPACITY':'{}'}
         self.patches=[patch.object(runner.collectors,'collect_installation',return_value=True),patch.object(runner.service_identity,'context',return_value=self.run),
             patch.object(runner.collectors,'collect_ci',return_value={'sourceCommit':'a'*40,'conclusion':'success','runId':123,'attempt':1}),
             patch.object(runner.collectors,'collect_quota',return_value={'withinBudget':True,'paidOverageAllowed':False}),
@@ -112,12 +112,12 @@ class ProfileTests(unittest.TestCase):
         run={'sourceCommit':'a'*40,'id':1,'quota':{}}
         api=API({'published':{},'active':None})
         with patch.object(runner.service_identity,'context',return_value=run),patch.object(mcp_runner,'run',return_value={'selected':'mcp'}) as m,patch.object(update_runner,'run',return_value={'selected':'workers'}) as w:
-            result=runner.run({'INPUT_ACTION':'準備整套發布','INPUT_TARGET':'mcp'},api=api,config=cfg,policy={'test':True})
+            result=runner.run({'INPUT_CONFIRM':'true','INPUT_ACTION':'準備整套發布','INPUT_TARGET':'mcp'},api=api,config=cfg,policy={'test':True})
             self.assertEqual(result,{'selected':'mcp'});w.assert_not_called()
             api=API({'published':{},'active':{'ticket':'f'*64,'plan':{'operations':[{'service':'mcp'}]}}})
-            result=runner.run({'INPUT_ACTION':'執行已核准批次','INPUT_TARGET':'workers','INPUT_TICKET':'f'*64},api=api,config=cfg,policy={'test':True})
+            result=runner.run({'INPUT_CONFIRM':'true','INPUT_ACTION':'執行已核准批次','INPUT_TARGET':'workers','INPUT_TICKET':'f'*64},api=api,config=cfg,policy={'test':True})
             self.assertEqual(result,{'selected':'mcp'});w.assert_not_called()
-            with self.assertRaises(ValueError):runner.run({'INPUT_ACTION':'執行已核准批次','INPUT_TICKET':'e'*64},api=api,config=cfg,policy={'test':True})
+            with self.assertRaises(ValueError):runner.run({'INPUT_CONFIRM':'true','INPUT_ACTION':'執行已核准批次','INPUT_TICKET':'e'*64},api=api,config=cfg,policy={'test':True})
 
 
 def load_tests(loader,suite,pattern):
