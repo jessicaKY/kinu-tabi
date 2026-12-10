@@ -25,6 +25,8 @@ def check_request(method,path,body):
             r'contents/(?:'+evidence+'|'+record+r')\?ref=(?:cd%2Fstate|[0-9a-f]{40})',
             r'contents/(?:artifacts/(?:mcp-)?manifest\.json|tools/github-cd/ci-policy\.json)\?ref=[0-9a-f]{40}',
             r'contents/tools/github-services/(?:api-release|worker-release|mcp-release)/artifacts/manifest\.json\?ref=[0-9a-f]{40}',
+            # Same fixed repository, read-only immutable reviewed Sandbox archives.
+            r'contents/tools/github-services/sandbox-release-20261210/artifacts/(?:api|payment-reconcile)/manifest\.json\?ref=fd1ad47438ad505aabb49554d0f4060c676c6b4c',
             r'contents/release-state/records/[0-9a-f]{64}/manifest\.json\?ref=[0-9a-f]{40}',
             r'git/ref/heads/(?:cd/state|main)',r'git/commits/[0-9a-f]{40}',
             r'git/trees/[0-9a-f]{40}(?:\?recursive=1)?',r'actions/runs/[1-9][0-9]{0,19}',
