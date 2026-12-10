@@ -116,7 +116,7 @@ class TypedBoundaryTests(unittest.TestCase):
         cfg={'releaseType':'selectable','releases':{k:{'releaseType':k,'frontendSource':'published-before'}
              for k in ('workers','mcp','cohost')}}
         env={'GH_TOKEN':'synthetic-unusable','INPUT_ACTION':'執行已核准批次','INPUT_TARGET':'workers',
-             'INPUT_TICKET':s['active']['ticket']}
+             'INPUT_TICKET':s['active']['ticket'],'INPUT_CONFIRM':'true'}
         api=Mock(return_value={'object':{'sha':p['sourceCommit']}})
         with patch.object(service_release.service_identity,'context',return_value={'sourceCommit':p['sourceCommit']}),\
              patch.object(service_release,'SharedStore',return_value=store),\
