@@ -23,12 +23,14 @@ class API(FakeGit):
         if path.startswith(prefix):
             name=path.removeprefix(PREFIX+'contents/').split('?')[0]
             if method=='GET':
-                if name not in self.files:raise MissingEvidence()
-                raw=self.files[name]
+                ref=path.split('?ref=')[1]
+                files=self.files if ref=='cd%2Fstate' else self.snapshots[ref]
+                if name not in files:raise MissingEvidence()
+                raw=files[name]
                 return {'type':'file','path':name,'sha':blob_sha(raw),'encoding':'base64','content':base64.b64encode(raw).decode()}
             assert method=='PUT' and name not in self.files and 'sha' not in body
             raw=base64.b64decode(body['content']);self.advance(dict(self.files,**{name:raw}))
-            return {'content':{'path':name,'sha':blob_sha(raw)}}
+            return {'content':{'path':name,'sha':blob_sha(raw)},'commit':{'sha':self.head}}
         return super().__call__(method,path,body)
 
 class Tests(unittest.TestCase):

@@ -18,7 +18,7 @@ class API:
         assert method=='PUT' and body['branch']=='cd/state' and 'sha' not in body and name not in self.files
         self.writes+=1;self.files[name]=base64.b64decode(body['content'])
         if self.lose:raise TimeoutError('response lost')
-        return {'content':{'path':name,'sha':blob_sha(self.files[name])}}
+        return {'content':{'path':name,'sha':blob_sha(self.files[name])},'commit':{'sha':'1'*40}}
 
 
 class Tests(unittest.TestCase):
