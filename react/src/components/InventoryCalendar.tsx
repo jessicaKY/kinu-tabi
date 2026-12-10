@@ -1,15 +1,17 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { inputClass } from './ui'
 import { inventoryMonthDays, shiftInventoryMonth } from '../lib/inventoryCalendar'
 
-export function InventoryCalendar({ id, value, onChange, label = '查詢日期（日本時間）', allowClear = false, min, max, required = false }: { id?: string; value: string; onChange: (day: string) => void; label?: string; allowClear?: boolean; min?: string; max?: string; required?: boolean }) {
+export function InventoryCalendar({ id, value, onChange, label = '查詢日期（日本時間）', allowClear = false, min, max, required = false, focusMonthOnChange = false }: { id?: string; value: string; onChange: (day: string) => void; label?: string; allowClear?: boolean; min?: string; max?: string; required?: boolean; focusMonthOnChange?: boolean }) {
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date())
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState(value.slice(0, 7) || today.slice(0, 7))
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const calendar = useRef<HTMLDivElement>(null)
+  const monthHeading = useRef<HTMLParagraphElement>(null)
+  const focusUpdatedMonth = useRef(false)
   const dialogId = useId()
   const [year, number] = month.split('-')
 
@@ -22,6 +24,17 @@ export function InventoryCalendar({ id, value, onChange, label = '查詢日期�
     document.addEventListener('pointerdown', outside)
     return () => document.removeEventListener('pointerdown', outside)
   }, [open])
+
+  useLayoutEffect(() => {
+    if (!focusUpdatedMonth.current) return
+    focusUpdatedMonth.current = false
+    monthHeading.current?.focus()
+  }, [month])
+
+  function changeMonth(offset: number) {
+    focusUpdatedMonth.current = focusMonthOnChange
+    setMonth(shiftInventoryMonth(month, offset))
+  }
 
   function close() { setOpen(false); trigger.current?.focus() }
 
@@ -42,9 +55,12 @@ export function InventoryCalendar({ id, value, onChange, label = '查詢日期�
     {open && <div ref={calendar} id={dialogId} role="dialog" aria-label={`選擇${label}`}
       className="absolute right-0 top-full z-30 mt-2 w-full max-w-sm rounded-sm border border-line bg-paper p-3 text-ink shadow-sm sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <button type="button" aria-label="上個月" disabled={month === '0100-01'} onClick={() => setMonth(shiftInventoryMonth(month, -1))} className="flex size-10 items-center justify-center rounded-sm text-forest hover:bg-wash focus-visible:outline-forest disabled:opacity-50"><ChevronLeft size={18} aria-hidden="true" /></button>
-        <p aria-live="polite" className="font-serif text-lg">{year} 年 {Number(number)} 月</p>
-        <button type="button" aria-label="下個月" disabled={month === '9999-12'} onClick={() => setMonth(shiftInventoryMonth(month, 1))} className="flex size-10 items-center justify-center rounded-sm text-forest hover:bg-wash focus-visible:outline-forest disabled:opacity-50"><ChevronRight size={18} aria-hidden="true" /></button>
+        <button type="button" aria-label="上個月" disabled={month === '0100-01'} onClick={() => changeMonth(-1)} className="flex size-10 items-center justify-center rounded-sm text-forest hover:bg-wash focus-visible:outline-forest disabled:opacity-50"><ChevronLeft size={18} aria-hidden="true" /></button>
+        <p ref={monthHeading} role={focusMonthOnChange ? 'heading' : undefined}
+          aria-level={focusMonthOnChange ? 3 : undefined}
+          tabIndex={focusMonthOnChange ? -1 : undefined}
+          aria-live={focusMonthOnChange ? undefined : 'polite'} className="font-serif text-lg">{`${year} 年 ${Number(number)} 月`}</p>
+        <button type="button" aria-label="下個月" disabled={month === '9999-12'} onClick={() => changeMonth(1)} className="flex size-10 items-center justify-center rounded-sm text-forest hover:bg-wash focus-visible:outline-forest disabled:opacity-50"><ChevronRight size={18} aria-hidden="true" /></button>
       </div>
       <div className="grid grid-cols-7 text-center text-sm">
         {['日', '一', '二', '三', '四', '五', '六'].map(label => <span key={label} className="pb-2 text-xs text-muted">{label}</span>)}
