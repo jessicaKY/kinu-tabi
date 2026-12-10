@@ -14,12 +14,12 @@ class RecoveryPreparation(unittest.TestCase):
         plan={'failedTicket':'a'*64,'failedCommand':'unit-command'}
         published={'backendImage':'sha256:'+'b'*64,'recoveryRequired':False}
         state={'authority':'github','enabled':True,'macPublisherEnabled':False,
-            'published':dict(published,recoveryRequired=True),
+            'published':dict(published,recoveryRequired=False),
             'serviceController':{'sourceCommit':'c'*40},
             'active':{'phase':'services-recovery-required','ticket':plan['failedTicket'],
                 'resultId':'unit-command','index':0,'results':[],'publishedBefore':published},
             'serviceRecovery':{'sandboxPendingUpdate':{'stage':'install-prepared',
-                'originalIntakeRestored':True,'installationPlanSha256':'d'*64,
+                'originalIntakeRestored':True,'originalPublishedRestored':True,'sourceCorrectionPending':True,'installationPlanSha256':'d'*64,
                 'installationPlan':plan,'sourceCommit':'c'*40}}}
         return plan,state
 
@@ -27,7 +27,7 @@ class RecoveryPreparation(unittest.TestCase):
         plan,state=self.fixture();installer.check_authority(state,plan,'d'*64)
         paths=[(('active','ticket'),'e'*64),(('active','resultId'),'other-command'),
             (('active','index'),1),(('active','results'),[{'unverified':True}]),
-            (('active','phase'),'services-sent'),(('published','recoveryRequired'),False),
+            (('active','phase'),'services-sent'),(('published','recoveryRequired'),True),
             (('published','backendImage'),'sha256:'+'e'*64),
             (('serviceController','sourceCommit'),'f'*40),
             (('serviceRecovery','sandboxPendingUpdate','originalIntakeRestored'),False),

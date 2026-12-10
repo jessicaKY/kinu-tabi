@@ -62,11 +62,12 @@ def check_authority(state, plan, plan_sha):
     before=dict(active.get('publishedBefore',{}));current=dict(state.get('published',{}))
     before.pop('recoveryRequired',None);current.pop('recoveryRequired',None)
     need(state.get('authority')=='github' and state.get('enabled') is True and
-         state.get('macPublisherEnabled') is False and state['published'].get('recoveryRequired') is True and
+         state.get('macPublisherEnabled') is False and state['published'].get('recoveryRequired') is False and
          active.get('phase')=='services-recovery-required' and active.get('ticket')==plan['failedTicket'] and
          active.get('resultId')==plan['failedCommand'] and active.get('index')==0 and active.get('results')==[] and
          before==current and recovery.get('stage')=='install-prepared' and
-         recovery.get('originalIntakeRestored') is True and recovery.get('installationPlanSha256')==plan_sha and
+         recovery.get('originalIntakeRestored') is True and recovery.get('originalPublishedRestored') is True and
+         recovery.get('sourceCorrectionPending') is True and recovery.get('installationPlanSha256')==plan_sha and
          recovery.get('sourceCommit')==state.get('serviceController',{}).get('sourceCommit') and
          recovery.get('installationPlan')==plan,'Original recovery authority changed')
 
