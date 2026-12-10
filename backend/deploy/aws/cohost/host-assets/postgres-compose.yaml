@@ -1,0 +1,80 @@
+# Candidate only. Install through the existing approved service-CD flow.
+name: kinu-tabi-data
+services:
+  postgres:
+    image: ${KINU_POSTGRES_IMAGE:?Use the reviewed existing PostgreSQL 16 image ID}
+    pull_policy: never
+    container_name: kinu-postgres
+    network_mode: none
+    restart: unless-stopped
+    stop_grace_period: 60s
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 0.5
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      kinu.database.owner: KINU-TABI
+      kinu.database.mode: local-unix
+    environment:
+      POSTGRES_USER: kinu_local_admin
+      POSTGRES_DB: kinu_test
+      POSTGRES_PASSWORD_FILE: /run/secrets/admin-password
+      POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256 --auth-host=scram-sha-256
+    volumes:
+      - /opt/kinu/postgres/data:/var/lib/postgresql/data
+      - /opt/kinu/postgres/run:/run/kinu-postgres
+      - /opt/kinu/postgres/secrets/admin-password:/run/secrets/admin-password:ro
+      - /opt/kinu/postgres/secrets/app-password:/run/secrets/app-password:ro
+      - /opt/kinu/postgres/config/pg_hba.conf:/etc/kinu-postgres/pg_hba.conf:ro
+      - /opt/kinu/postgres/config/10-app-role.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+    command:
+      - postgres
+      - -c
+      - listen_addresses=
+      - -c
+      - unix_socket_directories=/var/run/postgresql,/run/kinu-postgres
+      - -c
+      - unix_socket_permissions=0777
+      - -c
+      - hba_file=/etc/kinu-postgres/pg_hba.conf
+      - -c
+      - password_encryption=scram-sha-256
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - max_connections=24
+      - -c
+      - autovacuum_max_workers=1
+      - -c
+      - max_parallel_workers_per_gather=0
+      - -c
+      - max_wal_size=256MB
+      - -c
+      - min_wal_size=64MB
+      - -c
+      - fsync=on
+      - -c
+      - synchronous_commit=on
+      - -c
+      - full_page_writes=on
+      - -c
+      - timezone=UTC
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - PGPASSWORD="$$(cat /run/secrets/app-password)" PGSSLMODE=disable psql -X -qAt -h /run/kinu-postgres -U kinuapp -d kinu_test -c 'SELECT 1' >/dev/null
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: '3'

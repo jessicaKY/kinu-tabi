@@ -72,8 +72,18 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(events[-1][0],'api-host-verified')
     def test_stop_never_adds_kill_timeout(self):
         p=plan();h=ApiHost(p,{},None,'/tmp/unused');h.command=Mock()
+        # Model the binding established by preflight without executing a host read.
+        current={'Id':p['baseline']['containerId']}
+        h.database_binding=Mock();h.inspect=Mock(return_value=current)
         h.stop(p['baseline']['containerId'])
+        h.database_binding.inspect.assert_called_once_with('api',current)
         h.command.assert_called_once_with(['docker','stop','--time','-1',p['baseline']['containerId']],180)
+    def test_database_binding_rejection_prevents_api_stop(self):
+        p=plan();h=ApiHost(p,{},None,'/tmp/unused');h.command=Mock()
+        h.inspect=Mock(return_value={'Id':p['baseline']['containerId']})
+        h.database_binding=Mock();h.database_binding.inspect.side_effect=ValueError('binding changed')
+        with self.assertRaises(ValueError):h.stop(p['baseline']['containerId'])
+        h.command.assert_not_called()
     def test_forged_receipt_rejected(self):
         p=plan();s,v,t=state(p);aws=Mock();store=Mock()
         d=api_driver.ApiDriver(p,aws,store,p['sourceCommit'],'a'*64);d.context=v

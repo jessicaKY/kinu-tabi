@@ -1,0 +1,16 @@
+[Unit]
+Description=KINU local PostgreSQL encrypted off-host database backup
+Requires=docker.service
+After=docker.service kinu-local-postgres.service network-online.target
+[Service]
+Type=oneshot
+Environment=KINUTEST_APP_SECRET=arn:aws:secretsmanager:ap-east-2:478815938270:secret:AppSecret-kMHWD3UwdE6x-Xb7oQi
+Environment=KINUTEST_BUCKET=kinu-tabi-test-artifacts-gbimmvhmq9yy
+Environment=KINUTEST_APP_SECRET_VERSION_ID=@@APP_SECRET_VERSION_ID@@
+ExecStart=/usr/bin/python3 /opt/kinu/ops/backup-local-postgres.py --database-only
+TimeoutStartSec=240
+Nice=10
+CPUQuota=50%
+MemoryMax=192M
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

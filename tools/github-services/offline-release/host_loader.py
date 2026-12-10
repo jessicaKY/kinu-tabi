@@ -18,7 +18,8 @@ MODULES = frozenset('bootstrap_host common drill evidence_store final_acceptance
     'legacy_idle mcp_plan release_plan service_controller shared_store ssm_contract '
     'worker_bootstrap worker_executor worker_fence worker_request '
     'api_plan api_request api_host api_executor service_executor '
-    'update_plan update_request update_host update_executor'.split())
+    'update_plan update_request update_host update_executor database_binding '
+    'cohost_plan cohost_request cohost_host cohost_executor'.split())
 
 
 def require(ok):

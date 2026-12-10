@@ -1,0 +1,9 @@
+[Unit]
+Description=KINU database backup every five minutes
+[Timer]
+OnCalendar=*-*-* *:00/5:00 UTC
+AccuracySec=10s
+Persistent=true
+Unit=kinu-local-db-backup.service
+[Install]
+WantedBy=timers.target

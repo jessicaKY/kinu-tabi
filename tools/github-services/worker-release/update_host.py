@@ -3,6 +3,7 @@ import hashlib,io,json,os,tarfile,time
 from pathlib import Path
 from common import need,digest
 from api_host import ApiHost
+from database_binding import DatabaseBinding
 from bootstrap_host import BootstrapHost,protected_file,normalized_configuration
 from worker_fence import FileFence
 from host_github import read_authority
@@ -13,6 +14,7 @@ class UpdateHost(ApiHost):
     def authority(self):
         state,_=read_authority(self.reader,self.clock)
         update_request.verify(state,self.context,digest(self.context),int(self.clock()))
+        self.database_binding=DatabaseBinding(state['published'],protected_file)
     @property
     def ticket(self):return digest(self.context)
     def fence(self,role,new=False):
@@ -29,6 +31,7 @@ class UpdateHost(ApiHost):
         return args+['--file',str(self.directory/(role+'.yaml'))]
     def observed(self,role):
         v=self.inspect(role)
+        self.database_binding.inspect(role,v)
         need(v['State']['Running'] is True and v['State']['Paused'] is False,'Service not running')
         if role=='api':need(v['State'].get('Health',{}).get('Status')=='healthy','API unhealthy')
         self.files(role)
@@ -52,11 +55,13 @@ class UpdateHost(ApiHost):
         return env
     def preflight(self,p):
         update_plan.validate(p,int(self.clock()));self.original={};self.envs={};self.overlay_hash={};self.new_ids={}
+        self.authority()
         need({r:self.observed(r) for r in p['baseline']}==p['baseline'],'Service baseline changed')
         raw=protected_file(update_plan.ROOT+'/artifacts/'+p['archive']['sha256']+'.docker.tar.gz',512000000)
         need(len(raw)==p['archive']['bytes'] and hashlib.sha256(raw).hexdigest()==p['archive']['sha256'],'Worker archive changed')
         for role,c in p['candidates'].items():
             b=p['baseline'][role];v=self.inspect(role);self.original[role]=v
+            self.database_binding.compatible_image(role,c['imageId'],c['sourceMapSha256'])
             env=self.fence_mount(v,role,b['imageId'])
             for path,h in [('/app/'+ROLES[role],c['previousSourceSha256']),('/app/app/cd_worker_fence.py',c['fenceSha256'])]:
                 need(hashlib.sha256(self.read_file(v['Id'],path)).hexdigest()==h,'Running worker source/fence changed')
@@ -76,6 +81,7 @@ class UpdateHost(ApiHost):
             self.overlay_hash[role]=hashlib.sha256(overlay).hexdigest()
             rendered=json.loads(self.command(self.compose(role)+['config','--format','json']))['services'][role]
             need(rendered['image']==c['imageId'] and rendered['environment']==escaped,'Rendered worker config changed')
+            self.database_binding.rendered(role,rendered,c['sourceMapSha256'])
         self.api_health()
     def freeze(self,role):self.fence(role).freeze(self.ticket)
     def drain(self):
@@ -116,9 +122,12 @@ class UpdateHost(ApiHost):
     def replace(self,role):
         need(hashlib.sha256(protected_file(self.directory/(role+'.yaml'))).hexdigest()==self.overlay_hash[role],
              'Private worker overlay changed')
+        rendered=json.loads(self.command(self.compose(role)+['config','--format','json']))['services'][role]
+        self.database_binding.rendered(role,rendered,self.plan['candidates'][role]['sourceMapSha256'])
         self.command(self.compose(role)+['up','--detach','--no-deps','--no-build','--pull','never',role],90)
     def verify_candidate(self,role):
         v=self.inspect(role);b=self.plan['baseline'][role];c=self.plan['candidates'][role]
+        self.database_binding.inspect(role,v,c['sourceMapSha256'])
         env=self.fence_mount(v,role,c['imageId'])
         self.files(role)
         need(v['Id']!=b['containerId'] and v['Image']==c['imageId'] and v['State']['Running'] is True and

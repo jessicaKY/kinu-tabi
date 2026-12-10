@@ -13,7 +13,7 @@ on:
         required: true
         default: workers
         type: choice
-        options: [workers, mcp]
+        options: [workers, mcp, cohost]
       confirm:
         description: 已核對本批固定版本、影響及免費額度；失敗保留鎖不重送
         required: true

@@ -70,7 +70,12 @@ class AwsServiceIO:
         need(sha(ticket) and request==ssm_contract.runtime_request_preview(ticket,DOC_SHA),'SSM request outside approved fixed document')
         state,_=self.store.read();active=state.get('active') or {}
         now=int(self.clock())
-        if active.get('operation',{}).get('service')=='worker-group':
+        if active.get('operation',{}).get('service')=='database-cohost':
+            import cohost_request
+            cohost_request.verify(state,active.get('hostContext',{}),ticket,now)
+            need(active.get('phase')=='services-requested' and 0<=now-active['requestedAt']<=60,
+                 'Cohost dispatch already sent or stale')
+        elif active.get('operation',{}).get('service')=='worker-group':
             import worker_request
             worker_request.verify(state,active.get('hostContext',{}),ticket,now)
             need(active.get('phase')=='services-requested' and 0<=now-active['requestedAt']<=60,

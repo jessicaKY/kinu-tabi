@@ -4,6 +4,7 @@ from pathlib import Path
 from common import need,digest
 from bootstrap_host import protected_file,normalized_configuration
 from host_github import read_authority
+from database_binding import DatabaseBinding
 import api_plan,api_request
 
 class ApiHost:
@@ -21,10 +22,12 @@ class ApiHost:
     def authority(self):
         state,_=read_authority(self.reader,self.clock)
         api_request.verify(state,self.context,digest(self.context),int(self.clock()))
+        self.database_binding=DatabaseBinding(state['published'],protected_file)
     def other_versions(self):
         result={}
         for role in api_plan.ROLES:
             v=self.inspect(role)
+            self.database_binding.inspect(role,v)
             need(v['State']['Running'] is True and v['State']['Paused'] is False,'Worker unexpectedly stopped')
             result[role]={'containerId':v['Id'],'imageId':v['Image'],
                 'configurationSha256':digest(normalized_configuration(v,role)),
@@ -38,7 +41,11 @@ class ApiHost:
             args+=['--file',path]
         return args+['--file',str(self.directory/'api.yaml')]
     def preflight(self,p):
-        api_plan.validate(p,int(self.clock()));v=self.inspect('api');b=p['baseline']
+        api_plan.validate(p,int(self.clock()))
+        self.authority()
+        v=self.inspect('api');b=p['baseline']
+        self.database_binding.inspect('api',v)
+        self.database_binding.compatible_image('api',p['candidate']['imageId'],p['candidate']['sourceMapSha256'])
         need(v['Id']==b['containerId'] and v['Image']==b['imageId'] and v['State']['Running'] is True and
              v['State']['Paused'] is False and v['State'].get('Health',{}).get('Status')=='healthy' and
              digest(normalized_configuration(v,'api'))==b['configurationSha256'],'API baseline drifted')
@@ -75,10 +82,13 @@ class ApiHost:
         rendered=json.loads(self.command(self.compose()+['config','--format','json']))['services']['api']
         need(rendered['image']==p['candidate']['imageId'] and rendered['environment']==escaped,
              'Rendered API environment changed')
+        self.database_binding.rendered('api',rendered,p['candidate']['sourceMapSha256'])
     def stop(self,cid):
         need(cid==self.plan['baseline']['containerId'],'Wrong API stop target')
         # Daemon waits indefinitely; client wait is bounded. No SIGKILL fallback.
         # A timeout leaves this one operation pending and cannot lead to replacement.
+        # Recheck the protected database/backup binding immediately before stop.
+        self.database_binding.inspect('api',self.inspect('api'))
         self.stop_started=int(self.clock())
         self.command(['docker','stop','--time','-1',cid],180)
     def verify_stopped(self,p):
@@ -98,10 +108,13 @@ class ApiHost:
              'No complete graceful shutdown evidence')
     def replace(self,p):
         self.verify_stopped(p)
+        rendered=json.loads(self.command(self.compose()+['config','--format','json']))['services']['api']
+        self.database_binding.rendered('api',rendered,p['candidate']['sourceMapSha256'])
         self.command(self.compose()+['up','--detach','--no-deps','--no-build','--pull','never',
             '--wait','--wait-timeout','90','api'],120)
     def verify_candidate(self,p):
         v=self.inspect('api');b=p['baseline']
+        self.database_binding.inspect('api',v,p['candidate']['sourceMapSha256'])
         need(v['Id']!=b['containerId'] and v['Image']==p['candidate']['imageId'] and
              v['State']['Running'] is True and v['State'].get('Health',{}).get('Status')=='healthy' and
              digest(normalized_configuration(v,'api'))==b['configurationSha256'] and

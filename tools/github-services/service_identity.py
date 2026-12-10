@@ -46,7 +46,7 @@ class Identities:
         need(state.get('authority') == 'github' and state.get('enabled') is True and
              state.get('macPublisherEnabled') is False and
              active.get('phase') in ('services-prepared','services-next','services-requested','services-sent',
-                                     'services-awaiting-completion','services-recovery-required') and
+                                     'services-awaiting-completion','awaiting-cohost-final','services-recovery-required') and
              (active['plan']['sourceCommit'] == run['sourceCommit'] or recovery_source) and
              (readonly or active['plan']['expiresAt'] > now) and before == current and
              (readonly or not state['published'].get('recoveryRequired')),

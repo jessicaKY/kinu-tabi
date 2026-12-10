@@ -15,6 +15,11 @@ import final_acceptance
 class MissingEvidence(Exception): pass
 
 
+class EvidenceWriteUnconfirmed(Exception):
+    """A write may exist; never turn readback failure into another write."""
+    pass
+
+
 def checked_record(record):
     exact(record,'version kind subject sourceCommit checkedAt collectorSha256 facts')
     need(record['version']==1 and sha(record['subject']) and sha(record['sourceCommit'],40) and
@@ -24,7 +29,11 @@ def checked_record(record):
            'archives':'subject candidateSaved previousSaved restoreVerified sensitiveReviewPassed',
            'compatibility':'schema changesDatabase backwardCompatible order',
            'operation':'ticket resultId identity configurationSha256 passed'}
-    if record['kind']=='final':final_acceptance.validate(record['facts'])
+    if record['kind']=='final':
+        if record['facts'].get('kind')=='cohost-final':
+            import cohost_plan
+            cohost_plan.validate_final(record['facts'])
+        else:final_acceptance.validate(record['facts'])
     else:
         need(record['kind'] in kinds,'Unknown evidence kind')
         exact(record['facts'],kinds[record['kind']])
@@ -32,7 +41,10 @@ def checked_record(record):
         f=record['facts'];identity=f['identity']
         need(isinstance(identity,dict),'Invalid operation identity')
         def image_id(value):return isinstance(value,str) and value.startswith('sha256:') and sha(value[7:])
-        if set(identity)=={'imageId'}:need(image_id(identity['imageId']),'Invalid image ID')
+        if identity.get('mode')=='local-unix':
+            import cohost_plan
+            cohost_plan.validate_identity(identity)
+        elif set(identity)=={'imageId'}:need(image_id(identity['imageId']),'Invalid image ID')
         elif set(identity)=={'images'}:
             from legacy_idle import ROLES
             need(isinstance(identity['images'],dict) and 1<=len(identity['images'])<=len(ROLES) and
@@ -48,7 +60,10 @@ def checked_record(record):
 
 
 class RemoteEvidenceStore(EvidenceStore):
-    def __init__(self,transport):self.transport=transport
+    def __init__(self,transport):
+        self.transport=transport
+        self.revisions={}
+
 
     @staticmethod
     def path(key):
@@ -57,7 +72,8 @@ class RemoteEvidenceStore(EvidenceStore):
 
     def get(self,key):
         path=self.path(key)
-        response=self.transport('GET',PREFIX+'contents/'+path+'?ref=cd%2Fstate',None)
+        revision=self.revisions.get(key,'cd%2Fstate')
+        response=self.transport('GET',PREFIX+'contents/'+path+'?ref='+revision,None)
         need(response.get('path')==path and response.get('type')=='file' and response.get('encoding')=='base64',
              'Invalid remote evidence response')
         raw=base64.b64decode(response['content'])
@@ -76,7 +92,15 @@ class RemoteEvidenceStore(EvidenceStore):
         result=self.transport('PUT',PREFIX+'contents/'+path,{'branch':BRANCH,
             'message':'Preserve typed service acceptance receipt',
             'content':base64.b64encode(raw).decode()})
-        need(result['content']['path']==path and result['content']['sha']==blob_sha(raw),
-             'Evidence write response unknown; read existing hash before any write')
-        need(self.get(key)==record,'Evidence readback failed')
+        # Read the exact commit acknowledged by this one PUT. A moving branch
+        # can still serve its previous revision immediately after a write.
+        try:
+            need(result['content']['path']==path and result['content']['sha']==blob_sha(raw),
+                 'Evidence write response unknown; read existing hash before any write')
+            revision=result.get('commit',{}).get('sha')
+            need(sha(revision,40),'Evidence commit response missing')
+            self.revisions[key]=revision
+            need(self.get(key)==record,'Evidence readback failed')
+        except Exception as exc:
+            raise EvidenceWriteUnconfirmed() from exc
         return key

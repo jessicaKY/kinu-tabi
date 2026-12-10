@@ -9,6 +9,7 @@ HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE/'offline-release'))
 sys.path.insert(0,str(HERE/'api-release'))
 sys.path.insert(0,str(HERE/'worker-release'))
+sys.path.insert(0,str(HERE/'cohost-release'))
 sys.path.insert(0,str(HERE/'mcp-release'))
 sys.path.insert(0,str(HERE.parent/'github-cd'))
 from common import need,digest,sha
@@ -52,17 +53,22 @@ def run(env,*,clock=time.time,sleep=time.sleep,api=None,config=None,policy=None,
     policy=policy or github_ci.load_policy(HERE.parent/'github-cd'/'ci-policy.json')
     need(api('GET',PREFIX+'git/ref/heads/main',None)['object']['sha']==source,'Main moved; use exact reviewed source')
     if config.get('releaseType')=='selectable':
-        need(set(config)=={'releaseType','releases'} and set(config['releases'])=={'workers','mcp'},'Unexpected service profiles')
+        need(set(config)=={'releaseType','releases'} and set(config['releases']) in
+             ({'workers','mcp'},{'workers','mcp','cohost'}),'Unexpected service profiles')
         if env['INPUT_ACTION']=='準備整套發布':
             target=env.get('INPUT_TARGET','workers')
         else:
             current,_=store.read();active=current.get('active') or {}
             ops=active.get('plan',{}).get('operations',[])
             need(ops and active.get('ticket')==env.get('INPUT_TICKET'),'No existing service ticket')
-            target='mcp' if all(o['service']=='mcp' for o in ops) else 'workers'
+            target=('cohost' if len(ops)==1 and ops[0]['service']=='database-cohost' else
+                    'mcp' if all(o['service']=='mcp' for o in ops) else 'workers')
         need(target in config['releases'],'Unknown release target')
         config=config['releases'][target]
         need(config.get('releaseType')==target and config.get('frontendSource')=='published-before','Profile mode mismatch')
+    if config.get('releaseType')=='cohost':
+        import cohost_runner
+        return cohost_runner.run(env,run,api,store,evidence,config,policy,clock=clock,sleep=sleep)
     if config.get('releaseType')=='mcp':
         import mcp_runner
         return mcp_runner.run(env,run,api,store,evidence,config,policy,clock=clock,sleep=sleep)

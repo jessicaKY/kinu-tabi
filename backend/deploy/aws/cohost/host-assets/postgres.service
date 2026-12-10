@@ -1,0 +1,14 @@
+[Unit]
+Description=KINU TABI persistent local PostgreSQL
+Requires=docker.service
+After=docker.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/kinu/postgres
+ExecStart=/usr/bin/docker compose --file compose.yaml up --detach --wait --no-build --pull never
+ExecStop=/usr/bin/docker compose --file compose.yaml stop --timeout 60 postgres
+TimeoutStartSec=120
+TimeoutStopSec=90
+[Install]
+WantedBy=multi-user.target
