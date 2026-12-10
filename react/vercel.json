@@ -43,7 +43,7 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "main": true,
+      "main": false,
       "deploy/react-20261023": false,
       "ci/independent-services-20261030": false,
       "cd/*": false
