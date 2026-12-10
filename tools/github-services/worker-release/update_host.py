@@ -10,6 +10,76 @@ from host_github import read_authority
 from legacy_idle import ROLES
 import update_plan,update_request
 
+SANDBOX_PENDING_CHECK = r"""
+import hashlib,json,time
+from datetime import datetime,timezone
+
+def fingerprint(order):
+    identity={'orderNo':order['order_no'],'holdId':order['hold_id']}
+    return hashlib.sha256((json.dumps(identity,sort_keys=True,separators=(',',':'))+'\n').encode()).hexdigest()
+
+def verify_pending(order,hold,bookings,refunds,records,history,allowance,now):
+    from app.financial_records import matches,capture_state,capture_amount
+    assert set(allowance)=={'version','orderHoldSha256'} and type(allowance['version']) is int and allowance['version']==1
+    assert fingerprint(order)==allowance['orderHoldSha256']
+    assert order['payment_environment']=='sandbox' and order['payment_status']=='PAYMENT_PENDING'
+    assert hold['id']==order['hold_id'] and hold['status']=='PAYMENT_PENDING'
+    assert isinstance(order['created_at'],datetime) and order['created_at'].tzinfo is not None
+    assert isinstance(hold['expires_at'],datetime) and hold['expires_at'].tzinfo is not None
+    assert now-order['created_at'].timestamp()>=1200 and hold['expires_at'].timestamp()<now
+    assert order['capture_status']=='UNKNOWN' and order['captured_amount'] is None
+    assert type(bookings) is int and bookings==0 and type(refunds) is int and refunds==0
+    assert isinstance(records,list) and len(records)==1
+    row=records[0]
+    assert matches(order,row) and type(row.get('record_status')) is int and row['record_status']==4
+    assert row.get('is_captured') is False and capture_state(row)=='UNKNOWN' and capture_amount(order,row) is None
+    embedded=row.get('trade_history',[])
+    assert isinstance(embedded,list) and all(isinstance(x,dict) and type(x.get('action')) is int and x['action']==4 for x in embedded)
+    assert isinstance(history,dict) and type(history.get('status')) is int and history['status']==0
+    assert history.get('rec_trade_id')==row['rec_trade_id'] and history.get('currency') in ('901',901,'TWD')
+    actions=history.get('trade_history')
+    assert isinstance(actions,list) and actions
+    assert all(isinstance(x,dict) and type(x.get('action')) is int and x['action']==4 and
+               x.get('success') is True and type(x.get('is_pending')) is bool for x in actions)
+    return fingerprint(order)
+
+def run(allowance):
+    from sqlalchemy import text
+    from app.database import get_engine
+    from app.tappay import TapPay
+    class ReadOnlyTapPay(TapPay):
+        def post(self,path,body):
+            assert path in ('/transaction/query','/transaction/trade-history')
+            return super().post(path,body)
+        def for_order(self,order):
+            assert order['payment_environment']==self.environment=='sandbox'
+            return super().for_order(order)
+    engine=get_engine()
+    def snapshot():
+        with engine.connect() as c:
+            c.execute(text('SET TRANSACTION READ ONLY'))
+            c.execute(text("SET LOCAL statement_timeout='5s'"))
+            rows=[dict(x) for x in c.execute(text("SELECT * FROM payment_orders WHERE payment_status IN ('PAYMENT_PENDING','REVIEW_REQUIRED','REFUND_REQUIRED') ORDER BY order_no LIMIT 2")).mappings()]
+            assert len(rows)==1
+            order=rows[0]
+            assert fingerprint(order)==allowance['orderHoldSha256'] and order['payment_environment']=='sandbox'
+            hold=dict(c.execute(text('SELECT id,status,expires_at FROM resource_holds WHERE id=:h'),{'h':order['hold_id']}).mappings().one())
+            bookings=c.execute(text('SELECT count(*) FROM bookings WHERE order_no=:o'),{'o':order['order_no']}).scalar_one()
+            refunds=c.execute(text('SELECT count(*) FROM refunds WHERE order_no=:o'),{'o':order['order_no']}).scalar_one()
+            c.rollback()
+            return order,hold,bookings,refunds
+    try:
+        before=snapshot();order=before[0]
+        provider=ReadOnlyTapPay('sandbox');records=provider.records(order)
+        assert len(records)==1
+        history=provider.for_order(order).post('/transaction/trade-history',{'rec_trade_id':records[0]['rec_trade_id']})
+        matched=verify_pending(*before,records,history,allowance,time.time())
+        assert snapshot()==before
+        print(json.dumps({'version':1,'orderHoldSha256':matched,'pendingCount':1,
+            'providerPendingOnly':True,'snapshotUnchanged':True,'checkedAt':int(time.time())}))
+    finally:engine.dispose()
+"""
+
 class UpdateHost(ApiHost):
     def authority(self):
         state,_=read_authority(self.reader,self.clock)
@@ -84,15 +154,29 @@ class UpdateHost(ApiHost):
             self.database_binding.rendered(role,rendered,c['sourceMapSha256'])
         self.api_health()
     def freeze(self,role):self.fence(role).freeze(self.ticket)
+    def external_idle(self):
+        counts=BootstrapHost.readonly_counts(self)
+        expected={'schema':'0019_image_edits','payments':0,'refunds':0,'mail':0,'try_on':0}
+        if counts==expected:return
+        allowance=self.plan.get('sandboxPendingAllowance')
+        need(allowance is not None and set(self.plan['candidates'])=={'payment-reconcile'} and
+             counts==dict(expected,payments=1),'External work unresolved; retain paused fences')
+        script=SANDBOX_PENDING_CHECK+'\nrun('+repr(allowance)+')\n'
+        proof=json.loads(self.command(['docker','exec','kinu-tabi-test-api-1','python','-B','-c',script],90))
+        from common import exact,fresh
+        exact(proof,'version orderHoldSha256 pendingCount providerPendingOnly snapshotUnchanged checkedAt')
+        fresh(proof['checkedAt'],int(self.clock()),15)
+        need(type(proof['version']) is int and proof['version']==1 and type(proof['pendingCount']) is int and
+             proof['pendingCount']==1 and proof['orderHoldSha256']==allowance['orderHoldSha256'] and
+             proof['providerPendingOnly'] is True and proof['snapshotUnchanged'] is True,
+             'Exact pending Sandbox provider proof did not pass')
     def drain(self):
         end=min(self.clock()+180,self.plan['expiresAt'])
         while self.clock()<end:
             snapshots=[self.fence(r).snapshot(self.ticket) for r in self.plan['candidates']]
             need(all(s['uncertainWork']==0 for s in snapshots),'Uncertain work needs reviewed recovery')
             if all(s['activeWork']==0 for s in snapshots):
-                counts=BootstrapHost.readonly_counts(self)
-                need(counts=={'schema':'0019_image_edits','payments':0,'refunds':0,'mail':0,'try_on':0},
-                     'External work unresolved; retain paused fences')
+                self.external_idle()
                 for role in self.plan['candidates']:self.verify_drained(role)
                 return
             time.sleep(2)
@@ -101,6 +185,7 @@ class UpdateHost(ApiHost):
         need(self.observed(role)==self.plan['baseline'][role],'Draining worker identity changed')
         s=self.fence(role).snapshot(self.ticket)
         need(s['activeWork']==0 and s['uncertainWork']==0,'Worker not drained')
+        if self.plan.get('sandboxPendingAllowance') is not None:self.external_idle()
     def stop(self,role):
         self.verify_drained(role)
         # The fixed Python workers are PID 1 and have no SIGTERM handler.

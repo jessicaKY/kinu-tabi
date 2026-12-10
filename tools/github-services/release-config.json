@@ -50,10 +50,10 @@
       ],
       "frontendSource": "published-before",
       "hostRuntime": {
-        "bundleSha256": "9fe3f446958141d93dfbacc073d30755157f4857c18c2e7cf17f3e2e414a7ec0",
+        "bundleSha256": "133dbb6c8078c965e0f5a94aabf5809b68cd91c95b69000c9dc4b974507045f1",
         "loaderSha256": "9e6cca32f44a984a3633964328e4beb33307d59e173fff955d4a72eb1ca3d5b2",
-        "plan": "KT-SANDBOX-PAYMENT-PREREQ-20261211",
-        "planSha256": "c69347b2443a035ddb412901f8926c43490731cb98cdd5ea0ad05f0c45338377",
+        "plan": "KT-SANDBOX-PENDING-RUNTIME-20261211",
+        "planSha256": "750927dd88481f56529d762cba917b92ec5e246e6176726931f47e22c9cf0165",
         "runtimeDocument": {
           "executionTimeoutSeconds": 900,
           "name": "KinuPublishApprovedService",
@@ -244,6 +244,10 @@
         },
         "instance": "i-0822339ee16c1a738",
         "maintenanceApproved": true,
+        "sandboxPendingAllowance": {
+          "orderHoldSha256": "fe704157e2ddbdc13dedad3d23dd094ffca9aa1e9de294c95d09b7b36300811d",
+          "version": 1
+        },
         "version": 1
       }
     }

@@ -6,7 +6,14 @@ ROOT='/opt/kinu/cd'
 INSTANCE='i-0822339ee16c1a738'
 def image(v):return isinstance(v,str) and v.startswith('sha256:') and sha(v[7:])
 def validate(p,now):
-    exact(p,'version sourceCommit createdAt expiresAt instance baseline candidates archive maintenanceApproved')
+    keys='version sourceCommit createdAt expiresAt instance baseline candidates archive maintenanceApproved'
+    if 'sandboxPendingAllowance' in p:
+        exact(p,keys+' sandboxPendingAllowance')
+        allowance=p['sandboxPendingAllowance'];exact(allowance,'version orderHoldSha256')
+        need(type(allowance['version']) is int and allowance['version']==1 and
+             sha(allowance['orderHoldSha256']) and set(p['candidates'])=={'payment-reconcile'},
+             'Sandbox exception must identify one exact payment worker update')
+    else:exact(p,keys)
     need(p['version']==1 and sha(p['sourceCommit'],40) and p['instance']==INSTANCE,'Worker update identity invalid')
     need(type(p['createdAt']) is int and type(p['expiresAt']) is int and
          p['createdAt']<=now<p['expiresAt']<=p['createdAt']+3600,'Worker update expired')
