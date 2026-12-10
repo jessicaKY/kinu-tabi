@@ -33,6 +33,8 @@ class PaymentInput(Model):
 
 
 def order_result(conn, row):
+    from app.sandbox_release import released
+    sandbox_released = released(conn, row)
     booking = conn.execute(text('SELECT booking_no FROM bookings WHERE order_no=:id'), {'id': row['order_no']}).scalar_one_or_none()
     booking_status=conn.execute(text('SELECT status FROM bookings WHERE order_no=:id'),{'id':row['order_no']}).scalar_one_or_none()
     from app.lifecycle import booking_payment_accepted
@@ -45,16 +47,16 @@ def order_result(conn, row):
       'REFUNDED':'退款結果已確認。','PARTIALLY_REFUNDED':'部分退款結果已確認。','VOIDED':'授權已撤銷。',
       'FAILED':'已確認付款未成功，資源已釋放。'}
     redirect = None
-    if row['payment_status'] == 'PAYMENT_PENDING':
+    if row['payment_status'] == 'PAYMENT_PENDING' and not sandbox_released:
         details = conn.execute(text("SELECT details FROM operation_audits WHERE action='PAYMENT_3DS_REDIRECT' AND target_id=:id ORDER BY id DESC LIMIT 1"), {'id': row['order_no']}).scalar_one_or_none()
         if details:
             redirect = payment_url(details.get('paymentUrl'))
     return {'paymentUrl': redirect, 'orderNo': row['order_no'], 'paymentStatus': row['payment_status'], 'bookingNo': booking,
-            'status':booking_status,
+            'status':'CANCELLED' if sandbox_released else booking_status,
             'currency': row['currency'], 'total': row['total'], 'holdId': row['hold_id'],
             'finance':{'captureStatus':row['capture_status'],'capturedAmount':row['captured_amount'],'refundedAmount':None,'netCapturedAmount':None,'settlementStatus':'NOT_CONNECTED'},
             'refunds':[dict(r) for r in conn.execute(text('SELECT id,amount,currency,status,is_captured FROM refunds WHERE order_no=:id ORDER BY created_at'),{'id':row['order_no']}).mappings()],
-            'message': '預約已取消，請查看付款與退款進度。' if booking_status=='CANCELLED' else messages.get(row['payment_status'],'交易結果查核中。')}
+            'message': 'Sandbox 測試已終止，資源保留已解除；金流結果獨立追蹤。' if sandbox_released else ('預約已取消，請查看付款與退款進度。' if booking_status=='CANCELLED' else messages.get(row['payment_status'],'交易結果查核中。'))}
 
 
 def event(conn, order_no, kind, now, status=None):
@@ -185,6 +187,9 @@ def reconcile(app, order_no):
         lock(conn, 'day:' + hold['store_id'] + ':' + hold['date'].isoformat())
         hold = owned(conn, 'resource_holds', current['hold_id'], current['owner_uid'], True)
         now = app.state.clock()
+        from app.sandbox_release import reconcile_released
+        if reconcile_released(conn, current, records, now):
+            return
         existing_booking = conn.execute(text('SELECT booking_no FROM bookings WHERE order_no=:id'), {'id':order_no}).scalar_one_or_none()
         refund_in_flight=conn.execute(text("SELECT 1 FROM refunds WHERE order_no=:id AND status IN ('PROCESSING','REVIEW_REQUIRED','SUCCEEDED') LIMIT 1"),{'id':order_no}).first()
         if refund_in_flight:

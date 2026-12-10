@@ -41,19 +41,19 @@
           "recordSha256": "068803f7bf695c6a79c794ceda6af420b8e72de9f47918557e84c4c9ba826a8a"
         },
         {
-          "commit": "bc258e85856ef2487ad6d292020cb175844caf3f",
-          "manifestSha256": "7fa95b1c098653f8846b8cb00c5bb0c021d3bd1c0ae5b007ae255553578ccae6",
-          "path": "tools/github-services/worker-release/artifacts/manifest.json",
-          "plan": "KT-ADMIN-LIFECYCLE-WORKER-ARCHIVE-20261114",
-          "recordSha256": "a088f1958f7d7fdc4f770fd16427f30cc6023b85eda509a8929b0e68b53e245a"
+          "commit": "fd1ad47438ad505aabb49554d0f4060c676c6b4c",
+          "manifestSha256": "cf5855c6c0d0acaf844075db46738dda3c3c783d1f09b3aeba8f0bbadf059cb2",
+          "path": "tools/github-services/sandbox-release-20261210/artifacts/payment-reconcile/manifest.json",
+          "plan": "KT-SANDBOX-PAYMENT-RECONCILE-ARCHIVE-20261210",
+          "recordSha256": "5680ad6d0bcf37e19752b341a4f597795a24b6433ffd7e0c5e963218ce5683d7"
         }
       ],
       "frontendSource": "published-before",
       "hostRuntime": {
         "bundleSha256": "ca74bcaf74c2cd8d07fee90ee6da928ea0fd5f4da22a0417f45f9c45047fb082",
         "loaderSha256": "722d1534a67420c6e3c642090c748819928ff5bfb5f16d2fd9de083124817477",
-        "plan": "KT-ADMIN-LIFECYCLE-WORKER-PRELOAD-20261114",
-        "planSha256": "258fc0a6b9b4eb198a0428a9fe38b271e8f4e7fc2427ada39c1cc1286ef25682",
+        "plan": "KT-SANDBOX-PAYMENT-RECONCILE-PRELOAD-20261210",
+        "planSha256": "bde19aad4109b3802cdef2526c55c0bb5f9f53aae16f5ee0ae535da8f8a61d8d",
         "runtimeDocument": {
           "executionTimeoutSeconds": 900,
           "name": "KinuPublishApprovedService",
@@ -64,8 +64,8 @@
       "releaseType": "workers",
       "workerPlan": {
         "archive": {
-          "bytes": 98835907,
-          "sha256": "37ae164801392ea798a386576113cbbf3e53d9719b1f7470efd0606eaabf035e"
+          "bytes": 98839061,
+          "sha256": "a7c4906c019f58873edb856959a27a8f4d3ce62a0d7e1baf5c735fead4d4bd01"
         },
         "baseline": {
           "api": {
@@ -138,6 +138,7 @@
             "composeFiles": {
               "/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/lifecycle-worker.yaml": "5160c4359c5afc0d6509d006a32c88a0f312546ce67c66e2298a350006e86e9d",
               "/opt/kinu/cd/transactions/399036e58ed3996f3cf6514b4ee716a20ff262bd7ec2d38bcf1177f48eaabafa/lifecycle-worker.yaml": "24cc9061fce1b23b4e38796ff870153b14f47e9d4642ebc654c3e63e85ff68e7",
+              "/opt/kinu/cd/transactions/80dfa4b1cb7d905b022ce794b65b12311d9c725c0718bc1c8845e987e82b4332/lifecycle-worker.yaml": "c7257007c102b04e97b9976a46b4d725ca0ed385be759f3b0941575a11d7f98b",
               "/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-lifecycle-worker.yaml": "fc32cdc5e5e1c80f68290749a28e7c6c74de46610f13bda27fb835a6cf82aa1d",
               "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.ai.yaml": "84863c1e81d58e3cf87d930e778b7defcd0ab8756381dcfd434d888e0b8d02a4",
               "/opt/kinu/releases/KT-20261023-002-core-accepted/compose.yaml": "dceb0af438ae64ea11a6b61016b2da8291c54808b2aef521f11fe465f922f1d0",
@@ -169,13 +170,14 @@
               "/opt/kinu/runtime/rental-states-release/20261026T171906Z/release.yaml",
               "/opt/kinu/cd/transactions/9bd78053db5b8c59c89d6825ef7128a64e346aef01ad0d83ea377b73b8f20510/restore-original-lifecycle-worker.yaml",
               "/opt/kinu/cd/transactions/2671140a8ced28b416e5a6c5c294582c710320f2e29cbd0e331b81ce37408120/lifecycle-worker.yaml",
-              "/opt/kinu/cd/transactions/399036e58ed3996f3cf6514b4ee716a20ff262bd7ec2d38bcf1177f48eaabafa/lifecycle-worker.yaml"
+              "/opt/kinu/cd/transactions/399036e58ed3996f3cf6514b4ee716a20ff262bd7ec2d38bcf1177f48eaabafa/lifecycle-worker.yaml",
+              "/opt/kinu/cd/transactions/80dfa4b1cb7d905b022ce794b65b12311d9c725c0718bc1c8845e987e82b4332/lifecycle-worker.yaml"
             ],
             "configurationSha256": "1c3347526d8a6bbc7057e7b1ce96415c482bf4f025cdd7eece0a9bf8e9647dc2",
-            "containerId": "0f275bd9e211d9f8768f5715a9acbe363302950b3c40ead12944875c0d24d150",
-            "imageId": "sha256:c0ecbb84fe20416461a6988a594d60d397273279be523670629b82a8fc987c9b",
+            "containerId": "44cbe1441be2ee5e18b1d64071fd713351484edcda8b3e9037ad2a0141d43426",
+            "imageId": "sha256:8f7080acd3f7612da35d567d179b935dfdc06dddbe02b5ffc08caa4ee8c2dba0",
             "restarts": 0,
-            "startedAt": "2026-11-13T09:16:39.349731409Z"
+            "startedAt": "2026-11-13T21:11:40.392545008Z"
           },
           "payment-reconcile": {
             "composeFiles": {
@@ -231,13 +233,13 @@
           }
         },
         "candidates": {
-          "lifecycle-worker": {
+          "payment-reconcile": {
             "fenceSha256": "4086d993504e2429adc7fddb12da5fdea889e8ea969131e7707862b2174d226e",
-            "imageId": "sha256:8f7080acd3f7612da35d567d179b935dfdc06dddbe02b5ffc08caa4ee8c2dba0",
-            "markerSha256": "987ec12485ea3f868870900949d9ff2b6c2e969da2dd9d2263e3425bd441f84d",
-            "previousSourceSha256": "c08e958a8bfbfcc4b0959a35721b40b3e20f76af81c56bb7854440ac62dc2dcc",
-            "sourceMapSha256": "730cb601375a6966f0b97a7cc82e80c9a864da0ab38d794dafe5e2a4d2e8ced5",
-            "sourceSha256": "3256afb3b1b878b4c83b4412924e3a138cc2075f08e0dab1155d64396e724090"
+            "imageId": "sha256:9d9fcf2aab54df1d1766edba0fb6bbd38f045ec9a22c9b0c806093f752680e21",
+            "markerSha256": "58ab47006117779830386d00cb06d6b2fae17eb110da6e5d860dc353b474b93a",
+            "previousSourceSha256": "cae07a53d34aa298b76d5e01022640d254217999afbf323512211265519e24a0",
+            "sourceMapSha256": "ac45be82077ff20568a4526698bb0fe42c67bd2e13d8e2cb1871f0050e5c98de",
+            "sourceSha256": "cae07a53d34aa298b76d5e01022640d254217999afbf323512211265519e24a0"
           }
         },
         "instance": "i-0822339ee16c1a738",
