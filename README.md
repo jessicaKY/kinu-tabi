@@ -48,6 +48,12 @@ KINU TABI 以「絹與旅」為品牌核心，整合和服方案探索、AI 造�
 
 ## 技術與架構
 
+網站與 MCP 服務透過 FastAPI 查詢商品與預約資料。AI 試穿由背景工作程式呼叫 Google Vertex AI，並將任務狀態寫回 PostgreSQL。
+
+[![KINU TABI 系統架構圖，顯示網站、MCP、API、資料庫與 AI 試穿服務的連線關係](docs/assets/system-architecture-preview.webp)](docs/assets/system-architecture.png)
+
+[查看高清原圖（PNG，12.4 MB）](docs/assets/system-architecture.png)
+
 | 技術 | 用途 |
 |---|---|
 | React、TypeScript、Vite、Tailwind CSS | 網站介面與前端建置 |
@@ -151,7 +157,7 @@ ops/                  協作、任務與發布流程文件
 |---|---|
 | [完整操作畫面](docs/screenshots.md) | 預約、Try-on 與 MCP 截圖 |
 | [Wireframe](https://htmlpreview.github.io/?https://github.com/jessicaKY/kinu-tabi/blob/fbacfe4b3c602445638a5f55458e960e58b16663/docs/wireframes/index.html) | 網站互動線框稿（線上預覽） |
-| [系統架構](docs/diagrams/system-architecture.md) | 服務部署與連線關係 |
+| [系統架構圖與原始檔](docs/diagrams/system-architecture.md) | 高清架構圖與可編輯 Draw.io 檔案 |
 | [操作分工與發布](docs/diagrams/operations-release.md) | 助手、本人確認與系統自動執行 |
 | [CI/CD 流程](docs/diagrams/ci-cd.md) | 正常發布與異常恢復 |
 | [Components](docs/diagrams/components.md) | 功能組件架構 |
