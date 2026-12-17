@@ -2,7 +2,7 @@
 
 網站前端、API、資料庫、背景工作、AI 試穿與 MCP 服務的連線關係。
 
-[開啟原尺寸 PNG](../assets/system-architecture.png) · [下載可編輯 Draw.io](https://cdn.jsdelivr.net/gh/jessicaKY/kinu-tabi@main/docs/diagrams/sources/system-architecture.drawio)
+[開啟原尺寸 PNG](../assets/system-architecture.png) · [下載可編輯 Draw.io](https://jessicaky.github.io/kinu-tabi/download-architecture.html)
 
 ![系統架構圖](../assets/system-architecture.png)
 
