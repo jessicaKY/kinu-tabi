@@ -157,7 +157,6 @@ ops/                  協作、任務與發布流程文件
 |---|---|
 | [完整操作畫面](docs/screenshots.md) | 預約、Try-on 與 MCP 截圖 |
 | [Wireframe](https://htmlpreview.github.io/?https://github.com/jessicaKY/kinu-tabi/blob/fbacfe4b3c602445638a5f55458e960e58b16663/docs/wireframes/index.html) | 網站互動線框稿（線上預覽） |
-| [系統架構圖與原始檔](docs/diagrams/system-architecture.md) | 高清架構圖與可編輯 Draw.io 檔案 |
 | [操作分工與發布](docs/diagrams/operations-release.md) | 助手、本人確認與系統自動執行 |
 | [CI/CD 流程](docs/diagrams/ci-cd.md) | 正常發布與異常恢復 |
 | [Components](docs/diagrams/components.md) | 功能組件架構 |
